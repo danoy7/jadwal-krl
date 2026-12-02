@@ -461,15 +461,17 @@
     const lsb=(r,a,b)=>{const s=r.t.st,i=s.findIndex(z=>z[0]==a),j=s.findIndex(z=>z[0]==b),l=s.slice(i,j+1).filter(z=>z[1]==null).map(z=>N[z[0]]);return l.length?`<br><span style="color:#c25e00">Ls: tidak berhenti di ${l.join(', ')}</span>`:''};
     const tg=t=>{const c=[];if(/^(55|60)/.test(t.no)||FR.includes(t.no))c.push('Full Racket');if(NT[t.no])c.push(NT[t.no]);return c.length?`<div class="tg">${c.map(x=>`<span>${x}</span>`).join('')}</div>`:''};
     document.getElementById('now').onclick=()=>{const m=nowMin();t1.value=fm(m);t2.value=fm(Math.min(m+120,1439));go()};
+    const EX={6003:5704,6007:5708,6013:5716,6015:5718,6031:5740,6047:5750,6057:5758,6063:5764,6077:5774,6085:5778};
+    const partner=t=>{const n=+t.no;if(!/^(55|60)/.test(t.no)||['6089','6091','6093'].includes(t.no))return null;if(EX[n])return String(EX[n]);return n%2?String(n+1):null};
     const dm=m=>m>59?(m/60|0)+' jam'+(m%60?' '+m%60+' menit':''):m+' menit';
     function transfers(a,b,lo,hi){const out=[];
     T.forEach(t=>{const i=t.st.findIndex(z=>z[0]==a&&z[1]!=null);if(i<0)return;const dep=t.st[i][1];if(dep<lo||dep>hi)return;let best=null;
     for(let k=i+1;k<t.st.length;k++){const c=t.st[k];if(c[1]==null||c[0]==b)continue;
-    T.forEach(u=>{if(u===t)return;const p=u.st.findIndex(z=>z[0]==c[0]&&z[1]!=null);if(p<0||u.st[p][1]<c[1]+3||u.st[p][1]>c[1]+90)return;const q=u.st.findIndex((z,n)=>n>p&&z[0]==b&&z[1]!=null);if(q<0)return;const arr=u.st[q][1];if(!best||arr<best.arr)best={t,u,dep,c:c[0],ar:c[1],d2:u.st[p][1],arr}})}
+    T.forEach(u=>{if(u===t)return;const p=u.st.findIndex(z=>z[0]==c[0]&&z[1]!=null);if(p<0)return;const w=u.st[p][1]-c[1],pr=c[0]=='KPB'&&partner(t),cont=!!pr&&pr==u.no;if(pr&&!cont)return;if(cont?w<0||w>10:w<3||w>90)return;const q=u.st.findIndex((z,n)=>n>p&&z[0]==b&&z[1]!=null);if(q<0)return;const arr=u.st[q][1];if(!best||arr<best.arr)best={t,u,dep,cont,c:c[0],ar:c[1],d2:u.st[p][1],arr}})}
     if(best)out.push(best)});
     const m=new Map;out.forEach(o=>{const k=o.u.no+o.c,e=m.get(k);if(!e||o.dep>e.dep)m.set(k,o)});
     return[...m.values()].sort((x,y)=>x.dep-y.dep||x.arr-y.arr).slice(0,8)}
-    const tr=(o,a,b)=>`<details class="r"><summary><div><div class="t">${fm(o.dep)} <span>→</span> ${fm(o.arr)}</div>${cd(o.dep)}</div><div class="m"><span class="b">${dm(o.arr-o.dep)}</span><br>Pindah di ${N[o.c]}<br>KA ${o.t.no} + KA ${o.u.no}</div></summary><ol class="d"><li class="in e"><b>${fm(o.dep)}</b>${N[a]} · naik KA ${o.t.no} (${rt(o.t)})</li><li class="in"><b>${fm(o.ar)}</b>Turun di ${N[o.c]}</li><li class="in"><b>${fm(o.d2)}</b>Naik KA ${o.u.no} (${rt(o.u)}) · tunggu ${o.d2-o.ar} menit</li><li class="in e"><b>${fm(o.arr)}</b>Tiba di ${N[b]}</li></ol></details>`;
+    const tr=(o,a,b)=>`<details class="r"><summary><div><div class="t">${fm(o.dep)} <span>→</span> ${fm(o.arr)}</div>${cd(o.dep)}</div><div class="m"><span class="b">${dm(o.arr-o.dep)}</span><br>${o.cont?'Tetap di kereta · '+N[o.c]:'Pindah di '+N[o.c]}<br>KA ${o.t.no} ${o.cont?'→':'+'} KA ${o.u.no}</div></summary><ol class="d"><li class="in e"><b>${fm(o.dep)}</b>${N[a]} · naik KA ${o.t.no} (${rt(o.t)})</li>${o.cont?`<li class="in"><b>${fm(o.ar)}</b>Tiba di ${N[o.c]} · kereta lanjut sebagai KA ${o.u.no} (tidak perlu pindah)</li><li class="in"><b>${fm(o.d2)}</b>KA ${o.u.no} berangkat (${rt(o.u)})</li>`:`<li class="in"><b>${fm(o.ar)}</b>Turun di ${N[o.c]}</li><li class="in"><b>${fm(o.d2)}</b>Naik KA ${o.u.no} (${rt(o.u)}) · tunggu ${o.d2-o.ar} menit</li>`}<li class="in e"><b>${fm(o.arr)}</b>Tiba di ${N[b]}</li></ol></details>`;
     let V='';
     document.querySelectorAll('#g button').forEach(x=>x.onclick=()=>{V=x.dataset.v;document.querySelectorAll('#g button').forEach(y=>y.classList.toggle('on',y==x));go()});
     document.getElementById('sw').onclick=()=>{const v=A.value;A.value=B.value;B.value=v;fillB()};
