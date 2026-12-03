@@ -6,6 +6,7 @@
     <script>
         window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
+    <!--suppress HtmlUnknownTarget -->
     <script defer src="/_vercel/insights/script.js"></script>
     <style>
         :root{--bg:#e6f1fb;--card:#fff;--tx:#0d2562;--mu:#5b6f9a;--ac:#4aa8e8;--bd:#c5dcf0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -492,7 +493,7 @@
     const lsb=(r,a,b)=>{const s=r.t.st,i=s.findIndex(z=>z[0]==a),j=s.findIndex((z,n)=>n>i&&z[0]==b),l=s.slice(i,j+1).filter(z=>z[1]==null).map(z=>N[z[0]]);return l.length?`<br><span style="color:#c25e00">Ls: tidak berhenti di ${l.join(', ')}</span>`:''};
     const tg=t=>{const c=[];if((/^(55|60)/.test(t.no)&&!['6089','6091','6093'].includes(t.no))||FR.includes(t.no))c.push('Full Racket');if(NT[t.no])c.push(NT[t.no]);if(t.note)c.push(t.note);return c.length?`<div class="tg">${c.map(x=>`<span>${x}</span>`).join('')}</div>`:''};
     document.getElementById('now').onclick=()=>{const m=nowMin();t1.value=fm(m);t2.value=fm(Math.min(m+120,1439));go()};
-    const EK={KLD:3.4,BUA:6.5,KLDB:7.8,CUK:9.1,KRI:12.2,BKS:14.7,BKST:16.6,TB:20.1,CIT:24.1,TLM:26.5,CKR:28.84},LC={JNG:0,MTR:1.3,MRI:2.6,SUD:5.79,THB:8.63,DU:12.26,AK:13.49,KPB:16.64,RJW:18.09,KMO:19.99,PSE:21.43,GST:22.99,KMT:23.97,POK:25.79},LT=27.03;
+    const EK={KLD:3.4,BUA:6.5,KLDB:7.8,CUK:9.1,KRI:12.2,BKS:14.7,BKST:16.6,TB:20.1,CIT:24.1,TLM:26.5,CKR:28.84},LC={JNG:0,MTR:1.3,MRI:2.6,SUD:5.79,SUDB:6.2,THB:8.63,DU:12.26,AK:13.49,KPB:16.64,RJW:18.09,KMO:19.99,PSE:21.43,GST:22.99,KMT:23.97,POK:25.79},LT=27.03;
     const ld=s=>Math.min(LC[s],LT-LC[s]);
     function dist(a,b){const jk=s=>s=='JAKK'?['KPB',1.8]:[s,0],[x,ex]=jk(a),[y,ey]=jk(b);let d;
     if(x==y)d=0;else if(EK[x]!=null&&EK[y]!=null)d=Math.abs(EK[x]-EK[y]);else if(EK[x]!=null)d=EK[x]+ld(y);else if(EK[y]!=null)d=EK[y]+ld(x);else{const t=Math.abs(LC[x]-LC[y]);d=Math.min(t,LT-t)}
