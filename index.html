@@ -8,26 +8,40 @@
         *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
         main{max-width:640px;margin:0 auto;padding:16px}
         h1{font-size:20px;margin:0 0 12px}
-        .f{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
-        .route{grid-template-columns:1fr auto 1fr;align-items:center}.route select{border:0;background:transparent;font-size:17px;padding:4px 0}
+        .f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+        .route{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}.route select{border:0;background:transparent;font-size:17px;padding:4px 0}
         .sw{border:1px solid var(--bd);background:#0f2a6e;color:#fff;width:36px;height:36px;border-radius:10px;font-size:16px;cursor:pointer}
-        .seg{display:inline-flex;flex-wrap:wrap;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px;margin-bottom:12px}
-        .seg button{border:0;background:transparent;color:var(--tx);padding:8px 14px;border-radius:9px;font:inherit;cursor:pointer}.seg .on{background:var(--ac)}
+        .seg{display:flex;width:100%;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:3px;margin-bottom:12px}
+        .seg button{flex:1;white-space:nowrap;border:0;background:transparent;color:var(--tx);padding:9px 6px;border-radius:9px;font:inherit;font-size:clamp(13px,3.6vw,15px);cursor:pointer}.seg .on{background:#1b7fd0;color:#fff;font-weight:600}
         select option{color:#000}
         .fr{display:none;background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px}.fr b{color:#0f2a6e;font-size:18px}
-        .tm{grid-template-columns:1fr 1fr auto}.nw{align-self:end;border:0;background:var(--ac);color:var(--tx);font:inherit;font-weight:600;border-radius:8px;padding:10px 14px;cursor:pointer}
-        @media(max-width:420px){.tm{grid-template-columns:1fr 1fr}.nw{grid-column:1/-1}}
+        .tm{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.nw{align-self:end;border:0;background:#1b7fd0;color:#fff;font:inherit;font-weight:600;border-radius:8px;padding:10px 14px;cursor:pointer}
+        @media(max-width:420px){.tm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nw{grid-column:1/-1}}
+        @media(max-width:380px){.t{font-size:16px}.hi b{font-size:18px}.hi i{font-size:13px}.lg{width:44px;height:44px}}
         .hd{background:#0f2a6e;color:#fff;padding:18px 16px;border-bottom:4px solid var(--ac)}.hw{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px}.lg{width:54px;height:54px;flex:none;border-radius:50%}.hi{display:flex;flex-direction:column;gap:2px}.hi b{font:700 22px/1.2 Georgia,serif}.hi i{font:italic 15px Georgia,serif;opacity:.85}
         .tg{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}.tg span{font-size:12px;padding:3px 9px;border-radius:99px;background:#dcecfa;color:#0f2a6e}
         .go{width:100%;padding:13px;border:0;border-radius:12px;background:#0f2a6e;color:#fff;font:inherit;font-weight:600;cursor:pointer}
-        label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:4px}
+        label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:4px;min-width:0}
+        input[type=time]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;height:42px;text-align:left}
+        img{max-width:100%}html{-webkit-text-size-adjust:100%}
         select,input{font:inherit;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%}
         .w{grid-column:1/-1}
         .n{font-size:13px;color:var(--mu);margin:10px 2px}
         .r{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
         .r summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;list-style:none}.r summary::-webkit-details-marker{display:none}
-        .d{list-style:none;margin:10px 0 0;padding:10px 0 0 4px;border-top:1px solid var(--bd)}
-        .d li{display:flex;gap:10px;padding:4px 0 4px 12px;border-left:2px solid var(--bd);color:var(--mu);font-size:14px}.d li.in{color:var(--tx);border-left-color:var(--ac)}.d li.e{font-weight:600}.d b{min-width:44px}
+        .d{list-style:none;margin:10px 0 0;padding:0}
+        .dh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:10px;background:#eef5fc;color:var(--tx);font-size:13px}.dh span:last-child{color:var(--mu)}
+        .d li{position:relative;display:flex;align-items:center;gap:10px;padding:8px 0 8px 28px;color:var(--mu);font-size:14px}
+        .d li::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--bd)}
+        .d li:first-child::before{top:50%}.d li:last-child::before{bottom:50%}
+        .d li::after{content:"";position:absolute;left:2px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff;border:2px solid var(--bd);box-sizing:border-box}
+        .d li.in{color:var(--tx)}.d li.in::before{background:var(--ac)}.d li.in::after{border-color:var(--ac)}
+        .d li.o::before{top:50%}.d li.x::before{bottom:50%}
+        .d li.e{font-weight:600}.d li.e::after{left:0;width:16px;height:16px;margin-top:-8px;background:#0f2a6e;border-color:#0f2a6e}
+        .d li.ls::after{border-style:dotted;background:var(--bg)}.d .sw2{background:#ffe9c7;color:#8a4b00}.d li.ls span{font-style:italic}
+        .d li.pre,.d li.post{opacity:.6}
+        .d b{min-width:46px}.d li span{flex:1;min-width:0}
+        .d em{font-style:normal;font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px}.d .naik{background:#0f2a6e;color:#fff}.d .turun{background:#1b7fd0;color:#fff}.d .el{font-weight:400;color:var(--mu);padding:0}
         .t{font-size:18px;font-weight:600}.t span{color:var(--mu);font-weight:400}
         .m{font-size:12px;color:var(--mu);text-align:right}
         .b{color:#1b7fd0;font-weight:600}
@@ -441,26 +455,27 @@
     5178 N AK 2355 2359 0007 0012 0013 0022 0025 0029 0033 0036 0038 0041 0045 0049 0053 0058 0102 0105 0110`;
     const mn=x=>+x.slice(0,2)*60+ +x.slice(2),fm=m=>{m%=1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
     const T=D.split('\n').map(l=>l.trim()).filter(l=>/^\S+\s+[MPNQ]\s/.test(l)).map(l=>{let p=l.split(/\s+/),seq=({M:[...PRE,...VM,'KPB','JAKK'],P:[...PRE,...VP,'KPB','JAKK'],N:SN,Q:SQ})[p[1]],i=seq.indexOf(p[2]),pv=-1;
-    return{no:p[0],via:'MN'.includes(p[1])?'via Manggarai':'via Pasar Senen',st:p.slice(3).map((x,k)=>{if(x=='Ls')return[seq[i+k],null];let m=mn(x);if(m<pv)m+=1440;pv=m;return[seq[i+k],m]})}});
+    return{no:p[0],ty:p[1],via:'MN'.includes(p[1])?'via Manggarai':'via Pasar Senen',st:p.slice(3).map((x,k)=>{if(x=='Ls')return[seq[i+k],null];let m=mn(x);if(m<pv)m+=1440;pv=m;return[seq[i+k],m]})}});
     const A=document.getElementById('a'),B=document.getElementById('b'),t1=document.getElementById('t1'),t2=document.getElementById('t2');
     ORDER.forEach(c=>A.add(new Option(N[c],c)));A.value='BKS';
     function go(){const a=A.value,b=B.value,lo=mn(t1.value.replace(':','')||'0000'),hi=mn(t2.value.replace(':','')||'2359'),R=[],Z=[];
     const S=document.getElementById('s');S.style.color='';showFare(a,b);
     if(hi<lo||hi-lo>120){S.textContent=hi<lo?'Jam akhir harus setelah jam awal':'Rentang jam yang dapat dipilih hanya 2 jam';S.style.color='#c62828';document.getElementById('o').innerHTML='';document.getElementById('w').textContent='';return}
-    T.forEach(t=>{const x=t.st.find(s=>s[0]==a&&s[1]!=null),y=t.st.find(s=>s[0]==b&&s[1]!=null);if((!V||t.via==V)&&x&&y&&y[1]>x[1])Z.push({t,x:x[1],y:y[1]})});
+    const TZ=['SUD','SUDB','THB','DU','AK'],useC=(!V||V=='via Pasar Senen')?(TZ.includes(a)&&TW.includes(b)?'M':TW.includes(a)&&['DU','AK'].includes(b)?'P':''):'';
+    (useC?T.concat(TC.filter(c=>c.k==useC)):T).forEach(t=>{const xi=t.st.findIndex(s=>s[0]==a&&s[1]!=null),x=t.st[xi],y=xi<0?null:t.st.find((s,i)=>i>xi&&s[0]==b&&s[1]!=null);if((!V||t.via==V)&&x&&y&&y[1]>x[1])Z.push({t,x:x[1],y:y[1]})});
     Z.sort((p,q)=>p.x-q.x);Z.forEach(z=>{if(z.x>=lo&&z.x<=hi)R.push(z)});const nx=Z.find(z=>z.x>hi),pv2=[...Z].reverse().find(z=>z.x<lo);
     const ls=new Set();let ln=0;T.forEach(t=>{if(V&&t.via!=V)return;const i=t.st.findIndex(z=>z[0]==a),j=t.st.findIndex(z=>z[0]==b);if(i<0||j<=i)return;const p=t.st[i],q=t.st[j];if(p[1]!=null&&q[1]!=null)return;const m=p[1]!=null?p[1]:q[1];if(m!=null&&m>=lo&&m<=hi+60){ln++;if(p[1]==null)ls.add(N[a]);if(q[1]==null)ls.add(N[b])}});
     document.getElementById('w').textContent=ln?ln+' KA melintas tanpa berhenti (Ls) di '+[...ls].join(' / ')+' dan tidak ditampilkan.':'';const o=document.getElementById('o');
     document.getElementById('s').textContent=a==b?'Pilih stasiun yang berbeda.':R.length?R.length+' jadwal ditemukan · ketuk untuk lihat detail':(Z.length?'Tidak ada jadwal pada rentang jam ini.'+(nx?' KA berikutnya berangkat '+fm(nx.x)+' (KA '+nx.t.no+').':'')+(pv2?' KA sebelumnya berangkat '+fm(pv2.x)+' (KA '+pv2.t.no+').':''):'Tidak ada KA yang berhenti di kedua stasiun ini untuk rute/arah tersebut.');
-    o.innerHTML=R.map(r=>`<details class="r"><summary><div><div class="t">${fm(r.x)} <span>→</span> ${fm(r.y)}</div>${cd(r.x)}</div><div class="m"><span class="b">${r.y-r.x} menit</span><br>KA ${r.t.no} · ${r.t.via}<br>${rt(r.t)}${lsb(r,a,b)}</div></summary>${tg(r.t)}<ol class="d">${r.t.st.map(s=>`<li class="${s[1]>=r.x&&s[1]<=r.y?'in':''} ${s[0]==a||s[0]==b?'e':''}"><b>${s[1]==null?'Ls':fm(s[1])}</b>${N[s[0]]}${s[1]==null?' (tidak berhenti)':''}</li>`).join('')}</ol></details>`).join('');
-    if(!R.length&&a!=b){const X=transfers(a,b,lo,hi);if(X.length){document.getElementById('s').textContent='Tidak ada KA langsung pada rentang jam ini. Saran dengan 1 kali pindah KA:';o.innerHTML=X.map(x=>tr(x,a,b)).join('')}}}
+    o.innerHTML=R.map(r=>`<details class="r"><summary><div><div class="t">${fm(r.x)} <span>→</span> ${fm(r.y)}</div>${cd(r.x)}</div><div class="m"><span class="b">${dm(r.y-r.x)}</span><br>KA ${r.t.no} · ${r.t.via}<br>${rt(r.t)}${lsb(r,a,b)}</div></summary>${tg(r.t)}${dl(r,a,b)}</details>`).join('');
+    if(!R.length&&a!=b&&!(V=='via Pasar Senen'&&(TZ.includes(a)&&['MRI','MTR','JNG','KLD','BUA','KLDB'].includes(b)||['CKR','TLM','CIT','TB','BKST','BKS','KRI','CUK','KLDB','BUA','KLD','JNG'].includes(a)&&['MRI','SUD','SUDB','THB'].includes(b)))){const X=transfers(a,b,lo,hi);if(X.length){document.getElementById('s').textContent='Tidak ada KA langsung pada rentang jam ini. Saran dengan 1 kali pindah KA:';o.innerHTML=X.map(x=>tr(x,a,b)).join('')}}}
     const FR=['5704','5708','5716','5718','5724','5740','5744','5750','5758','5764','5774','5778'];
     const NT={'5747':'Lanjut sebagai KA 2124 tujuan Tangerang','5776':'Sebelumnya sebagai KA 2115 dari Tangerang','6089':'Lanjut ke Stasiun Jakarta Kota','6091':'Lanjut ke Stasiun Jakarta Kota','6093':'Lanjut ke Stasiun Jakarta Kota','5004':'Mulai melayani penumpang dari Stasiun Matraman'};
     const nowMin=()=>{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));return d.getHours()*60+d.getMinutes()};
-    const rt=t=>N[t.st[0][0]]+' → '+N[t.st[t.st.length-1][0]];
+    const rt=t=>t.rl||N[t.st[0][0]]+' → '+N[t.st[t.st.length-1][0]];
     const cd=x=>{const w=x-nowMin();return w>=0&&w<=180?`<div class="m" style="text-align:left;color:#1b7fd0">${w?'Berangkat dalam '+(w>59?(w/60|0)+' jam'+(w%60?' '+w%60+' menit':''):w+' menit'):'Berangkat sekarang'}</div>`:''};
-    const lsb=(r,a,b)=>{const s=r.t.st,i=s.findIndex(z=>z[0]==a),j=s.findIndex(z=>z[0]==b),l=s.slice(i,j+1).filter(z=>z[1]==null).map(z=>N[z[0]]);return l.length?`<br><span style="color:#c25e00">Ls: tidak berhenti di ${l.join(', ')}</span>`:''};
-    const tg=t=>{const c=[];if(/^(55|60)/.test(t.no)||FR.includes(t.no))c.push('Full Racket');if(NT[t.no])c.push(NT[t.no]);return c.length?`<div class="tg">${c.map(x=>`<span>${x}</span>`).join('')}</div>`:''};
+    const lsb=(r,a,b)=>{const s=r.t.st,i=s.findIndex(z=>z[0]==a),j=s.findIndex((z,n)=>n>i&&z[0]==b),l=s.slice(i,j+1).filter(z=>z[1]==null).map(z=>N[z[0]]);return l.length?`<br><span style="color:#c25e00">Ls: tidak berhenti di ${l.join(', ')}</span>`:''};
+    const tg=t=>{const c=[];if(/^(55|60)/.test(t.no)||FR.includes(t.no))c.push('Full Racket');if(NT[t.no])c.push(NT[t.no]);if(t.note)c.push(t.note);return c.length?`<div class="tg">${c.map(x=>`<span>${x}</span>`).join('')}</div>`:''};
     document.getElementById('now').onclick=()=>{const m=nowMin();t1.value=fm(m);t2.value=fm(Math.min(m+120,1439));go()};
     const EK={KLD:3.4,BUA:6.5,KLDB:7.8,CUK:9.1,KRI:12.2,BKS:14.7,BKST:16.6,TB:20.1,CIT:24.1,TLM:26.5,CKR:28.84},LC={JNG:0,MTR:1.3,MRI:2.6,SUD:5.79,THB:8.63,DU:12.26,AK:13.49,KPB:16.64,RJW:18.09,KMO:19.99,PSE:21.43,GST:22.99,KMT:23.97,POK:25.79},LT=27.03;
     const ld=s=>Math.min(LC[s],LT-LC[s]);
@@ -471,6 +486,10 @@
     function showFare(a,b){const e=document.getElementById('fr');if(a==b){e.style.display='none';return}const d=dist(a,b);e.style.display='block';e.innerHTML='Perkiraan tarif '+N[a]+' → '+N[b]+': <b>Rp'+fare(d).toLocaleString('id-ID')+'</b> <span style="color:var(--mu)">· sekitar '+Math.round(d)+' km</span>'}
     const EX={6003:5704,6007:5708,6013:5716,6015:5718,6031:5740,6047:5750,6057:5758,6063:5764,6077:5774,6085:5778};
     const partner=t=>{const n=+t.no;if(!/^(55|60)/.test(t.no)||['6089','6091','6093'].includes(t.no))return null;if(EX[n])return String(EX[n]);return n%2?String(n+1):null};
+    const TW=['CUK','KRI','BKS','BKST','TB','CIT','TLM','CKR'];
+    const TC=[];T.forEach(t=>{const k=t.ty=='P'&&/^60/.test(t.no)?'P':t.ty=='M'&&/^55/.test(t.no)?'M':'';if(!k)return;const pr=partner(t),u=T.find(x=>x.no==pr&&x.ty==(k=='P'?'N':'Q'));if(!u)return;TC.push({k,no:t.no+' → '+u.no,ty:'C',via:'via Pasar Senen',rl:N[t.st[0][0]]+' → Kampung Bandan → '+N[u.st[u.st.length-1][0]],note:'Rangkaian kereta yang sama lanjut sebagai KA '+u.no+' di Kampung Bandan (tetap di kereta). Tiba '+fm(t.st[t.st.length-1][1])+', berangkat lagi '+fm(u.st[0][1])+' · jeda '+(u.st[0][1]-t.st[t.st.length-1][1])+' menit.',st:[...t.st,[...u.st[0],'dep'],...u.st.slice(1)]})});
+    const dl=(r,a,b)=>{const s=r.t.st,i=s.findIndex(z=>z[0]==a&&z[1]==r.x),j=s.findIndex((z,n)=>n>i&&z[0]==b&&z[1]==r.y),k=s.slice(i+1,j).filter(z=>z[1]!=null&&z[2]!='dep').length;
+    return `<div class="dh"><span><b>${N[a]}</b> \u2192 <b>${N[b]}</b></span><span>${k} stasiun singgah \u00b7 ${dm(r.y-r.x)}</span></div><ol class="d">`+s.map((z,n)=>{const ls=z[1]==null,inn=n>=i&&n<=j,c=[inn?'in':'',n==i?'e o':'',n==j?'e x':'',ls?'ls':'',n<i?'pre':'',n>j?'post':''].join(' ');return `<li class="${c}"><b>${ls?'Ls':fm(z[1])}</b><span>${N[z[0]]}${ls?' \u00b7 tidak berhenti':''}${z[2]=='dep'?' \u00b7 berangkat sebagai KA '+r.t.no.split(' \u2192 ')[1]:r.t.ty=='C'&&z[0]=='KPB'?' \u00b7 tiba (KA '+r.t.no.split(' \u2192 ')[0]+')':''}</span>${z[2]=='dep'?'<em class="sw2">Jeda '+(z[1]-s[n-1][1])+' mnt</em>':r.t.ty=='C'&&z[0]=='KPB'&&n==s.findIndex(q=>q[0]=='KPB')&&n!=i&&n!=j?'<em class="sw2">Lanjut KA '+r.t.no.split(' \u2192 ')[1]+'</em>':n==i?'<em class="naik">Naik</em>':n==j?'<em class="turun">Turun</em>':inn&&!ls?'<em class="el">+'+(z[1]-r.x)+' mnt</em>':''}</li>`}).join('')+'</ol>'};
     const dm=m=>m>59?(m/60|0)+' jam'+(m%60?' '+m%60+' menit':''):m+' menit';
     function transfers(a,b,lo,hi){const out=[];
     T.forEach(t=>{const i=t.st.findIndex(z=>z[0]==a&&z[1]!=null);if(i<0)return;const dep=t.st[i][1];if(dep<lo||dep>hi)return;let best=null;
@@ -479,7 +498,7 @@
     if(best)out.push(best)});
     const m=new Map;out.forEach(o=>{const k=o.u.no+o.c,e=m.get(k);if(!e||o.dep>e.dep)m.set(k,o)});
     return[...m.values()].sort((x,y)=>x.dep-y.dep||x.arr-y.arr).slice(0,8)}
-    const tr=(o,a,b)=>`<details class="r"><summary><div><div class="t">${fm(o.dep)} <span>→</span> ${fm(o.arr)}</div>${cd(o.dep)}</div><div class="m"><span class="b">${dm(o.arr-o.dep)}</span><br>${o.cont?'Tetap di kereta · '+N[o.c]:'Pindah di '+N[o.c]}<br>KA ${o.t.no} ${o.cont?'→':'+'} KA ${o.u.no}</div></summary><ol class="d"><li class="in e"><b>${fm(o.dep)}</b>${N[a]} · naik KA ${o.t.no} (${rt(o.t)})</li>${o.cont?`<li class="in"><b>${fm(o.ar)}</b>Tiba di ${N[o.c]} · kereta lanjut sebagai KA ${o.u.no} (tidak perlu pindah)</li><li class="in"><b>${fm(o.d2)}</b>KA ${o.u.no} berangkat (${rt(o.u)})</li>`:`<li class="in"><b>${fm(o.ar)}</b>Turun di ${N[o.c]}</li><li class="in"><b>${fm(o.d2)}</b>Naik KA ${o.u.no} (${rt(o.u)}) · tunggu ${o.d2-o.ar} menit</li>`}<li class="in e"><b>${fm(o.arr)}</b>Tiba di ${N[b]}</li></ol></details>`;
+    const tr=(o,a,b)=>`<details class="r"><summary><div><div class="t">${fm(o.dep)} <span>→</span> ${fm(o.arr)}</div>${cd(o.dep)}</div><div class="m"><span class="b">${dm(o.arr-o.dep)}</span><br>${o.cont?'Tetap di kereta · '+N[o.c]:'Pindah di '+N[o.c]}<br>KA ${o.t.no} ${o.cont?'→':'+'} KA ${o.u.no}</div></summary><ol class="d"><li class="in e"><b>${fm(o.dep)}</b>${N[a]} · naik KA ${o.t.no} (${rt(o.t)})</li>${o.cont?`<li class="in"><b>${fm(o.ar)}</b>Tiba di ${N[o.c]} · kereta lanjut sebagai KA ${o.u.no} (tidak perlu pindah)</li><li class="in"><b>${fm(o.d2)}</b>KA ${o.u.no} berangkat · jeda ${o.d2-o.ar} menit (${rt(o.u)})</li>`:`<li class="in"><b>${fm(o.ar)}</b>Turun di ${N[o.c]}</li><li class="in"><b>${fm(o.d2)}</b>Naik KA ${o.u.no} (${rt(o.u)}) · tunggu ${o.d2-o.ar} menit</li>`}<li class="in e"><b>${fm(o.arr)}</b>Tiba di ${N[b]}</li></ol></details>`;
     let V='';
     document.querySelectorAll('#g button').forEach(x=>x.onclick=()=>{V=x.dataset.v;document.querySelectorAll('#g button').forEach(y=>y.classList.toggle('on',y==x));go()});
     document.getElementById('sw').onclick=()=>{const v=A.value;A.value=B.value;B.value=v;fillB()};
