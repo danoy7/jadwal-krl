@@ -21,7 +21,7 @@
         .seg button{flex:1;white-space:nowrap;border:0;background:transparent;color:var(--tx);padding:9px 6px;border-radius:9px;font:inherit;font-size:clamp(13px,3.6vw,15px);cursor:pointer}.seg .on{background:#1b7fd0;color:#fff;font-weight:600}
         select option{color:#000}
         .fr{display:none;background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px}.fr b{color:#0f2a6e;font-size:18px}
-        .vt{margin-bottom:16px}.vh{display:inline-block;background:#0f2a6e;color:#fff;font:italic 700 16px Georgia,serif;padding:8px 30px 8px 14px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);margin-bottom:8px}
+        .vt{margin-bottom:16px}.vh{display:inline-block;background:#0f2a6e;color:#fff;font:700 16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:8px 30px 8px 14px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);margin-bottom:8px}
         .tb{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}.tb>div{display:grid;grid-template-columns:62px minmax(0,1fr) 54px;gap:6px;padding:9px 12px;border-top:1px solid var(--bd);font-size:15px;align-items:center}.tb>div:first-child{border-top:0;background:#eef5fc;color:#0f2a6e;font-weight:700}.tb>div>*:nth-child(3){text-align:center}.tb>div>.k{justify-self:start}.tb .k.fk{background:#1b7fd0;color:#fff;padding:2px 7px;border-radius:8px}.tb .fl{display:block;font-style:normal;font-size:11px;font-weight:600;color:#1b7fd0;margin-top:1px}.tb b{color:#0f2a6e}
         .tm{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.nw{align-self:end;border:0;background:#1b7fd0;color:#fff;font:inherit;font-weight:600;border-radius:8px;padding:10px 14px;cursor:pointer}
         @media(max-width:420px){.tm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nw{grid-column:1/-1}}
@@ -68,6 +68,7 @@
         .route input{border:0;background:transparent;font-size:17px;padding:4px 0;color:var(--tx)}
         .thb{margin-left:auto;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
         .gone{opacity:.5}
+        .tb>div.gone{opacity:.55}.tb>div.nxt{background:rgba(26,154,85,.1);box-shadow:inset 3px 0 0 #1a9a55}.tb>div.fst{background:rgba(27,127,208,.1);box-shadow:inset 3px 0 0 #1b7fd0}.tb>div.lst{background:rgba(224,123,0,.12);box-shadow:inset 3px 0 0 #e07b00}.sb{display:block;font-size:12px;color:var(--mu);margin-top:1px;font-weight:400}.vh{font-style:normal}
         .r.last{border-color:#e07b00;box-shadow:0 0 0 2px rgba(224,123,0,.4);background:rgba(224,123,0,.08)}.r.first{border-color:#1b7fd0;box-shadow:0 0 0 2px rgba(27,127,208,.3)}
         .kb{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin-bottom:4px;color:#fff;background:#1b7fd0}.last .kb{background:#e07b00}
         .tz{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--tx);line-height:1.5}.tz b{color:var(--hl)}
@@ -99,7 +100,12 @@
         <div class="f" style="grid-template-columns:minmax(0,1fr)"><label>Stasiun Asal<select id="ds"></select></label></div>
         <div class="n">Keberangkatan dari Cikarang sampai Cakung menuju Jakarta, dikelompokkan menurut jalur. Nomor KA berlatar biru menandakan <b>Full Racket</b>.</div>
         <div id="dp"></div>
-        <div class="n">Gapeka 2026 (update 1 Desember 2026). Jadwal dapat berubah sewaktu-waktu.<br>Informasi jadwal bersumber dari <a href="https://www.kci.id/" target="_blank" rel="noopener" style="color:#1b7fd0">https://www.kci.id/</a></div>
+        <details class="gl"><summary>Arti istilah</summary><dl>
+            <dt>Full Racket</dt><dd>Rangkaian kereta yang sama berlanjut menjadi KA berikutnya di Kampung Bandan, sehingga penumpang tidak perlu pindah kereta.</dd>
+            <dt>Via Manggarai / via Pasar Senen</dt><dd>Jalur yang dilewati KA antara Jatinegara dan Kampung Bandan.</dd>
+            <dt>Gapeka</dt><dd>Grafik perjalanan kereta api, yaitu jadwal resmi yang berlaku.</dd>
+        </dl></details>
+        <div class="n">Gapeka 2026 (update 1 Desember 2026). Jadwal dapat berubah sewaktu-waktu.<br>Tarif: Rp3.000 untuk 25 km pertama, ditambah Rp1.000 setiap 10 km berikutnya. Nominal tarif di sini hanya perkiraan dari jarak antarstasiun; tarif sebenarnya mengikuti ketentuan KAI Commuter.<br>Informasi jadwal bersumber dari <a href="https://www.kci.id/" target="_blank" rel="noopener" style="color:#1b7fd0">https://www.kci.id/</a></div>
     </div>
 </main>
 <script>
@@ -535,7 +541,7 @@
     const partner=t=>{const n=+t.no;if(!/^(55|60)/.test(t.no)||['6089','6091','6093'].includes(t.no))return null;if(EX[n])return String(EX[n]);return n%2?String(n+1):null};
     const TW=['CUK','KRI','BKS','BKST','TB','CIT','TLM','CKR'];
     const TC=[];T.forEach(t=>{const k=t.ty=='P'&&/^60/.test(t.no)?'P':t.ty=='M'&&/^55/.test(t.no)?'M':'';if(!k)return;const pr=partner(t),u=T.find(x=>x.no==pr&&x.ty==(k=='P'?'N':'Q'));if(!u)return;TC.push({k,no:t.no+' → '+u.no,ty:'C',via:'via Pasar Senen',rl:N[t.st[0][0]]+' → Kampung Bandan → '+N[u.st[u.st.length-1][0]],note:'Rangkaian kereta yang sama lanjut sebagai KA '+u.no+' di Kampung Bandan (tetap di kereta). Tiba '+fm(t.st[t.st.length-1][1])+', berangkat lagi '+fm(u.st[0][1])+' · jeda '+(u.st[0][1]-t.st[t.st.length-1][1])+' menit.',st:[...t.st,[...u.st[0],'dep'],...u.st.slice(1)]})});
-    const TRN={MRI:'Commuter Line Bogor, Commuter Line Bandara (Basoetta)',SUD:'Commuter Line Bogor (Jatinegara\u2013Bogor), terhubung ke Stasiun BNI City',SUDB:'MRT dan LRT Dukuh Atas, Commuter Line Bandara (Basoetta)',THB:'Commuter Line Rangkasbitung',DU:'Commuter Line Tangerang',JAKK:'Commuter Line Bogor',PSE:'KA jarak jauh',JNG:'KA jarak jauh'};
+    const TRN={JNG:'KA jarak jauh',MRI:'Commuter Line Bogor, Commuter Line Bandara (Basoetta), LRT Jakarta',SUDB:'Commuter Line Bandara (Basoetta), LRT Jabodebek, dan MRT Jakarta',THB:'Commuter Line Rangkasbitung',DU:'Commuter Line Tangerang, Commuter Line Bandara (Basoetta)',KPB:'Commuter Line Tanjung Priok'};
     const tzs=(s,i,j)=>{const l=[...new Set(s.slice(i,j+1).filter(z=>z[1]!=null).map(z=>z[0]))].filter(c=>TRN[c]).map(c=>'<b>'+N[c]+'</b>: '+TRN[c]);return l.length?'<div class="tz">Titik transit \u2014 '+l.join(' \u00b7 ')+'</div>':''};
     const dl=(r,a,b)=>{const s=r.t.st,i=s.findIndex(z=>z[0]==a&&z[1]==r.x),j=s.findIndex((z,n)=>n>i&&z[0]==b&&z[1]==r.y),k=s.slice(i+1,j).filter(z=>z[1]!=null&&z[2]!='dep').length;
     return `<div class="dh"><span><b>${N[a]}</b> \u2192 <b>${N[b]}</b></span><span>${k} stasiun singgah \u00b7 ${dm(r.y-r.x)}</span></div>${tzs(s,i,j)}<ol class="d">`+s.map((z,n)=>{const ls=z[1]==null,inn=n>=i&&n<=j,c=[inn?'in':'',n==i?'e o':'',n==j?'e x':'',ls?'ls':'',n<i?'pre':'',n>j?'post':''].join(' ');return `<li class="${c}"><b>${ls?'Ls':fm(z[1])}</b><span>${N[z[0]]}${ls?' \u00b7 tidak berhenti':''}${z[2]=='dep'?' \u00b7 berangkat sebagai KA '+r.t.no.split(' \u2192 ')[1]:r.t.ty=='C'&&z[0]=='KPB'?' \u00b7 tiba (KA '+r.t.no.split(' \u2192 ')[0]+')':''}</span>${z[2]=='dep'?'<em class="sw2">Jeda '+(z[1]-s[n-1][1])+' mnt</em>':r.t.ty=='C'&&z[0]=='KPB'&&n==s.findIndex(q=>q[0]=='KPB')&&n!=i&&n!=j?'<em class="sw2">Lanjut KA '+r.t.no.split(' \u2192 ')[1]+'</em>':n==i?'<em class="naik">Naik</em>':n==j?'<em class="turun">Turun</em>':inn&&!ls?'<em class="el">+'+(z[1]-r.x)+' mnt</em>':''}</li>`}).join('')+'</ol>'};
@@ -551,9 +557,13 @@
     const SH={KPB:'Kampung Bandan',AK:'Angke',DU:'Duri',MRI:'Manggarai',JAKK:'Jakarta Kota'},DS=['CKR','TLM','CIT','TB','BKST','BKS','KRI','CUK'];
     const ds=document.getElementById('ds');DS.forEach(c=>ds.add(new Option(N[c],c)));
     function dpr(){const o=ds.value,g={M:[],P:[]};
-    T.forEach(t=>{if(t.ty!='M'&&t.ty!='P')return;const i=t.st.findIndex(z=>z[0]==o&&z[1]!=null);if(i<0||i==t.st.length-1)return;const e=t.st[t.st.length-1][0];g[t.ty].push({m:t.st[i][1],no:t.no,f:!!partner(t),r:N[o]+' - '+(SH[e]||N[e])})});
-    const blk=(h,a)=>a.length?`<div class="vt"><div class="vh">${h}</div><div class="tb"><div><span>KA</span><span>Relasi</span><span>Jam</span></div>${a.sort((x,y)=>x.m-y.m).map(x=>`<div><b class="k${x.f?' fk':''}">${x.no}</b><span>${x.r}${x.f?'<em class="fl">Full Racket</em>':''}</span><span>${fm(x.m)}</span></div>`).join('')}</div></div>`:'';
+    T.forEach(t=>{if(t.ty!='M'&&t.ty!='P')return;const i=t.st.findIndex(z=>z[0]==o&&z[1]!=null);if(i<0||i==t.st.length-1)return;const L=t.st[t.st.length-1],e=L[0],ls=t.st.slice(i+1).filter(z=>z[1]==null).map(z=>N[z[0]]);g[t.ty].push({m:t.st[i][1],no:t.no,f:!!partner(t),r:N[o]+' - '+(SH[e]||N[e]),ar:L[1],en:SH[e]||N[e],ls})});
+    const n=nowMin(),ms=[...g.M,...g.P].map(x=>x.m),mi=Math.min(...ms),ma=Math.max(...ms);
+    const blk=(h,a)=>{if(!a.length)return'';a.sort((x,y)=>x.m-y.m);const nm=a.find(x=>x.m>=n);
+    return `<div class="vt"><div class="vh">${h}</div><div class="tb"><div><span>KA</span><span>Relasi</span><span>Jam</span></div>${a.map((x,k)=>{const gp=k?x.m-a[k-1].m:0,past=x.m<n,isn=x===nm,fi=x.m==mi,la=x.m==ma;
+    return `<div class="${past?'gone':''}${isn?' nxt':''}${fi?' fst':''}${la?' lst':''}"><b class="k${x.f?' fk':''}">${x.no}</b><span>${x.r}${x.f?'<em class="fl">Full Racket</em>':''}${fi?'<em class="fl" style="color:#1b7fd0">KA pertama</em>':''}${la?'<em class="fl" style="color:#e07b00">\u2605 KA terakhir</em>':''}${isn?'<em class="fl" style="color:#1a9a55">\u25b6 Berikutnya \u00b7 '+(x.m-n?'dalam '+dm(x.m-n):'sekarang')+'</em>':''}<small class="sb">${x.ar!=null?'Tiba '+fm(x.ar)+' di '+x.en:''}${gp?' \u00b7 +'+gp+' mnt dari KA sblm':''}</small></span><span>${fm(x.m)}</span></div>`}).join('')}</div></div>`};
     document.getElementById('dp').innerHTML=blk('via Manggarai',g.M)+blk('via Pasar Senen',g.P)||'<div class="n">Tidak ada keberangkatan dari stasiun ini.</div>'}
+    setInterval(()=>{if(!document.getElementById('v2').hidden)dpr()},30000);
     ds.onchange=dpr;dpr();
     document.querySelectorAll('#mn button').forEach(x=>x.onclick=()=>{document.querySelectorAll('#mn button').forEach(y=>y.classList.toggle('on',y==x));document.getElementById('v1').hidden=x.dataset.m!='v1';document.getElementById('v2').hidden=x.dataset.m!='v2'});
     let V='';
