@@ -37,7 +37,17 @@
         .n{font-size:13px;color:var(--mu);margin:10px 2px}
         .r{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
         .r summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;list-style:none}.r summary::-webkit-details-marker{display:none}
-        .d{list-style:none;margin:10px 0 0;padding:0}
+        .d{list-style:none;margin:10px 0 0;padding:0;position:relative}
+        .trn{position:absolute;left:0;top:0;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-style:normal;z-index:4;transition:top 5s linear;pointer-events:none;filter:drop-shadow(0 0 2px var(--card))}
+        .trn::before{content:"\25BC";color:#f5b400;font-size:16px;line-height:1}
+        @keyframes sgf{to{background-position:0 14px}}
+        .d .sgm{position:absolute;left:6.5px;width:3px;padding:0;border:0;margin:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(to bottom,var(--mu) 0 2px,var(--card) 2px 5px,var(--mu) 5px 11px,var(--card) 11px 14px);background-size:3px 14px;animation:sgf .7s linear infinite}
+        .d .fm{position:absolute;left:3px;width:10px;z-index:3;pointer-events:none;transition:height 5s linear;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8'%3E%3Cpath d='M1 1l4 5 4-5' fill='none' stroke='%23f5b400' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") repeat-y 0 0/10px 8px;animation:fmv .7s linear infinite}
+        @keyframes fmv{to{background-position:0 8px}}
+        .d .fill{position:absolute;left:6px;width:4px;border-radius:2px;background:#f5b400;z-index:3;pointer-events:none;transition:height 5s linear}
+        .d li::after{z-index:2}
+        @media(prefers-reduced-motion:reduce){.trn,.d .fill,.d .fm{transition:none}.d .fm,.d .sgm{animation:none}}
+        .trs{margin:8px 2px 0;font-size:13px;color:var(--hl);font-weight:600}
         .dh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:10px;background:#eef5fc;color:var(--tx);font-size:13px}.dh span:last-child{color:var(--mu)}
         .d li{position:relative;display:flex;align-items:center;gap:10px;padding:8px 0 8px 28px;color:var(--mu);font-size:14px}
         .d li::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;background:var(--bd)}
@@ -544,7 +554,7 @@
     const TRN={JNG:'KA jarak jauh',MRI:'Commuter Line Bogor, Commuter Line Bandara (Basoetta), LRT Jakarta',SUDB:'Commuter Line Bandara (Basoetta), LRT Jabodebek, dan MRT Jakarta',THB:'Commuter Line Rangkasbitung',DU:'Commuter Line Tangerang, Commuter Line Bandara (Basoetta)',KPB:'Commuter Line Tanjung Priok'};
     const tzs=(s,i,j)=>{const l=[...new Set(s.slice(i,j+1).filter(z=>z[1]!=null).map(z=>z[0]))].filter(c=>TRN[c]).map(c=>'<b>'+N[c]+'</b>: '+TRN[c]);return l.length?'<div class="tz">Titik transit \u2014 '+l.join(' \u00b7 ')+'</div>':''};
     const dl=(r,a,b)=>{const s=r.t.st,i=s.findIndex(z=>z[0]==a&&z[1]==r.x),j=s.findIndex((z,n)=>n>i&&z[0]==b&&z[1]==r.y),k=s.slice(i+1,j).filter(z=>z[1]!=null&&z[2]!='dep').length;
-    return `<div class="dh"><span><b>${N[a]}</b> \u2192 <b>${N[b]}</b></span><span>${k} stasiun singgah \u00b7 ${dm(r.y-r.x)}</span></div>${tzs(s,i,j)}<ol class="d">`+s.map((z,n)=>{const ls=z[1]==null,inn=n>=i&&n<=j,c=[inn?'in':'',n==i?'e o':'',n==j?'e x':'',ls?'ls':'',n<i?'pre':'',n>j?'post':''].join(' ');return `<li class="${c}"><b>${ls?'Ls':fm(z[1])}</b><span>${N[z[0]]}${ls?' \u00b7 tidak berhenti':''}${z[2]=='dep'?' \u00b7 berangkat sebagai KA '+r.t.no.split(' \u2192 ')[1]:r.t.ty=='C'&&z[0]=='KPB'?' \u00b7 tiba (KA '+r.t.no.split(' \u2192 ')[0]+')':''}</span>${z[2]=='dep'?'<em class="sw2">Jeda '+(z[1]-s[n-1][1])+' mnt</em>':r.t.ty=='C'&&z[0]=='KPB'&&n==s.findIndex(q=>q[0]=='KPB')&&n!=i&&n!=j?'<em class="sw2">Lanjut KA '+r.t.no.split(' \u2192 ')[1]+'</em>':n==i?'<em class="naik">Naik</em>':n==j?'<em class="turun">Turun</em>':inn&&!ls?'<em class="el">+'+(z[1]-r.x)+' mnt</em>':''}</li>`}).join('')+'</ol>'};
+    return `<div class="dh"><span><b>${N[a]}</b> \u2192 <b>${N[b]}</b></span><span>${k} stasiun singgah \u00b7 ${dm(r.y-r.x)}</span></div>${tzs(s,i,j)}<div class="trs"></div><ol class="d">`+s.map((z,n)=>{const ls=z[1]==null,inn=n>=i&&n<=j,c=[inn?'in':'',n==i?'e o':'',n==j?'e x':'',ls?'ls':'',n<i?'pre':'',n>j?'post':''].join(' ');return `<li class="${c}" data-m="${z[1]==null?'':z[1]}"><b>${ls?'Ls':fm(z[1])}</b><span>${N[z[0]]}${ls?' \u00b7 tidak berhenti':''}${z[2]=='dep'?' \u00b7 berangkat sebagai KA '+r.t.no.split(' \u2192 ')[1]:r.t.ty=='C'&&z[0]=='KPB'?' \u00b7 tiba (KA '+r.t.no.split(' \u2192 ')[0]+')':''}</span>${z[2]=='dep'?'<em class="sw2">Jeda '+(z[1]-s[n-1][1])+' mnt</em>':r.t.ty=='C'&&z[0]=='KPB'&&n==s.findIndex(q=>q[0]=='KPB')&&n!=i&&n!=j?'<em class="sw2">Lanjut KA '+r.t.no.split(' \u2192 ')[1]+'</em>':n==i?'<em class="naik">Naik</em>':n==j?'<em class="turun">Turun</em>':inn&&!ls?'<em class="el">+'+(z[1]-r.x)+' mnt</em>':''}</li>`}).join('')+'</ol>'};
     const dm=m=>m>59?(m/60|0)+' jam'+(m%60?' '+m%60+' menit':''):m+' menit';
     function transfers(a,b,lo,hi){const out=[];
     T.forEach(t=>{const i=t.st.findIndex(z=>z[0]==a&&z[1]!=null);if(i<0)return;const dep=t.st[i][1];if(dep<lo||dep>hi)return;let best=null;
@@ -591,6 +601,26 @@
     document.querySelectorAll('#o details.r').forEach(d=>{const c=d.querySelector('.cdn');if(!c)return;const x=+c.dataset.x,m=d.querySelector('summary').textContent;
     [[f,'first','KA pertama'],[l,'last','KA terakhir']].forEach(([z,k,lb])=>{if(z.x==x&&m.includes('KA '+z.t.no)){d.classList.add(k);const t=d.querySelector('.t');t.insertAdjacentHTML('beforebegin','<span class="kb">'+(k=='last'?'\u2605 ':'')+lb+'</span>')}})});
     }
+
+    // Animasi posisi kereta pada detail stasiun
+    function nowF(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));return d.getHours()*60+d.getMinutes()+d.getSeconds()/60}
+    function trainPos(){document.querySelectorAll('details.r[open]').forEach(d=>{const ol=d.querySelector('ol.d'),st=d.querySelector('.trs');if(!ol||!st)return;
+    const L=[...ol.querySelectorAll('li[data-m]')].filter(l=>l.dataset.m!==''),M=L.map(l=>+l.dataset.m);if(L.length<2)return;
+    const nm=l=>l.querySelector('span').textContent.split(' \u00b7 ')[0];let t=nowF();if(t<M[0]&&t+1440<=M[M.length-1])t+=1440;
+    let tr=ol.querySelector('.trn');
+    if(t<M[0]||t>M[M.length-1]){if(tr)tr.remove();ol.querySelectorAll('.sgm,.fill,.fm').forEach(x=>x.remove());st.textContent=t<M[0]?'KA belum berangkat dari '+nm(L[0])+' (jam '+fm(M[0])+')':'KA sudah tiba di '+nm(L[L.length-1]);return}
+    let k=0;while(k<M.length-2&&t>=M[k+1])k++;
+    const c=l=>l.offsetTop+l.offsetHeight/2,f=Math.min(1,Math.max(0,(t-M[k])/(M[k+1]-M[k]))),y=c(L[k])+(c(L[k+1])-c(L[k]))*f-8;
+    st.textContent=t-M[k]<1?'\u25bc KA berangkat dari '+nm(L[k]):'\u25bc KA sedang menuju '+nm(L[k+1])+' (setelah '+nm(L[k])+') \u00b7 estimasi menurut jadwal';
+    const nk=ol.dataset.k!=String(k);ol.dataset.k=k;
+    let sg=ol.querySelector('.sgm');if(!sg){sg=document.createElement('div');sg.className='sgm';ol.appendChild(sg)}sg.style.top=c(L[k])+'px';sg.style.height=(c(L[k+1])-c(L[k]))+'px';
+    let fl=ol.querySelector('.fill');const fh=Math.max(0,y+8-c(L[k])),hf=fh/2;let fm2=ol.querySelector('.fm');const nw=!fl;if(nw){fl=document.createElement('div');fl.className='fill';ol.appendChild(fl);fm2=document.createElement('div');fm2.className='fm';ol.appendChild(fm2)}
+    if(!tr){tr=document.createElement('i');tr.className='trn';ol.appendChild(tr)}
+    if(nw||nk||!tr.dataset.i){[fl,fm2,tr].forEach(x=>x.style.transition='none');fl.style.top=c(L[k])+'px';fl.style.height=hf+'px';fm2.style.top=(c(L[k])+hf)+'px';fm2.style.height=Math.max(0,hf-6)+'px';tr.style.top=y+'px';tr.dataset.i=1;tr.offsetHeight;[fl,fm2,tr].forEach(x=>x.style.transition='')}
+    else{fl.style.top=c(L[k])+'px';fl.style.height=hf+'px';fm2.style.top=(c(L[k])+hf)+'px';fm2.style.height=Math.max(0,hf-6)+'px';tr.style.top=y+'px'}
+    })}
+    document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.r'))trainPos()},true);
+    setInterval(trainPos,5000);
     // Mode gelap
     function applyTheme(t){document.documentElement.setAttribute('data-theme',t);document.getElementById('th').textContent=t=='dark'?'\u2600':'\u263e';LS.set('krl_theme',t)}
     {let t=LS.get('krl_theme',null);if(!t)t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';applyTheme(t)}
