@@ -548,7 +548,7 @@
     const syA=()=>{},syB=()=>{};let LZ=null;
     function go(){go0();tick();afterGo()}
     const LOOP=['MRI','SUD','SUDB','THB','DU','AK','KPB'];
-    function syV(){const lp=LOOP.includes(A.value)&&LOOP.includes(B.value);if(lp&&V){V='';document.querySelectorAll('#g button').forEach(y=>y.classList.toggle('on',!y.dataset.v))}document.getElementById('g').style.display=lp?'none':''}
+    function syV(){const SEN=['POK','KMT','GST','PSE','KMO','RJW'],lp=(LOOP.includes(A.value)&&LOOP.includes(B.value))||SEN.includes(A.value)||SEN.includes(B.value);if(lp&&V){V='';document.querySelectorAll('#g button').forEach(y=>y.classList.toggle('on',!y.dataset.v))}document.getElementById('g').style.display=lp?'none':''}
     function go0(){syV();LZ=null;const a=A.value,b=B.value,lo=mn(t1.value.replace(':','')||'0000'),hi=mn(t2.value.replace(':','')||'2359'),R=[],Z=[],AR=!!t3.value,T3=AR?mn(t3.value.replace(':','')):0;
     const S=document.getElementById('s');S.style.color='';showFare(a,b);
     if(!AR&&(hi<lo||hi-lo>120)){S.textContent=hi<lo?'Jam akhir harus setelah jam awal':'Rentang jam yang dapat dipilih hanya 2 jam';S.style.color='#c62828';document.getElementById('o').innerHTML='';document.getElementById('w').textContent='';return}
