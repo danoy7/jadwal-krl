@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jadwal Commuter Line Bekasi tujuan Bekasi/Cikarang</title>
+<!--suppress HtmlUnknownTarget -->
+    <script defer src="/_vercel/insights/script.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f2a6e"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="assets/app.383e70fb.css"></head><body><header class="hd"><div class="hw"><img class="lg" alt="Logo KAI Commuter" src="assets/logo.a43b818e.png"><div class="hi"><b role="heading" aria-level="1">Jadwal Commuter Line Bekasi tujuan Bekasi/Cikarang</b><i>Timetable of Commuter Line Bekasi for Bekasi/Cikarang</i></div><button class="thb" id="th" aria-label="Ganti tema terang atau gelap">☾</button></div></header>
+<main class="booting"><div class="n" id="boot" role="status">Memuat jadwal…</div>
+<div class="seg" id="mn" role="tablist" aria-label="Menu utama"><button role="tab" class="on" data-m="v1">Cari Jadwal</button><button role="tab" data-m="v3">Per Stasiun</button><button role="tab" data-m="v5">Peta</button></div>
+<div id="v1">
+<div class="tour" id="tour" hidden><b>Pertama kali memakai?</b><ol><li>Pilih stasiun asal dan tujuan.</li><li>Atur jam berangkat, lalu tekan Lihat jadwal.</li><li>Ketuk kartu jadwal untuk melihat stasiun singgah dan tarif.</li></ol><button id="tourx">Mengerti</button></div>
+<div class="fv" id="fv"></div>
+<div class="f route"><label>Stasiun Asal<select id="a"></select></label><button class="sw" id="sw" title="Tukar">⇄</button><label>Stasiun Tujuan<select id="b"></select></label></div>
+<div class="f tm">
+<label class="tm1">Dari Jam<input id="t1" type="time" value="06:00"></label>
+<label class="tm1">Sampai Jam<input id="t2" type="time" value="08:00"></label><button class="nw" id="now">Sekarang</button>
+<div class="arr"><label for="t3">Atau, harus tiba paling lambat jam</label><div class="arw"><input id="t3" type="time"><button type="button" id="t3x" aria-label="Hapus jam tiba">×</button></div></div>
+</div>
+<button class="go" id="go">Lihat jadwal</button>
+<div class="seg" id="g" role="group" aria-label="Filter jalur" style="margin-top:12px"><button class="on" data-v="">Semua rute</button><button data-v="via Manggarai">Via Manggarai</button><button data-v="via Pasar Senen">Via Pasar Senen</button></div>
+<div class="act"><button id="fvb">☆ Simpan rute</button></div>
+<div class="n" id="s"></div><div class="nxl" id="nxl"></div><div class="n" id="w" style="color:#c25e00;margin-top:-4px"></div><div class="fr" id="fr"></div><div id="o"></div>
+<button class="lnk" data-go="v4">Arti istilah dan bantuan ›</button>
+<div class="n">Gapeka 2026 (update 1 Desember 2026). Jadwal dapat berubah sewaktu-waktu.<br>Tarif: Rp3.000 untuk 25 km pertama, ditambah Rp1.000 setiap 10 km berikutnya. Nominal tarif di sini hanya perkiraan dari jarak antarstasiun; tarif sebenarnya mengikuti ketentuan KAI Commuter.<br>Informasi jadwal bersumber dari <a href="https://www.kci.id/" target="_blank" rel="noopener" style="color:#1565b0">https://www.kci.id/</a><br>Gangguan dan keterlambatan hari ini tidak tampil di sini. Cek di <a href="https://www.kci.id/" target="_blank" rel="noopener" style="color:#1565b0">kci.id</a> atau akun resmi @commuterline.</div>
+</div>
+<div id="v3" hidden>
+<div class="f" style="grid-template-columns:minmax(0,1fr)"><label>Stasiun<select id="ps"></select></label></div>
+<div class="seg" id="pm" role="group" aria-label="Tampilan Per Stasiun"><button data-pm="L">Seharian</button><button class="on" data-pm="B">Papan</button></div>
+<div id="pbd" role="region" aria-label="Papan keberangkatan"></div>
+<div id="pls" hidden><div class="seg" id="pd" role="group" aria-label="Arah perjalanan"><button class="on" data-d="J">Arah Jakarta</button><button data-d="C">Arah Cikarang</button></div>
+<div class="n" id="pn"></div><div id="pp"></div></div>
+<div class="n">Gapeka 2026 (update 1 Desember 2026). Jadwal dapat berubah sewaktu-waktu.<br>Tarif: Rp3.000 untuk 25 km pertama, ditambah Rp1.000 setiap 10 km berikutnya. Nominal tarif di sini hanya perkiraan dari jarak antarstasiun; tarif sebenarnya mengikuti ketentuan KAI Commuter.<br>Informasi jadwal bersumber dari <a href="https://www.kci.id/" target="_blank" rel="noopener" style="color:#1565b0">https://www.kci.id/</a><br>Gangguan dan keterlambatan hari ini tidak tampil di sini. Cek di <a href="https://www.kci.id/" target="_blank" rel="noopener" style="color:#1565b0">kci.id</a> atau akun resmi @commuterline.</div>
+<button class="lnk" data-go="v4">Arti istilah dan bantuan ›</button>
+</div>
+<div id="v4" hidden>
+<div class="bt"><h3>Cara memakai</h3><ol><li>Pilih stasiun asal dan tujuan.</li><li>Atur jam berangkat, lalu tekan Lihat jadwal.</li><li>Ketuk kartu jadwal untuk melihat stasiun singgah dan petunjuk peron.</li><li>Buka Peta untuk melihat posisi KA yang sedang berjalan menurut jadwal.</li><li>Pakai Per Stasiun untuk melihat semua KA yang berhenti di satu stasiun, per arah.</li></ol>
+<h3>Arti istilah</h3><div class="gl"><dl>
+<dt>Full Racket</dt><dd>Rangkaian kereta yang sama berlanjut menjadi KA berikutnya di Kampung Bandan, sehingga penumpang tidak perlu pindah kereta.</dd>
+<dt>Ls (langsung)</dt><dd>KA tidak berhenti di stasiun tersebut.</dd>
+<dt>Ikon transit</dt><dd class="lgd"><span class="i"><span class="ln" style="--c:#1a2a6e">A</span>KA Bandara</span><span class="i"><span class="ln" style="--c:#e53935">B</span>KRL Bogor</span><span class="i"><span class="ln" style="--c:#f26b3a">S</span>LRT Jakarta</span><span class="i"><span class="ln" style="--c:#c62839">M</span>MRT Jakarta</span><span class="i"><span class="ln" style="--c:#8dc63f">R</span>KRL Rangkasbitung</span><span class="i"><span class="ln" style="--c:#a0522d">T</span>KRL Tangerang</span><span class="i"><span class="ln s2" style="--c:#e0479e">TP</span>KRL Tanjung Priok</span><span class="i"><span class="ln s2" style="--c:#1f5130">BK</span>LRT Jabodebek Bekasi</span><span class="i"><span class="ln s2" style="--c:#1a2a6e">CB</span>LRT Jabodebek Cibubur</span></dd>
+<dt>Via Manggarai / via Pasar Senen</dt><dd>Jalur yang dilewati KA antara Jatinegara dan Kampung Bandan.</dd>
+<dt>Jeda</dt><dd>Waktu KA Full Racket berhenti di Kampung Bandan sebelum berangkat lagi dengan nomor KA berikutnya.</dd>
+<dt>Stasiun singgah</dt><dd>Stasiun yang disinggahi KA di antara stasiun naik dan stasiun turun Anda.</dd>
+<dt>Gapeka</dt><dd>Grafik perjalanan kereta api, yaitu jadwal resmi yang berlaku.</dd>
+</dl></div>
+<h3>Tarif</h3><p>Rp3.000 untuk 25 km pertama, ditambah Rp1.000 setiap 10 km berikutnya. Nominal tarif di aplikasi ini hanya perkiraan dari jarak antarstasiun; tarif sebenarnya mengikuti ketentuan KAI Commuter.</p>
+<h3>Sumber dan gangguan</h3><p>Jadwal berdasarkan Gapeka 2026 (update 1 Desember 2026) dan dapat berubah sewaktu-waktu. Sumber: <a href="https://www.kci.id/" target="_blank" rel="noopener">kci.id</a>. Gangguan dan keterlambatan hari ini tidak tampil di sini; cek di kci.id atau akun resmi @commuterline.</p></div>
+</div>
+<div id="v5" hidden>
+<div class="mpn" role="note"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 10v5M12 17.6v.1"/></svg><span><b>Posisi KA di peta adalah perkiraan</b> berdasarkan Gapeka, <b>bukan posisi sebenarnya (bukan GPS)</b>. Ketuk KA untuk melihat detailnya.</span></div>
+<div class="mpw"><svg id="mps" viewBox="-12 8 430 720" role="img" aria-label="Peta Lin Cikarang dengan posisi KA menurut jadwal"></svg></div>
+<div class="mpi" id="mpi"></div>
+<div class="mpl"><span><i class="dm"></i>via Manggarai</span><span><i class="dp2"></i>via Pasar Senen</span><span>&#9650; arah jalan KA</span></div>
+<div class="mpg" id="mpg"></div>
+<button class="lnk" data-go="v4">Arti istilah dan bantuan &#8250;</button>
+</div>
+</main>
+<script src="assets/app.abd503c3.js" defer></script></body></html>
