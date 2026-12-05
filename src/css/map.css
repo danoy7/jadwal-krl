@@ -1,0 +1,296 @@
+/* Peta Lin Cikarang dan animasi kereta */
+.mpn {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(245, 180, 0, 0.18);
+  border: 1px solid #f5b400;
+  border-left-width: 5px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--tx);
+}
+.mpn svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  fill: none;
+  stroke: #b87900;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mpn b {
+  color: #8a5a00;
+}
+[data-theme='dark'] .mpn {
+  background: rgba(245, 180, 0, 0.14);
+}
+[data-theme='dark'] .mpn svg {
+  stroke: #ffd466;
+}
+[data-theme='dark'] .mpn b {
+  color: #ffd466;
+}
+.mpw {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 6px;
+  margin-bottom: 8px;
+}
+#mps {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#mps text {
+  fill: var(--tx);
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
+}
+.sc {
+  fill: var(--card);
+  stroke: #29b5e8;
+  stroke-width: 3.5;
+}
+.sc.bg {
+  stroke: var(--tx);
+  stroke-width: 4.5;
+}
+.sn {
+  font-size: 11.5px;
+}
+.sn.bg {
+  font-weight: 700;
+}
+.snn {
+  font-size: 8px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--hl) !important;
+}
+.rg {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  fill: var(--mu) !important;
+  opacity: 0.13;
+}
+.bt {
+  font-size: 8.2px;
+  font-weight: 800;
+  text-anchor: middle;
+  fill: #1a1a1a !important;
+}
+.bt.s {
+  font-size: 6px;
+}
+.ic {
+  cursor: pointer;
+}
+.ic.on circle {
+  stroke-width: 3.4;
+}
+.lb rect {
+  height: 15px;
+  y: -7.5px;
+  fill: var(--card);
+  fill-opacity: 0.95;
+  stroke-width: 1.3;
+}
+.tr.m .lb rect {
+  stroke: #0f2a6e;
+}
+.tr.p .lb rect {
+  stroke: #f5b400;
+}
+.lb text {
+  font-size: 9.5px;
+}
+.lb .nb {
+  font-weight: 800;
+}
+.ld {
+  stroke: var(--mu);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+[data-theme='dark'] .tr.m .lb rect {
+  stroke: #9cc4ff;
+}
+.tr .lb {
+  pointer-events: none;
+}
+.mpg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 2px 8px;
+  font-size: 12.5px;
+  color: var(--mu);
+}
+.mpg span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 44%;
+  min-width: 0;
+}
+.mpg span:first-child {
+  flex-basis: 100%;
+}
+.mpg b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 3px;
+  border-radius: 99px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.ix circle {
+  fill: #0f2a6e;
+  stroke: var(--card);
+  stroke-width: 1;
+}
+.ix path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-theme='dark'] .ix circle {
+  fill: #9cc4ff;
+}
+[data-theme='dark'] .ix path {
+  stroke: #0f2a6e;
+}
+.pb {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.pb.on {
+  opacity: 1;
+}
+.pb rect {
+  fill: var(--card);
+  stroke: var(--bd);
+  stroke-width: 1;
+}
+.tr {
+  cursor: pointer;
+}
+.tr circle {
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+.tr.m circle {
+  fill: #0f2a6e;
+}
+.tr.p circle {
+  fill: #f5b400;
+}
+.tr.p path {
+  fill: #0f2a6e;
+}
+.tr path {
+  fill: #fff;
+}
+.tr.sel circle.hl {
+  stroke: #1565b0;
+  stroke-width: 3;
+  fill: none;
+  r: 13;
+}
+[data-theme='dark'] .tr.m circle {
+  fill: #9cc4ff;
+}
+[data-theme='dark'] .tr.m path {
+  fill: #0f2a6e;
+}
+.mpi {
+  min-height: 46px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--tx);
+}
+.mpi b {
+  color: var(--hl);
+}
+.mpl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12.5px;
+  color: var(--mu);
+  margin: 0 2px 8px;
+}
+.mpl i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.dm {
+  background: #0f2a6e;
+}
+[data-theme='dark'] .dm {
+  background: #9cc4ff;
+}
+.dp2 {
+  background: #f5b400;
+}
+.mpb {
+  padding: 7px 14px;
+  border: 1px solid var(--bd);
+  border-radius: 99px;
+  background: var(--card);
+  color: var(--hl);
+  font-weight: 600;
+  font-size: 12.5px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.mpb.on {
+  background: #1565b0;
+  color: #fff;
+  border-color: #1565b0;
+}
+.fr > svg,
+.nxl > svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  stroke: var(--mu);
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

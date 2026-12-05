@@ -1,0 +1,21 @@
+{
+  "lines": {
+    "A": ["#1a2a6e", "KA Bandara Lin Soekarno-Hatta", "Soekarno-Hatta – Manggarai"],
+    "B": ["#e53935", "KRL Komuter Lin Bogor", "Bogor/Depok/Nambo – Jakarta Kota"],
+    "M": ["#c62839", "MRT Jakarta Lin Utara-Selatan", "Lebak Bulus BSI – Bundaran HI Bank Jakarta"],
+    "R": ["#8dc63f", "KRL Komuter Lin Rangkasbitung", "Rangkasbitung/Serpong – Tanah Abang"],
+    "S": ["#f26b3a", "LRT Jakarta Lin Selatan", "Kelapa Gading – Manggarai"],
+    "T": ["#a0522d", "KRL Komuter Lin Tangerang", "Tangerang – Duri"],
+    "TP": ["#e0479e", "KRL Komuter Lin Tanjung Priok", "Tanjung Priok – Jakarta Kota"],
+    "BK": ["#1f5130", "LRT Jabodebek Lin Bekasi", "Dukuh Atas BSI – Jatimulya"],
+    "CB": ["#1a2a6e", "LRT Jabodebek Lin Cibubur", "Dukuh Atas BSI – Harjamukti"]
+  },
+  "stations": {
+    "MRI": ["A", "B", "S"],
+    "SUD": ["M", "BK", "CB"],
+    "SUDB": ["A"],
+    "THB": ["R"],
+    "DU": ["A", "T"],
+    "KPB": ["TP"]
+  }
+}
