@@ -605,5 +605,14 @@
     "MRI": "manggarai",
     "JNG": "jatinegara",
     "THB": "tanah-abang"
+  },
+  "pembaruan": {
+    "id": "2026-12-06",
+    "tanggal": "6 Desember 2026",
+    "judul": "Perpanjangan relasi KA 5758 dan KA 5760 hingga Cikarang",
+    "poin": [
+      "KA 5758 berangkat Manggarai 18.05, tiba Cikarang 18.55",
+      "KA 5760 berangkat Manggarai 18.23, tiba Cikarang 19.13"
+    ]
   }
 }
