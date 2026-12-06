@@ -46,6 +46,9 @@ const node = Object.fromEntries(
 const core = [
   'N',
   'ORDER',
+  'CCTV',
+  'UPD',
+  'canBoard',
   'ALFA',
   'PRE',
   'C',

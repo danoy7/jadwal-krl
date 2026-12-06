@@ -28,19 +28,13 @@ function nxl() {
   e.innerHTML =
     '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
     (f
-      ? '<span>Berikutnya <b>' +
-        fm(f.x) +
-        '</b> \u00b7 KA ' +
-        f.t.no +
-        ' \u00b7 ' +
-        (f.x - n ? 'dalam ' + dm(f.x - n) : 'berangkat sekarang') +
-        '</span>'
+      ? ''
       : '<span>Tidak ada KA lagi hari ini \u00b7 pertama besok <b>' +
         fm(LZ[0].x) +
         '</b> (KA ' +
         LZ[0].t.no +
         ')</span>');
-  e.style.display = 'flex';
+  e.style.display = f ? 'none' : 'flex';
 }
 // Mode gelap
 {
@@ -51,19 +45,22 @@ function nxl() {
     LS.set('krl_tour', 1);
   };
 }
-function applyTheme(t) {
-  document.documentElement.setAttribute('data-theme', t);
-  document.getElementById('th').textContent = t == 'dark' ? '\u2600' : '\u263e';
-  LS.set('krl_theme', t);
-}
+// Tema mengikuti pengaturan terang atau gelap pada perangkat, tanpa tombol dan tanpa menyimpan pilihan.
 {
-  let t = LS.get('krl_theme', null);
-  if (t !== 'dark' && t !== 'light')
-    t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  applyTheme(t);
+  const mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  const applyTheme = () =>
+    document.documentElement.setAttribute('data-theme', mq && mq.matches ? 'dark' : 'light');
+  applyTheme();
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', applyTheme);
+    else if (mq.addListener) mq.addListener(applyTheme);
+  }
+  try {
+    localStorage.removeItem('krl_theme');
+  } catch {
+    /* penyimpanan tidak tersedia */
+  }
 }
-document.getElementById('th').onclick = () =>
-  applyTheme(document.documentElement.getAttribute('data-theme') == 'dark' ? 'light' : 'dark');
 // Tanpa mode offline: bersihkan service worker dan cache versi lama yang pernah terpasang.
 try {
   if ('serviceWorker' in navigator)

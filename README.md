@@ -83,3 +83,7 @@ Batasan yang perlu diketahui:
 - Lapisan `ui` masih berbagi satu lingkup skrip (variabel seperti `A`, `B`, `V`, `LZ`). Ini warisan versi awal dan menjadi langkah refaktor berikutnya (modul state dan komponen).
 - Posisi KA di peta adalah perkiraan berdasarkan Gapeka, bukan GPS.
 - Data jadwal dimuat saat berjalan lewat `src/js/boot.js` (`loadJadwal`); modul inti membacanya dari variabel `jadwal`. Saat uji unit, `core/data.js` mengimpor JSON langsung.
+
+## Pengumuman perubahan jadwal
+
+Isi `pembaruan` di `src/data/jadwal.json` (`id`, `tanggal`, `judul`, `poin` maksimal 6 butir). Setiap kali `id` diganti, pengguna lama melihat kotak kuning di bagian atas satu kali sampai menekan "Mengerti". Pengguna baru tidak melihatnya. Penanda tersimpan di localStorage (`krl_upd`). Teks hanya boleh huruf, angka, spasi, titik, koma, dan tanda hubung.

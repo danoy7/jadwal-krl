@@ -51,7 +51,7 @@ test('data: peta dan transit merujuk stasiun/moda yang ada', () => {
 });
 
 test('data: jumlah baris mentah tidak berubah tanpa disengaja', () => {
-  assert.equal(ROWS.length, 390);
+  assert.equal(ROWS.length, 391);
 });
 
 test('data: pilihan stasiun terurut A-Z dan lengkap', () => {

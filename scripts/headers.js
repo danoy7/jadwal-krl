@@ -39,9 +39,10 @@ export function cacheControl(path) {
   return 'no-cache';
 }
 
-export const vercelJson = () =>
+export const vercelJson = (project = false) =>
   JSON.stringify(
     {
+      ...(project ? { buildCommand: 'npm run build', outputDirectory: 'dist' } : {}),
       headers: [
         {
           source: '/(.*)',

@@ -1,10 +1,10 @@
 // Pencarian rute dengan satu kali pindah KA.
-import { T, partner } from './trips.js';
+import { T, partner, canBoard } from './trips.js';
 
 export function transfers(a, b, lo, hi) {
   const out = [];
   T.forEach((t) => {
-    const i = t.st.findIndex((z) => z[0] == a && z[1] != null);
+    const i = t.st.findIndex((z) => z[0] == a && z[1] != null && canBoard(t, a));
     if (i < 0) return;
     const dep = t.st[i][1];
     if (dep < lo || dep > hi) return;
@@ -14,7 +14,7 @@ export function transfers(a, b, lo, hi) {
       if (c[1] == null || c[0] == b) continue;
       T.forEach((u) => {
         if (u === t) return;
-        const p = u.st.findIndex((z) => z[0] == c[0] && z[1] != null);
+        const p = u.st.findIndex((z) => z[0] == c[0] && z[1] != null && canBoard(u, c[0]));
         if (p < 0) return;
         const w = u.st[p][1] - c[1];
         const pr = c[0] == 'KPB' && partner(t);

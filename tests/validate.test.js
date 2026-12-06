@@ -44,3 +44,25 @@ test('esc: karakter markup di-escape', () => {
   assert.equal(esc("a&b'c`d"), 'a&amp;b&#39;c&#96;d');
   assert.equal(esc(5), '5');
 });
+
+test('pengumuman pembaruan: valid, boleh tidak ada, menolak markup', () => {
+  assert.doesNotThrow(() =>
+    validateJadwal(
+      (() => {
+        const d = clone();
+        delete d.pembaruan;
+        return d;
+      })(),
+    ),
+  );
+  bad((d) => (d.pembaruan.judul = '<img src=x onerror=alert(1)>'));
+  bad((d) => (d.pembaruan.id = 'a b'));
+  bad((d) => (d.pembaruan.poin = ['a', 'b', 'c', 'd', 'e', 'f', 'g']));
+  bad((d) => (d.pembaruan.poin = 'bukan daftar'));
+});
+
+test('tautan CCTV: hanya stasiun dikenal dan nama aman', () => {
+  bad((d) => (d.cctv.XXX = 'abc'));
+  bad((d) => (d.cctv.BKS = 'Bekasi/../x'));
+  bad((d) => (d.cctv.BKS = 'javascript:alert(1)'));
+});

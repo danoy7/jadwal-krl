@@ -1,23 +1,21 @@
 /* Peta Lin Cikarang dan animasi kereta */
 .mpn {
   display: flex;
-  gap: 10px;
-  align-items: flex-start;
+  gap: 8px;
+  align-items: center;
   margin-bottom: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(245, 180, 0, 0.18);
-  border: 1px solid #f5b400;
-  border-left-width: 5px;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--tx);
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(245, 180, 0, 0.1);
+  border-left: 4px solid #f5b400;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--mu);
 }
 .mpn svg {
   flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: #b87900;
   stroke-width: 2;
@@ -25,16 +23,10 @@
   stroke-linejoin: round;
 }
 .mpn b {
-  color: #8a5a00;
-}
-[data-theme='dark'] .mpn {
-  background: rgba(245, 180, 0, 0.14);
+  color: var(--tx);
 }
 [data-theme='dark'] .mpn svg {
   stroke: #ffd466;
-}
-[data-theme='dark'] .mpn b {
-  color: #ffd466;
 }
 .mpw {
   background: var(--card);
@@ -108,10 +100,10 @@
   stroke-width: 1.3;
 }
 .tr.m .lb rect {
-  stroke: #0f2a6e;
+  stroke: var(--cm);
 }
 .tr.p .lb rect {
-  stroke: #f5b400;
+  stroke: var(--cp);
 }
 .lb text {
   font-size: 9.5px;
@@ -123,9 +115,6 @@
   stroke: var(--mu);
   stroke-width: 1;
   stroke-dasharray: 2 2;
-}
-[data-theme='dark'] .tr.m .lb rect {
-  stroke: #9cc4ff;
 }
 .tr .lb {
   pointer-events: none;
@@ -205,28 +194,22 @@
   stroke-width: 1.4;
 }
 .tr.m circle {
-  fill: #0f2a6e;
+  fill: var(--cm);
 }
 .tr.p circle {
-  fill: #f5b400;
-}
-.tr.p path {
-  fill: #0f2a6e;
+  fill: var(--cp);
 }
 .tr path {
   fill: #fff;
+}
+.tr.p path {
+  fill: #3a2a00;
 }
 .tr.sel circle.hl {
   stroke: #1565b0;
   stroke-width: 3;
   fill: none;
   r: 13;
-}
-[data-theme='dark'] .tr.m circle {
-  fill: #9cc4ff;
-}
-[data-theme='dark'] .tr.m path {
-  fill: #0f2a6e;
 }
 .mpi {
   min-height: 46px;
@@ -259,13 +242,10 @@
   vertical-align: -1px;
 }
 .dm {
-  background: #0f2a6e;
-}
-[data-theme='dark'] .dm {
-  background: #9cc4ff;
+  background: var(--cm);
 }
 .dp2 {
-  background: #f5b400;
+  background: var(--cp);
 }
 .mpb {
   padding: 7px 14px;
@@ -293,4 +273,85 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Warna jalur */
+#v5 {
+  --cm: #1f5fd6;
+  --cp: #f2a900;
+  --ct: #29b5e8;
+}
+[data-theme='dark'] #v5 {
+  --cm: #7fb0ff;
+  --cp: #ffc233;
+  --ct: #3cc3f2;
+}
+.bnd {
+  fill: var(--tx);
+  opacity: 0.04;
+}
+.bnd.alt {
+  opacity: 0.08;
+}
+#mps .rg2 {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  fill: var(--mu);
+  opacity: 0.9;
+}
+#mps .ttl {
+  font-size: 15px;
+  font-weight: 800;
+  fill: var(--hl);
+}
+#mps .sub {
+  font-size: 10px;
+  fill: var(--mu);
+}
+#mps .km {
+  font-size: 9px;
+  fill: var(--mu);
+}
+.cns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--mu);
+}
+.cns span {
+  display: inline-flex;
+  align-items: center;
+}
+.cns i,
+.ls {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.mpl .ls {
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+  vertical-align: 2px;
+}
+.ls.lm {
+  background: var(--cm);
+}
+.ls.lp {
+  background: var(--cp);
+}
+.ls.lt {
+  background: var(--ct);
+}
+
+#mps path[stroke-width='8'] {
+  filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.22));
+}
+.mpw {
+  background: linear-gradient(180deg, var(--card), color-mix(in srgb, var(--card) 92%, var(--ct)));
 }

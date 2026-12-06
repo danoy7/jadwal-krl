@@ -26,8 +26,26 @@ export function validateJadwal(d) {
     arr(seq[k], 'sequences.' + k).forEach((c) => known(c, 'sequences.' + k));
   }
   arr(d.fullRacket, 'fullRacket').forEach((n) => NO.test(n) || fail('fullRacket ' + n));
+  if (d.pembaruan !== undefined) {
+    const u = obj(d.pembaruan, 'pembaruan');
+    const txt = (x, w) => (typeof x === 'string' && NOTE.test(x) ? x : fail('pembaruan ' + w));
+    if (typeof u.id !== 'string' || !/^[0-9A-Za-z-]{1,24}$/.test(u.id)) fail('pembaruan id');
+    txt(u.tanggal, 'tanggal');
+    txt(u.judul, 'judul');
+    const pts = arr(u.poin, 'pembaruan.poin');
+    if (pts.length > 6) fail('pembaruan poin');
+    pts.forEach((x) => txt(x, 'poin'));
+  }
   for (const [n, t] of Object.entries(obj(d.notes, 'notes'))) {
     if (!NO.test(n) || typeof t !== 'string' || !NOTE.test(t)) fail('catatan ' + n);
+  }
+  for (const [n, c] of Object.entries(obj(d.boardFrom, 'boardFrom'))) {
+    if (!NO.test(n)) fail('boardFrom ' + n);
+    known(c, 'boardFrom ' + n);
+  }
+  for (const [c, slug] of Object.entries(obj(d.cctv, 'cctv'))) {
+    known(c, 'cctv');
+    if (typeof slug !== 'string' || !/^[a-z0-9-]{2,30}$/.test(slug)) fail('cctv ' + c);
   }
   for (const [a, b] of Object.entries(obj(d.partner, 'partner'))) {
     if (!NO.test(a) || !NO.test(String(b))) fail('partner ' + a);
