@@ -59,8 +59,34 @@
     "JAKK"
   ],
   "sequences": {
-    "PRE": ["CKR", "TLM", "CIT", "TB", "BKST", "BKS", "KRI", "CUK", "KLDB", "BUA", "KLD", "JNG"],
-    "C": ["JNG", "KLD", "BUA", "KLDB", "CUK", "KRI", "BKS", "BKST", "TB", "CIT", "TLM", "CKR"],
+    "PRE": [
+      "CKR",
+      "TLM",
+      "CIT",
+      "TB",
+      "BKST",
+      "BKS",
+      "KRI",
+      "CUK",
+      "KLDB",
+      "BUA",
+      "KLD",
+      "JNG"
+    ],
+    "C": [
+      "JNG",
+      "KLD",
+      "BUA",
+      "KLDB",
+      "CUK",
+      "KRI",
+      "BKS",
+      "BKST",
+      "TB",
+      "CIT",
+      "TLM",
+      "CKR"
+    ],
     "SN": [
       "JAKK",
       "KPB",
@@ -124,8 +150,8 @@
     "5778"
   ],
   "notes": {
-    "5701": "Mulai melayani penumpang dari Stasiun Sudirman",
     "5004": "Mulai melayani penumpang dari Stasiun Matraman",
+    "5701": "Mulai melayani penumpang dari Stasiun Sudirman",
     "5747": "Lanjut sebagai KA 2124 tujuan Tangerang",
     "5776": "Sebelumnya sebagai KA 2115 dari Tangerang",
     "6089": "Lanjut ke Stasiun Jakarta Kota",
@@ -573,15 +599,6 @@
   "boardFrom": {
     "5004": "MTR",
     "5701": "SUD"
-  },
-  "pembaruan": {
-    "id": "2026-12-07",
-    "tanggal": "7 Desember 2026",
-    "judul": "Perpanjangan relasi KA 5758 & KA 5760 hingga Cikarang",
-    "poin": [
-      "KA 5758 ber. MRI 18.05, dat. CKR 18.55",
-      "KA 5760 ber. MRI 18.23, dat. CKR 19.13"
-    ]
   },
   "cctv": {
     "BKS": "bekasi",

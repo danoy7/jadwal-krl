@@ -87,3 +87,17 @@ Batasan yang perlu diketahui:
 ## Pengumuman perubahan jadwal
 
 Isi `pembaruan` di `src/data/jadwal.json` (`id`, `tanggal`, `judul`, `poin` maksimal 6 butir). Setiap kali `id` diganti, pengguna lama melihat kotak kuning di bagian atas satu kali sampai menekan "Mengerti". Pengguna baru tidak melihatnya. Penanda tersimpan di localStorage (`krl_upd`). Teks hanya boleh huruf, angka, spasi, titik, koma, dan tanda hubung.
+
+## Mengubah informasi tanpa menyunting JSON
+
+Jalankan `npm run ubah`, lalu pilih menu dengan mengetik angka:
+
+1. Pengumuman perubahan jadwal (muncul satu kali di layar pengguna)
+2. Catatan pada KA tertentu
+3. KA yang baru melayani penumpang dari stasiun tertentu
+4. Tautan CCTV stasiun (boleh menempel tautan lengkap)
+5. Jadwal KA: lihat, tambah, ubah, atau hapus satu baris
+
+Setiap perubahan divalidasi lebih dulu dan baru disimpan ke `src/data/jadwal.json` jika benar.
+Setelah selesai: `npm run build && npm test`, lalu `git add -A`, `git commit`, `git push`.
+Teks catatan dan pengumuman hanya boleh berisi huruf, angka, spasi, titik, koma, dan tanda hubung.

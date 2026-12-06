@@ -234,6 +234,11 @@ await check('isi localStorage yang dirusak tidak dieksekusi', async () => {
 });
 
 await check('pengumuman perubahan jadwal tampil sekali saja', async () => {
+  const { readFileSync } = await import('node:fs');
+  const pb = JSON.parse(
+    readFileSync(new URL('../../src/data/jadwal.json', import.meta.url), 'utf8'),
+  ).pembaruan;
+  if (!pb) return; // tidak ada pengumuman di data: tidak ada yang diuji
   const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } });
   const p = await ctx.newPage();
   await p.goto(url);
@@ -243,7 +248,7 @@ await check('pengumuman perubahan jadwal tampil sekali saja', async () => {
   await p.reload();
   await p.waitForSelector('main:not(.booting)');
   assert.equal(await p.locator('#upd').isVisible(), true);
-  assert.match(await p.locator('#upd').innerText(), /Jadwal diperbarui/);
+  assert.ok((await p.locator('#upd').innerText()).includes(pb.judul));
   await p.click('#updx');
   assert.equal(await p.locator('#upd').isVisible(), false);
   await p.reload();

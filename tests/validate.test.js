@@ -4,7 +4,15 @@ import { validateJadwal } from '../src/js/core/validate.js';
 import { esc } from '../src/js/core/escape.js';
 import jadwal from '../src/data/jadwal.json' with { type: 'json' };
 
+const PEMBARUAN = {
+  id: '2026-12-01',
+  tanggal: '1 Desember 2026',
+  judul: 'Jadwal diperbarui',
+  poin: ['KA 5701 ditambahkan'],
+};
+// Data asli boleh tanpa pengumuman; tes pengumuman memakai contoh sendiri.
 const clone = () => structuredClone(jadwal);
+const withPembaruan = () => ({ ...clone(), pembaruan: structuredClone(PEMBARUAN) });
 const bad = (mut, re = /tidak valid/) => {
   const d = clone();
   mut(d);
@@ -46,19 +54,21 @@ test('esc: karakter markup di-escape', () => {
 });
 
 test('pengumuman pembaruan: valid, boleh tidak ada, menolak markup', () => {
-  assert.doesNotThrow(() =>
-    validateJadwal(
-      (() => {
-        const d = clone();
-        delete d.pembaruan;
-        return d;
-      })(),
-    ),
-  );
-  bad((d) => (d.pembaruan.judul = '<img src=x onerror=alert(1)>'));
-  bad((d) => (d.pembaruan.id = 'a b'));
-  bad((d) => (d.pembaruan.poin = ['a', 'b', 'c', 'd', 'e', 'f', 'g']));
-  bad((d) => (d.pembaruan.poin = 'bukan daftar'));
+  assert.doesNotThrow(() => validateJadwal(withPembaruan()));
+  assert.doesNotThrow(() => {
+    const d = clone();
+    delete d.pembaruan;
+    validateJadwal(d);
+  });
+  const badP = (mut) => {
+    const d = withPembaruan();
+    mut(d);
+    assert.throws(() => validateJadwal(d), /tidak valid/);
+  };
+  badP((d) => (d.pembaruan.judul = '<img src=x onerror=alert(1)>'));
+  badP((d) => (d.pembaruan.id = 'a b'));
+  badP((d) => (d.pembaruan.poin = ['a', 'b', 'c', 'd', 'e', 'f', 'g']));
+  badP((d) => (d.pembaruan.poin = 'bukan daftar'));
 });
 
 test('tautan CCTV: hanya stasiun dikenal dan nama aman', () => {
