@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTrips, T, TC, dst, partner, buildCombined } from '../src/js/core/trips.js';
+import { parseTrips, T, TC, dst, partner, buildCombined, canBoard } from '../src/js/core/trips.js';
 import { N } from '../src/js/core/data.js';
 
 test('parseTrips: baris sederhana', () => {
@@ -28,7 +28,7 @@ test('parseTrips: baris yang bukan perjalanan diabaikan', () => {
 });
 
 test('T: jumlah perjalanan sesuai Gapeka yang dimuat', () => {
-  assert.equal(T.length, 390);
+  assert.equal(T.length, 391);
 });
 
 test('dst: tujuan akhir; KA gabungan selalu Kampung Bandan', () => {
@@ -63,4 +63,30 @@ test('TC: rangkaian Full Racket konsisten', () => {
 test('parseTrips: jenis P dan Q lewat Pasar Senen', () => {
   assert.equal(parseTrips(['6001 P CKR 0433 0437 0440'])[0].via, 'via Pasar Senen');
   assert.equal(parseTrips(['5001 Q KPB 0433 0437 0440'])[0].via, 'via Pasar Senen');
+});
+
+test('KA 5004 baru melayani penumpang mulai Matraman, bukan Manggarai', () => {
+  const t = T.find((x) => x.no === '5004');
+  assert.equal(canBoard(t, 'MRI'), false);
+  assert.equal(canBoard(t, 'MTR'), true);
+  assert.equal(canBoard(t, 'BKS'), true);
+  assert.equal(
+    canBoard(
+      T.find((x) => x.no === '5002'),
+      'MRI',
+    ),
+    true,
+  );
+});
+
+test('KA 5701 ada di data dan baru melayani penumpang mulai Sudirman', () => {
+  const t = T.find((x) => x.no === '5701');
+  assert.ok(t);
+  assert.deepEqual(
+    t.st.map((s) => s[0]),
+    ['MRI', 'SUD', 'SUDB', 'THB', 'DU', 'AK', 'KPB'],
+  );
+  assert.equal(canBoard(t, 'MRI'), false);
+  assert.equal(canBoard(t, 'SUD'), true);
+  assert.equal(canBoard(t, 'KPB'), true);
 });

@@ -57,7 +57,7 @@ function go0() {
             : ''
         : '';
   (useC ? T.concat(TC.filter((c) => c.k == useC)) : T).forEach((t) => {
-    const xi = t.st.findIndex((s) => s[0] == a && s[1] != null),
+    const xi = t.st.findIndex((s) => s[0] == a && s[1] != null && canBoard(t, a)),
       x = t.st[xi],
       y = xi < 0 ? null : t.st.find((s, i) => i > xi && s[0] == b && s[1] != null);
     if ((!V || t.via == V) && x && y && y[1] > x[1]) Z.push({ t, x: x[1], y: y[1] });

@@ -1,6 +1,6 @@
 // Logika papan keberangkatan per stasiun (tanpa DOM, sehingga bisa diuji).
 import { N, FR } from './data.js';
-import { T, dst } from './trips.js';
+import { T, dst, canBoard } from './trips.js';
 import { fm, dm } from './time.js';
 import { dist, fare } from './fare.js';
 
@@ -14,7 +14,7 @@ export function brdData(o, d, trips = T) {
   const a = [];
   trips.forEach((t) => {
     if (!PTY[d].includes(t.ty)) return;
-    const i = t.st.findIndex((z) => z[0] == o && z[1] != null);
+    const i = t.st.findIndex((z) => z[0] == o && z[1] != null && canBoard(t, o));
     if (i < 0 || i == t.st.length - 1) return;
     a.push({
       m: t.st[i][1],

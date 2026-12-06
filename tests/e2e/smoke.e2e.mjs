@@ -89,11 +89,17 @@ await check('peta menampilkan KA berjalan', async () => {
   assert.ok((await page.locator('#mps .tr').count()) > 0);
 });
 
-await check('tab memakai ARIA dan tema bisa diganti', async () => {
+await check('tab memakai ARIA dan tema mengikuti sistem', async () => {
   assert.equal(await page.locator('#mn button.on').getAttribute('aria-selected'), 'true');
-  const before = await page.evaluate(() => document.documentElement.dataset.theme);
-  await page.click('#th');
-  assert.notEqual(await page.evaluate(() => document.documentElement.dataset.theme), before);
+  assert.equal(await page.locator('#th').count(), 0);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, {
+    polling: 50,
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, {
+    polling: 50,
+  });
 });
 
 assert.deepEqual(errors, [], 'tidak ada error JavaScript');
@@ -217,7 +223,6 @@ await check('isi localStorage yang dirusak tidak dieksekusi', async () => {
       'krl_last',
       JSON.stringify({ a: '<svg onload=window.__xss=1>', b: 'BKS' }),
     );
-    localStorage.setItem('krl_theme', JSON.stringify('"><script>window.__xss=1</script>'));
   });
   await p.goto(url);
   await p.waitForSelector('main:not(.booting)');
@@ -225,6 +230,43 @@ await check('isi localStorage yang dirusak tidak dieksekusi', async () => {
   assert.ok(
     ['dark', 'light'].includes(await p.evaluate(() => document.documentElement.dataset.theme)),
   );
+  await ctx.close();
+});
+
+await check('pengumuman perubahan jadwal tampil sekali saja', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(url);
+  await p.waitForSelector('main:not(.booting)');
+  assert.equal(await p.locator('#upd').isVisible(), false, 'pengguna baru tidak perlu pengumuman');
+  await p.evaluate(() => localStorage.setItem('krl_upd', JSON.stringify('lama')));
+  await p.reload();
+  await p.waitForSelector('main:not(.booting)');
+  assert.equal(await p.locator('#upd').isVisible(), true);
+  assert.match(await p.locator('#upd').innerText(), /Jadwal diperbarui/);
+  await p.click('#updx');
+  assert.equal(await p.locator('#upd').isVisible(), false);
+  await p.reload();
+  await p.waitForSelector('main:not(.booting)');
+  assert.equal(await p.locator('#upd').isVisible(), false, 'tidak muncul lagi');
+  await ctx.close();
+});
+
+await check('tautan CCTV resmi muncul hanya untuk stasiun yang terbukti', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(url);
+  await p.waitForSelector('main:not(.booting)');
+  await p.click('#mn button[data-m="v3"]');
+  await p.selectOption('#ps', 'BKS');
+  const a = p.locator('#cc a');
+  assert.equal(
+    await a.getAttribute('href'),
+    'https://cctv-stasiun.kemenhub.go.id/public/stasiun/live/bekasi',
+  );
+  assert.equal(await a.getAttribute('rel'), 'noopener noreferrer');
+  await p.selectOption('#ps', 'CKR');
+  assert.equal(await p.locator('#cc').isVisible(), false);
   await ctx.close();
 });
 

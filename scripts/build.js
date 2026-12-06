@@ -36,6 +36,7 @@ export const MODULES = [
   'js/ui/extras.js',
   'js/ui/trainpos.js',
   'js/ui/misc.js',
+  'js/ui/pembaruan.js',
 ];
 export const STYLES = ['base.css', 'board.css', 'map.css', 'components.css'];
 
@@ -86,7 +87,21 @@ function findEsbuild() {
 export function minify(code, loader) {
   const bin = findEsbuild();
   if (!bin || process.env.NO_MINIFY) return code;
-  return execFileSync(bin, ['--minify', `--loader=${loader}`], { input: code, encoding: 'utf8' });
+  try {
+    return execFileSync(bin, ['--minify', `--loader=${loader}`], {
+      input: code,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+  } catch (e) {
+    // esbuild rusak atau untuk sistem operasi lain (mis. node_modules dari Mac ikut ter-commit): lanjut tanpa minifikasi
+    console.warn(
+      'peringatan: esbuild gagal dijalankan, memakai kode tanpa minifikasi (' +
+        (e.code || e.status) +
+        ')',
+    );
+    return code;
+  }
 }
 
 export function build() {
@@ -120,6 +135,8 @@ export function build() {
     .replace('{{CSP}}', cspMeta());
   writeFileSync(join(out, 'index.html'), html);
   writeFileSync(join(out, 'vercel.json'), vercelJson());
+  // Vercel membaca pengaturan dan header dari vercel.json di akar proyek, bukan dari dist/.
+  writeFileSync(join(root, 'vercel.json'), vercelJson(true));
   writeFileSync(join(out, '_headers'), headersFile());
   for (const f of readdirSync(join(root, 'public')))
     copyFileSync(join(root, 'public', f), join(out, f));

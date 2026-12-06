@@ -10,6 +10,9 @@ export const ALFA = [...jadwal.order].sort((x, y) =>
 ); // urutan A-Z untuk semua pilihan stasiun
 export const { PRE, C, SN, SQ, VM, VP } = jadwal.sequences; // urutan stasiun per jenis KA
 export const FR = jadwal.fullRacket; // nomor KA Full Racket
+export const BF = jadwal.boardFrom; // KA -> stasiun pertama yang boleh dipakai naik (sebelumnya tanpa penumpang)
+export const UPD = jadwal.pembaruan || null; // pengumuman perubahan jadwal (tampil sekali per id)
+export const CCTV = jadwal.cctv; // kode stasiun -> nama di cctv-stasiun.kemenhub.go.id (hanya yang sudah terbukti)
 export const NT = jadwal.notes; // catatan khusus per KA
 export const EX = jadwal.partner; // pasangan KA Full Racket
 export const EK = jadwal.distance.express; // km kumulatif lintas Cikarang

@@ -1,5 +1,5 @@
 // Parsing Gapeka menjadi daftar perjalanan (T) dan rangkaian Full Racket (TC).
-import { N, PRE, SN, SQ, VM, VP, EX, ROWS } from './data.js';
+import { N, PRE, SN, SQ, VM, VP, EX, BF, ROWS } from './data.js';
 import { mn } from './time.js';
 
 // Baris: "<no KA> <jenis M|P|N|Q> <stasiun awal> <jam...>"; "Ls" = KA tidak berhenti.
@@ -32,6 +32,13 @@ export const parseTrips = (rows) =>
     });
 
 export const T = parseTrips(ROWS);
+
+// Penumpang boleh naik di stasiun ini? KA tertentu baru melayani penumpang mulai stasiun tertentu.
+export const canBoard = (t, code) => {
+  const first = BF[t.no];
+  if (!first) return true;
+  return t.st.findIndex((s) => s[0] == code) >= t.st.findIndex((s) => s[0] == first);
+};
 
 export const dst = (t) => (t.ty == 'C' ? 'Kampung Bandan' : N[t.st[t.st.length - 1][0]]);
 

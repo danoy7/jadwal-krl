@@ -124,6 +124,7 @@
     "5778"
   ],
   "notes": {
+    "5701": "Mulai melayani penumpang dari Stasiun Sudirman",
     "5004": "Mulai melayani penumpang dari Stasiun Matraman",
     "5747": "Lanjut sebagai KA 2124 tujuan Tangerang",
     "5776": "Sebelumnya sebagai KA 2115 dari Tangerang",
@@ -177,6 +178,7 @@
     "loopTotal": 27.03
   },
   "rows": [
+    "5701 M MRI 0415 0419 0421 0426 0433 0437 0444",
     "5703 M MRI 0437 0441 0443 0448 0454 0457",
     "5023 M BKS 0425 0428 0433 0435 0438 0441 0446 0449 0453 0457 0459 0504 0510 0513",
     "5505 M CKR 0410 0414 0417 0423 0428 0433 0436 0442 0444 0447 0450 0455 0458 0503 0507 0509 0514 0520 0525 0532",
@@ -567,5 +569,24 @@
     "5174 N KPB 2323 2331 2335 2342 2346 2347 2352 2355 2359 0003 0006 0009 0012 0016 0020 0024 0030 0034 0037 0042",
     "5176 N AK 2344 2348 2354 2359 0000 0008 0011 0017 0021 0024 0027 0030 0034 0040 0044 0050 0054 0057 0102",
     "5178 N AK 2355 2359 0007 0012 0013 0022 0025 0029 0033 0036 0038 0041 0045 0049 0053 0058 0102 0105 0110"
-  ]
+  ],
+  "boardFrom": {
+    "5004": "MTR",
+    "5701": "SUD"
+  },
+  "pembaruan": {
+    "id": "2026-12-01",
+    "tanggal": "1 Desember 2026",
+    "judul": "Jadwal diperbarui",
+    "poin": [
+      "KA 5701 ditambahkan",
+      "KA 5004 dan KA 5701 baru melayani penumpang mulai Matraman dan Sudirman"
+    ]
+  },
+  "cctv": {
+    "BKS": "bekasi",
+    "MRI": "manggarai",
+    "JNG": "jatinegara",
+    "THB": "tanah-abang"
+  }
 }

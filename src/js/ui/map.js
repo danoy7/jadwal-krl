@@ -5,76 +5,38 @@
     TOP = 50,
     JY = 302,
     BOT = 698,
-    r = 18,
-    d =
-      'M' +
-      E +
-      ',' +
-      JY +
-      ' L' +
-      E +
-      ',' +
-      (TOP + r) +
-      ' Q' +
-      E +
-      ',' +
-      TOP +
-      ' ' +
-      (E - r) +
-      ',' +
-      TOP +
-      ' L' +
-      (Wx + r) +
-      ',' +
-      TOP +
-      ' Q' +
-      Wx +
-      ',' +
-      TOP +
-      ' ' +
-      Wx +
-      ',' +
-      (TOP + r) +
-      ' L' +
-      Wx +
-      ',' +
-      (JY - r) +
-      ' Q' +
-      Wx +
-      ',' +
-      JY +
-      ' ' +
-      (Wx + r) +
-      ',' +
-      JY +
-      ' L' +
-      E +
-      ',' +
-      JY;
-  let h =
-    '<path d="' +
-    d +
-    '" fill="none" stroke="var(--card)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M' +
-    E +
-    ',' +
-    BOT +
-    ' L' +
-    E +
-    ',' +
-    JY +
-    '" stroke="var(--card)" stroke-width="13" stroke-linecap="round"/>';
+    KX = 180,
+    r = 34,
+    // Jalur: sisi timur (via Pasar Senen), sisi barat + garis Manggarai (via Manggarai), batang bersama.
+    dP = `M${E},${JY} L${E},${TOP + r} Q${E},${TOP} ${E - r},${TOP} L${KX},${TOP}`,
+    dM = `M${KX},${TOP} L${Wx + r},${TOP} Q${Wx},${TOP} ${Wx},${TOP + r} L${Wx},${JY - r} Q${Wx},${JY} ${Wx + r},${JY} L${E},${JY}`,
+    d = `M${E},${JY} L${E},${TOP + r} Q${E},${TOP} ${E - r},${TOP} L${Wx + r},${TOP} Q${Wx},${TOP} ${Wx},${TOP + r} L${Wx},${JY - r} Q${Wx},${JY} ${Wx + r},${JY} L${E},${JY}`,
+    dT = `M${E},${BOT} L${E},${JY}`,
+    ML = ['MTR', 'MRI', 'SUD', 'SUDB', 'THB', 'DU', 'AK'],
+    PL = ['POK', 'KMT', 'GST', 'PSE', 'KMO', 'RJW'];
+  let h = '';
+  // Latar wilayah di sisi kiri batang, dengan nama wilayah dan jarak dari Jatinegara.
+  [
+    ['KAB. BEKASI', 'CKR', 'TB'],
+    ['KOTA BEKASI', 'BKST', 'KRI'],
+    ['JAKARTA TIMUR', 'KLD', 'CUK'],
+  ].forEach(([nm, a, b], k) => {
+    const y1 = Math.min(MP[a][1], MP[b][1]) - 18,
+      y2 = Math.max(MP[a][1], MP[b][1]) + 18;
+    h +=
+      `<rect class="bnd${k % 2 ? ' alt' : ''}" x="128" y="${y1}" width="164" height="${y2 - y1}" rx="10"/>` +
+      `<text class="rg2" transform="translate(143,${(y1 + y2) / 2}) rotate(-90)" text-anchor="middle">${nm}</text>`;
+  });
+  h += `<text class="ttl" x="-4" y="24">Lin Cikarang</text><text class="sub" x="-4" y="38">${Object.keys(MP).length} stasiun</text>`;
   h +=
-    '<path id="pr" d="' +
-    d +
-    '" fill="none" stroke="#29b5e8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path id="pl" d="M' +
-    E +
-    ',' +
-    BOT +
-    ' L' +
-    E +
-    ',' +
-    JY +
-    '" fill="none" stroke="#29b5e8" stroke-width="8" stroke-linecap="round"/>';
+    `<path d="${d}" fill="none" stroke="var(--card)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${dT}" stroke="var(--card)" stroke-width="13" stroke-linecap="round"/>` +
+    `<path d="${dT}" fill="none" stroke="var(--ct)" stroke-width="8" stroke-linecap="round"/>` +
+    `<path d="${dP}" fill="none" stroke="var(--cp)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${dM}" fill="none" stroke="var(--cm)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="1 6" stroke-linecap="round"/>` +
+    `<path d="${dT}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="1 6" stroke-linecap="round"/>` +
+    `<path id="pr" d="${d}" fill="none" stroke="none"/><path id="pl" d="${dT}" fill="none" stroke="none"/>`;
   const bd = (k, x, y) => {
     const L = LNM[k],
       sm = k.length > 1;
@@ -99,7 +61,7 @@
   const PB = {
     KPB: [180, 72],
     DU: [84, 210, 'h'],
-    THB: [36, 302, 'v'],
+    THB: [26, 284, 'v'],
     SUDB: [115, 322],
     SUD: [170, 344],
     MRI: [225, 262],
@@ -110,8 +72,20 @@
       rd = bg ? 8 : 6.5,
       nm = N[c],
       tr = TRN[c];
+    const col = ML.includes(c) ? 'var(--cm)' : PL.includes(c) ? 'var(--cp)' : 'var(--ct)';
     h +=
-      '<circle class="sc' + (bg ? ' bg' : '') + '" cx="' + x + '" cy="' + y + '" r="' + rd + '"/>';
+      '<circle class="sc' +
+      (bg ? ' bg' : '') +
+      '" cx="' +
+      x +
+      '" cy="' +
+      y +
+      '" r="' +
+      rd +
+      '"' +
+      (bg ? '' : ' style="stroke:' + col + '"') +
+      '/>';
+
     const lf = ps == 'l',
       tx = ps == 'r' ? x + rd + 8 : lf ? x - rd - 8 : x,
       ty = ps == 't' ? y - rd - 8 : ps == 'b' ? y + rd + 15 : y + 4,
@@ -259,6 +233,8 @@ function mapUpd() {
   const base = nowF(),
     n = base;
   let act = 0,
+    cm = 0,
+    cp = 0,
     seen = new Set();
   MT.tp.forEach((o, i) => {
     for (const off of [0, 1440]) {
@@ -317,6 +293,8 @@ function mapUpd() {
       e.classList.toggle('sel', MSEL === i);
       seen.add(key);
       act++;
+      if (o.pe) cp++;
+      else cm++;
       e._p = p;
       if (MSEL === i) MT.sel = { o, b, tt };
     }
@@ -450,7 +428,17 @@ function mapUpd() {
   });
   const pi = document.getElementById('mpi'),
     fmT = (m) => fm(((m % 1440) + 1440) % 1440);
-  let ht = '<b>' + fmT(Math.floor(n)) + '</b> · ' + act + ' KA sedang berjalan';
+  let ht =
+    '<b>' +
+    fmT(Math.floor(n)) +
+    '</b> · ' +
+    act +
+    ' KA sedang berjalan' +
+    '<div class="cns"><span><i class="dm"></i>' +
+    cm +
+    ' via Manggarai</span><span><i class="dp2"></i>' +
+    cp +
+    ' via Pasar Senen</span></div>';
   if (MST) {
     ht =
       '<b>' +

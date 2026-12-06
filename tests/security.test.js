@@ -60,3 +60,13 @@ test('kode aplikasi tidak memakai eval, new Function, document.write', () => {
   assert.ok(!/new Function\s*\(/.test(js));
   assert.ok(!/document\.write\s*\(/.test(js));
 });
+
+test('vercel.json di akar proyek: build, folder keluaran, dan header sinkron', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { vercelJson } = await import('../scripts/headers.js');
+  const root = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
+  assert.equal(root, vercelJson(true));
+  const j = JSON.parse(root);
+  assert.equal(j.outputDirectory, 'dist');
+  assert.equal(j.buildCommand, 'npm run build');
+});

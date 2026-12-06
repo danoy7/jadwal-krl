@@ -22,7 +22,7 @@ function ppr() {
     cnt[d] = 0;
     T.forEach((t) => {
       if (!PTY[d].includes(t.ty)) return;
-      const i = t.st.findIndex((z) => z[0] == o && z[1] != null);
+      const i = t.st.findIndex((z) => z[0] == o && z[1] != null && canBoard(t, o));
       if (i < 0 || i == t.st.length - 1) return;
       (gs[d][t.via] = gs[d][t.via] || []).push({
         m: t.st[i][1],
@@ -187,7 +187,17 @@ document.querySelectorAll('#pm button').forEach(
     }),
 );
 setInterval(brd, 1000);
+// Tautan CCTV resmi Kemenhub (DJKA) hanya untuk stasiun yang sudah terbukti punya halaman siaran.
+function cctvLink() {
+  const box = document.getElementById('cc'),
+    slug = CCTV[ps.value];
+  box.hidden = !slug;
+  if (slug)
+    box.innerHTML = `<a href="https://cctv-stasiun.kemenhub.go.id/public/stasiun/live/${slug}" target="_blank" rel="noopener noreferrer">\u{1f4f9} Lihat CCTV ${esc(N[ps.value])} (Kemenhub)</a>`;
+}
+cctvLink();
 ps.onchange = () => {
+  cctvLink();
   BPV = {};
   document.getElementById('pbd')._sig = null;
   ppr();

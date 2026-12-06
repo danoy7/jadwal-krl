@@ -26,7 +26,7 @@ test('loadJadwal: version.json tanpa cache, lalu berkas data berhash dengan cach
   const f = serve('jadwal.abc123.json', real);
   const spy = async (url, opt) => (calls.push([url, opt]), f(url, opt));
   const data = await loadJadwal(spy, 'data/', digest);
-  assert.equal(data.rows.length, 390);
+  assert.equal(data.rows.length, 391);
   assert.deepEqual(calls[0], ['data/version.json', { cache: 'no-store' }]);
   assert.deepEqual(calls[1], ['data/jadwal.abc123.json', undefined]);
 });
