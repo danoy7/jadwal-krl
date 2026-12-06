@@ -13,6 +13,7 @@
     "check": "npm run lint && npm test && npm run build",
     "format:check": "prettier --check src scripts tests",
     "serve": "node scripts/serve.js",
+    "ubah": "node scripts/ubah.js",
     "audit": "npm audit --audit-level=high"
   },
   "devDependencies": {
