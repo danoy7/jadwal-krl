@@ -1,3 +1,6 @@
+// Geometri peta: jarak tiap rel dari garis tengah dan batas sisi lingkar.
+const RAIL = 7.5,
+  MAPX = { E: 300, W: 60, TOP: 50, JY: 302 };
 (function () {
   const sv = document.getElementById('mps'),
     E = 300,
@@ -7,13 +10,19 @@
     BOT = 698,
     KX = 180,
     r = 34,
-    // Jalur: sisi timur (via Pasar Senen), sisi barat + garis Manggarai (via Manggarai), batang bersama.
-    dP = `M${E},${JY} L${E},${TOP + r} Q${E},${TOP} ${E - r},${TOP} L${KX},${TOP}`,
-    dM = `M${KX},${TOP} L${Wx + r},${TOP} Q${Wx},${TOP} ${Wx},${TOP + r} L${Wx},${JY - r} Q${Wx},${JY} ${Wx + r},${JY} L${E},${JY}`,
-    d = `M${E},${JY} L${E},${TOP + r} Q${E},${TOP} ${E - r},${TOP} L${Wx + r},${TOP} Q${Wx},${TOP} ${Wx},${TOP + r} L${Wx},${JY - r} Q${Wx},${JY} ${Wx + r},${JY} L${E},${JY}`,
-    dT = `M${E},${BOT} L${E},${JY}`,
+    g = RAIL,
     ML = ['MTR', 'MRI', 'SUD', 'SUDB', 'THB', 'DU', 'AK'],
     PL = ['POK', 'KMT', 'GST', 'PSE', 'KMO', 'RJW'];
+  // Garis tengah dan rel sejajar. o > 0 ke sisi dalam lingkar, o < 0 ke sisi luar.
+  const A = (rr, x, y) => `A${rr} ${rr} 0 0 0 ${x} ${y}`,
+    east = (o) => `M${E - o},${JY} L${E - o},${TOP + r} ${A(r - o, E - r, TOP + o)}`,
+    top = (o, x2) => `L${x2},${TOP + o}`,
+    west = (o) =>
+      `${A(r - o, Wx + o, TOP + r)} L${Wx + o},${JY - r} ${A(r - o, Wx + r, JY - o)} L${E},${JY - o}`,
+    dP = (o) => east(o) + ' ' + top(o, KX),
+    dM = (o) => `M${KX},${TOP + o} L${Wx + r},${TOP + o} ` + west(o),
+    d = east(0) + ' ' + top(0, Wx + r) + ' ' + west(0),
+    dT = (o) => `M${E + o},${BOT} L${E + o},${JY}`;
   let h = '';
   // Latar wilayah di sisi kiri batang, dengan nama wilayah dan jarak dari Jatinegara.
   [
@@ -28,15 +37,15 @@
       `<text class="rg2" transform="translate(143,${(y1 + y2) / 2}) rotate(-90)" text-anchor="middle">${nm}</text>`;
   });
   h += `<text class="ttl" x="-4" y="24">Lin Cikarang</text><text class="sub" x="-4" y="38">${Object.keys(MP).length} stasiun</text>`;
+  const rail = (path, c) =>
+    `<path d="${path}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
   h +=
-    `<path d="${d}" fill="none" stroke="var(--card)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<path d="${dT}" stroke="var(--card)" stroke-width="13" stroke-linecap="round"/>` +
-    `<path d="${dT}" fill="none" stroke="var(--ct)" stroke-width="8" stroke-linecap="round"/>` +
-    `<path d="${dP}" fill="none" stroke="var(--cp)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<path d="${dM}" fill="none" stroke="var(--cm)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="1 6" stroke-linecap="round"/>` +
-    `<path d="${dT}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="1 6" stroke-linecap="round"/>` +
-    `<path id="pr" d="${d}" fill="none" stroke="none"/><path id="pl" d="${dT}" fill="none" stroke="none"/>`;
+    `<path d="${d}" fill="none" class="bed" stroke-width="${2 * g + 7}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${dT(0)}" fill="none" class="bed" stroke-width="${2 * g + 7}" stroke-linecap="round"/>` +
+    [g, -g]
+      .map((o) => rail(dT(o), 'var(--ct)') + rail(dP(o), 'var(--cp)') + rail(dM(o), 'var(--cm)'))
+      .join('') +
+    `<path id="pr" d="${d}" fill="none" stroke="none"/><path id="pl" d="${dT(0)}" fill="none" stroke="none"/>`;
   const bd = (k, x, y) => {
     const L = LNM[k],
       sm = k.length > 1;
@@ -69,26 +78,23 @@
   let ov = '';
   for (const c in MP) {
     const [x, y, ps, bg] = MP[c],
-      rd = bg ? 8 : 6.5,
       nm = N[c],
       tr = TRN[c];
     const col = ML.includes(c) ? 'var(--cm)' : PL.includes(c) ? 'var(--cp)' : 'var(--ct)';
+    // Penanda stasiun: batang tipis tegak lurus jalur yang melintasi kedua rel.
+    const vert = Math.abs(x - MAPX.E) < 1 || Math.abs(x - MAPX.W) < 1,
+      lw = 2 * RAIL + 7,
+      lh = bg ? 8 : 5.5,
+      [bw, bh] = vert ? [lw, lh] : [lh, lw],
+      rd = (vert ? bw : bh) / 2;
     h +=
-      '<circle class="sc' +
-      (bg ? ' bg' : '') +
-      '" cx="' +
-      x +
-      '" cy="' +
-      y +
-      '" r="' +
-      rd +
-      '"' +
-      (bg ? '' : ' style="stroke:' + col + '"') +
+      `<rect class="sc${bg ? ' bg' : ''}" x="${x - bw / 2}" y="${y - bh / 2}" width="${bw}" height="${bh}" rx="2.5"` +
+      (bg ? '' : ` style="stroke:${col}"`) +
       '/>';
 
     const lf = ps == 'l',
-      tx = ps == 'r' ? x + rd + 8 : lf ? x - rd - 8 : x,
-      ty = ps == 't' ? y - rd - 8 : ps == 'b' ? y + rd + 15 : y + 4,
+      tx = ps == 'r' ? x + rd + 6 : lf ? x - rd - 6 : x,
+      ty = ps == 't' ? y - rd - 6 : ps == 'b' ? y + rd + 13 : y + 4,
       an = ps == 'r' ? 'start' : lf ? 'end' : 'middle';
     h +=
       '<text class="sn' +
@@ -247,18 +253,24 @@ function mapUpd() {
         f = b.m > a.m ? (tt - a.m) / (b.m - a.m) : 1,
         z = a.z + (b.z - a.z) * Math.min(1, Math.max(0, f)),
         dir = b.z >= a.z ? 1 : -1,
-        p = MT.pt(z, o.pe),
+        p0 = MT.pt(z, o.pe),
         p2 = MT.pt(z + dir * 3 * (o.pe ? 1 : 1), o.pe),
         q = MT.pt(z - dir * 3, o.pe);
       let ang = (Math.atan2(p2.y - q.y, p2.x - q.x) * 180) / Math.PI + 90;
-      if (Math.abs(p2.x - q.x) + Math.abs(p2.y - q.y) < 0.1) ang = 0;
+      const vl = Math.hypot(p2.x - q.x, p2.y - q.y);
+      if (vl < 0.1) ang = 0;
+      // Lalu lintas kiri: KA berada di rel sisi kiri arah geraknya, jadi dua arah memakai rel berbeda.
+      const p =
+        vl < 0.1
+          ? p0
+          : { x: p0.x + (RAIL * (p2.y - q.y)) / vl, y: p0.y - (RAIL * (p2.x - q.x)) / vl };
       const key = i;
       let e = MT.el.get(key);
       if (!e) {
         e = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         e.setAttribute('class', 'tr ' + (o.pe ? 'p' : 'm'));
         e.innerHTML =
-          '<line class="ld" x1="0" y1="0" x2="0" y2="0"/><g class="ro"><circle r="8"/><path d="M0,-5 L4,3.4 L-4,3.4 Z"/></g><circle class="hl" r="0"/><g class="lb"><rect rx="5" height="15" y="-7.5"/><text y="3.2"><tspan class="nb">' +
+          '<line class="ld" x1="0" y1="0" x2="0" y2="0"/><g class="ro"><circle r="6.5"/><path d="M0,-4.2 L3.2,2.8 L-3.2,2.8 Z"/></g><circle class="hl" r="0"/><g class="lb"><rect rx="5" height="15" y="-7.5"/><text y="3.2"><tspan class="nb">' +
           o.t.no +
           '</tspan><tspan> \u00b7 ' +
           dst(o.t) +
@@ -326,9 +338,9 @@ function mapUpd() {
       w = e._w,
       sl = e.classList.contains('sel');
     let C;
-    if (p.x >= 299) {
+    if (p.x >= MAPX.E - RAIL - 1) {
       C =
-        Math.abs(p.y - 302) < 24
+        Math.abs(p.y - MAPX.JY) < 24
           ? [
               [-14 - w, -38],
               [-14 - w, -56],
@@ -338,24 +350,20 @@ function mapUpd() {
               [-14 - w, 78],
             ]
           : [
-              [-14 - w, 0],
-              [-14 - w, -17],
-              [-14 - w, 17],
-              [-14 - w, -34],
-              [-14 - w, 34],
-              [-14 - w, -51],
-              [-14 - w, 51],
-              [-14 - w, -68],
-              [-14 - w, 68],
-            ];
-    } else if (p.y <= 51)
+              0,
+              ...Array.from(
+                { length: 12 },
+                (_, i) => (i % 2 ? 1 : -1) * 17 * (Math.floor(i / 2) + 1),
+              ),
+            ].map((dy) => [-14 - w, dy]);
+    } else if (p.y <= MAPX.TOP + RAIL + 1)
       C = [
         [-w / 2, 20],
         [-w / 2, 38],
         [-w / 2, 56],
         [-w / 2, -22],
       ];
-    else if (p.x <= 61)
+    else if (p.x <= MAPX.W + RAIL + 1)
       C = [
         [14, 0],
         [14, -17],

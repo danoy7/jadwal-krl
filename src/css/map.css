@@ -355,3 +355,14 @@
 .mpw {
   background: linear-gradient(180deg, var(--card), color-mix(in srgb, var(--card) 92%, var(--ct)));
 }
+
+.bed {
+  stroke: color-mix(in srgb, var(--tx) 9%, var(--card));
+}
+
+#mps rect.sc {
+  stroke-width: 2.2;
+}
+#mps rect.sc.bg {
+  stroke-width: 2.8;
+}
