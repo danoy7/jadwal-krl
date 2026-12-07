@@ -43,10 +43,13 @@ export const canBoard = (t, code) => {
 export const dst = (t) => (t.ty == 'C' ? 'Kampung Bandan' : N[t.st[t.st.length - 1][0]]);
 
 export const partner = (t) => {
-  const n = +t.no;
   if (!/^(55|60)/.test(t.no) || ['6089', '6091', '6093'].includes(t.no)) return null;
-  if (EX[n]) return String(EX[n]);
-  return n % 2 ? String(n + 1) : null;
+  const m = /^(\d{4})([A-Z]?)$/.exec(t.no);
+  if (!m) return null;
+  const n = +m[1];
+  if (EX[t.no]) return String(EX[t.no]);
+  // Nomor ganjil berpasangan dengan nomor berikutnya, akhiran huruf ikut (6057A dengan 6058A).
+  return n % 2 ? String(n + 1) + m[2] : null;
 };
 
 export const buildCombined = (trips) => {

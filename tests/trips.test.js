@@ -90,3 +90,30 @@ test('KA 5701 ada di data dan baru melayani penumpang mulai Sudirman', () => {
   assert.equal(canBoard(t, 'SUD'), true);
   assert.equal(canBoard(t, 'KPB'), true);
 });
+
+test('partner: nomor berakhiran huruf berpasangan dengan akhiran yang sama (Gapeka 7 Desember)', () => {
+  assert.equal(partner({ no: '6057A' }), '6058A');
+  assert.equal(partner({ no: '5571A' }), '5572A');
+  assert.equal(partner({ no: '5573A' }), '5574A');
+  assert.equal(partner({ no: '6061A' }), '6062A');
+  assert.equal(partner({ no: '6075A' }), '6076A');
+  assert.equal(partner({ no: '6058A' }), null);
+  const nomor = buildCombined(T).map((c) => c.no);
+  for (const p of [
+    '6057A → 6058A',
+    '5571A → 5572A',
+    '5573A → 5574A',
+    '6061A → 6062A',
+    '6075A → 6076A',
+  ])
+    assert.ok(nomor.includes(p), p);
+});
+
+test('Gapeka 7 Desember: KA baru dan KA yang diganti', () => {
+  const ada = (no) => T.some((t) => t.no === no);
+  assert.ok(ada('5200A') && ada('6058A'));
+  assert.ok(!ada('5760') && !ada('5758') && !ada('6057'));
+  const k = T.find((t) => t.no === '6058A');
+  assert.equal(dst(k), N.CKR); // kini lanjut sampai Cikarang
+  assert.equal(T.find((t) => t.no === '6075A').st[0][0], 'CKR');
+});
