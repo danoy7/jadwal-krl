@@ -6,7 +6,7 @@
   "description": "Jadwal Commuter Line Bekasi tujuan Bekasi/Cikarang (Gapeka 2026), hemat kuota, perlu internet",
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "node --test",
+    "test": "node --test --test-concurrency=1",
     "lint": "eslint src scripts tests",
     "format": "prettier --write src scripts tests",
     "test:e2e": "node tests/e2e/smoke.e2e.mjs",
