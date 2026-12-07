@@ -326,26 +326,26 @@
   align-items: center;
 }
 .cns i,
-.ls {
+.lgs {
   display: inline-block;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   margin-right: 5px;
 }
-.mpl .ls {
+.mpl .lgs {
   width: 18px;
   height: 5px;
   border-radius: 3px;
   vertical-align: 2px;
 }
-.ls.lm {
+.lgs.lm {
   background: var(--cm);
 }
-.ls.lp {
+.lgs.lp {
   background: var(--cp);
 }
-.ls.lt {
+.lgs.lt {
   background: var(--ct);
 }
 

@@ -44,7 +44,7 @@ await check('pencarian rute menampilkan kartu jadwal dan tarif', async () => {
   await page.selectOption('#a', 'BKS');
   await page.selectOption('#b', 'THB');
   await page.fill('#t1', '06:00');
-  await page.fill('#t2', '08:00');
+  await page.fill('#t2', '07:00');
   await page.click('#go');
   assert.ok((await page.locator('#o details.r').count()) > 0);
   assert.match(await page.textContent('#fr'), /Rp3\.000|Rp4\.000/);
@@ -52,6 +52,35 @@ await check('pencarian rute menampilkan kartu jadwal dan tarif', async () => {
     (await page.locator('#o details.r .kb').count()) > 0,
     'label KA pertama/terakhir hilang',
   );
+});
+
+await check('rentang jam paling lebar 1 jam', async () => {
+  await page.selectOption('#a', 'BKS');
+  await page.selectOption('#b', 'THB');
+  await page.fill('#t1', '06:00');
+  assert.equal(await page.inputValue('#t2'), '07:00', 'jam akhir otomatis satu jam setelah awal');
+  await page.fill('#t2', '07:30');
+  await page.click('#go');
+  assert.match(await page.textContent('#s'), /hanya 1 jam/);
+  assert.equal(await page.locator('#o details.r').count(), 0);
+  await page.fill('#t2', '07:00');
+  await page.click('#go');
+  assert.ok((await page.locator('#o details.r').count()) > 0);
+});
+
+await check('baris stasiun yang dilewati tanpa berhenti tidak menyempit', async () => {
+  await page.selectOption('#a', 'KMT');
+  await page.selectOption('#b', 'BKS');
+  await page.fill('#t1', '17:30');
+  await page.fill('#t2', '18:30');
+  await page.click('#go');
+  const kartu = page.locator('#o details.r', { hasText: '5572A' }).first();
+  await kartu.locator('summary').click();
+  const lebar = await kartu
+    .locator('li.ls span')
+    .first()
+    .evaluate((e) => e.getBoundingClientRect().width);
+  assert.ok(lebar > 100, 'nama stasiun terbungkus sempit: ' + lebar);
 });
 
 await check('filter via disembunyikan untuk pasangan Manggarai-Kampung Bandan', async () => {

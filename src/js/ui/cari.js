@@ -25,6 +25,8 @@ function syV() {
   }
   document.getElementById('g').style.display = lp ? 'none' : '';
 }
+// Rentang jam pencarian paling lebar, dalam menit.
+const JAM = 60;
 function go0() {
   syV();
   LZ = null;
@@ -39,9 +41,9 @@ function go0() {
   const S = document.getElementById('s');
   S.style.color = '';
   showFare(a, b);
-  if (!AR && (hi < lo || hi - lo > 120)) {
+  if (!AR && (hi < lo || hi - lo > JAM)) {
     S.textContent =
-      hi < lo ? 'Jam akhir harus setelah jam awal' : 'Rentang jam yang dapat dipilih hanya 2 jam';
+      hi < lo ? 'Jam akhir harus setelah jam awal' : 'Rentang jam yang dapat dipilih hanya 1 jam';
     S.style.color = '#c62828';
     document.getElementById('o').innerHTML = '';
     document.getElementById('w').textContent = '';
@@ -65,7 +67,7 @@ function go0() {
   Z.sort((p, q) => p.x - q.x);
   LZ = Z;
   if (AR) {
-    Z.filter((z) => z.y <= T3 && z.y >= T3 - 120)
+    Z.filter((z) => z.y <= T3 && z.y >= T3 - JAM)
       .sort((p, q) => q.y - p.y)
       .forEach((z) => R.push(z));
   } else
@@ -110,7 +112,7 @@ function go0() {
             t3.value +
             ' \u00b7 diurutkan dari yang paling mepet \u00b7 ketuk untuk detail'
           : 'Tidak ada KA yang tiba antara ' +
-            fm(Math.max(T3 - 120, 0)) +
+            fm(Math.max(T3 - JAM, 0)) +
             ' dan ' +
             t3.value +
             '.' +
@@ -212,14 +214,14 @@ const tg = (t) => {
 const plus2 = () => {
   const q = (t1.value || '').split(':').map(Number);
   if (q.length < 2 || isNaN(q[0]) || isNaN(q[1])) return;
-  t2.value = fm(Math.min(q[0] * 60 + q[1] + 120, 1439));
+  t2.value = fm(Math.min(q[0] * 60 + q[1] + JAM, 1439));
 };
 t1.addEventListener('input', plus2);
 t1.addEventListener('change', plus2);
 document.getElementById('now').onclick = () => {
   const m = nowMin();
   t1.value = fm(m);
-  t2.value = fm(Math.min(m + 120, 1439));
+  t2.value = fm(Math.min(m + JAM, 1439));
   go();
 };
 function showFare(a, b) {
