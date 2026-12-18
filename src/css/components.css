@@ -746,16 +746,13 @@ input {
   opacity: 0.55;
 }
 .tb > div.nxt {
-  background: rgba(26, 154, 85, 0.1);
-  box-shadow: inset 3px 0 0 #1a9a55;
+  background: rgba(26, 154, 85, 0.12);
 }
 .tb > div.fst {
   background: rgba(27, 127, 208, 0.1);
-  box-shadow: inset 3px 0 0 #1565b0;
 }
 .tb > div.lst {
   background: rgba(224, 123, 0, 0.12);
-  box-shadow: inset 3px 0 0 #e07b00;
 }
 .sb {
   display: block;
@@ -903,14 +900,10 @@ input {
   margin-top: 3px;
   padding: 2px 8px;
   border-radius: 99px;
-  background: rgba(198, 40, 40, 0.12);
-  color: #c62828;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-[data-theme='dark'] .lsw {
-  background: rgba(255, 138, 128, 0.16);
-  color: #ff8a80;
+  background: var(--soft);
+  color: var(--mu);
+  font-size: 12.5px;
+  font-weight: 600;
 }
 
 /* Aksesibilitas: tautan dan biru aksen terbaca di tema gelap */
@@ -1094,4 +1087,272 @@ input {
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+}
+
+/* Penyederhanaan tampilan (Anti UI Slop) */
+.hd {
+  padding: 10px 16px;
+}
+.lg {
+  width: 36px;
+  height: 36px;
+}
+.hi b {
+  font:
+    700 17px/1.25 system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
+}
+.tour {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.tour[hidden] {
+  display: none;
+}
+.tour button {
+  flex: none;
+  min-height: 36px;
+}
+.upd {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 8px 0 14px;
+}
+.upd details {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 8px;
+}
+.upd summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.upd > button {
+  flex: none;
+  margin-top: 5px;
+  min-height: 34px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+}
+[data-theme='dark'] .upd > button {
+  background: transparent;
+  color: inherit;
+}
+.sw {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.act {
+  justify-content: flex-end;
+  margin: -6px 0 6px;
+}
+.act button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--hl);
+  font-weight: 600;
+}
+#md {
+  margin-bottom: 10px;
+}
+.tm.ar .tm1,
+.tm.ar .nw {
+  display: none;
+}
+.tm:not(.ar) .arr {
+  display: none;
+}
+.arr {
+  border-top: 0;
+  padding-top: 0;
+}
+.arr label {
+  font-size: 13px;
+}
+.rr {
+  flex: 0 0 136px;
+  width: 136px;
+}
+.rr .no {
+  font-size: 14px;
+  color: var(--tx);
+}
+.rr .to {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--mu);
+}
+.rc .cdn:empty {
+  display: none;
+}
+.tt small,
+.tw small {
+  font-size: 12.5px;
+}
+.kb {
+  font-size: 12.5px;
+}
+.vi {
+  font-size: 13px;
+}
+.tg span {
+  font-size: 13px;
+}
+.d em {
+  font-size: 12.5px;
+}
+.pk {
+  margin: 10px 0 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.lsn {
+  margin: 0 2px 8px;
+  font-size: 13px;
+  color: var(--mu);
+}
+.trs:empty {
+  display: none;
+}
+.d.cmp:not(.all) li.mid,
+.d.cmp:not(.all) li.pre,
+.d.cmp:not(.all) li.post {
+  display: none;
+}
+.d.all li.sk {
+  display: none;
+}
+.d li.sk span {
+  color: var(--mu);
+}
+.more {
+  display: block;
+  min-height: 44px;
+  margin: 4px 0 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--hl);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.f.route {
+  gap: 6px;
+}
+.route select {
+  font-size: 16px;
+}
+.nw {
+  background: transparent;
+  color: var(--hl);
+  border: 1px solid var(--bd);
+}
+.route select {
+  font-size: 15px;
+}
+
+/* Per Stasiun, daftar Seharian: jam di kiri, satu baris keterangan */
+.tb > div {
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+}
+.tb > div > *:nth-child(3) {
+  text-align: right;
+}
+.tb > div > .k {
+  justify-self: end;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mu);
+}
+.tb > div > .jm {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--hl);
+  font-variant-numeric: tabular-nums;
+}
+.tb > div:first-child > span {
+  font-size: 13px;
+}
+.tb .sb {
+  display: block;
+  font-size: 13px;
+  color: var(--mu);
+  margin-top: 2px;
+}
+.vh {
+  font-size: 15px;
+}
+.jmp,
+.cc a {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--hl);
+}
+.jmp {
+  display: block;
+  min-height: 44px;
+  margin: 0 2px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.cc {
+  margin: -2px 2px 8px;
+}
+.cc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+/* Ponsel: menu utama di bawah layar agar terjangkau ibu jari */
+@media (max-width: 640px) {
+  #mn {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    margin: 0;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  #mn button {
+    min-height: 44px;
+  }
+  main {
+    padding-bottom: 84px;
+  }
 }

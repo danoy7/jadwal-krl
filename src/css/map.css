@@ -4,11 +4,10 @@
   gap: 8px;
   align-items: center;
   margin-bottom: 8px;
-  padding: 7px 10px;
+  padding: 8px 12px;
   border-radius: 10px;
-  background: rgba(245, 180, 0, 0.1);
-  border-left: 4px solid #f5b400;
-  font-size: 12.5px;
+  background: var(--soft);
+  font-size: 13px;
   line-height: 1.4;
   color: var(--mu);
 }
@@ -17,16 +16,13 @@
   width: 16px;
   height: 16px;
   fill: none;
-  stroke: #b87900;
+  stroke: var(--mu);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .mpn b {
   color: var(--tx);
-}
-[data-theme='dark'] .mpn svg {
-  stroke: #ffd466;
 }
 .mpw {
   background: var(--card);
@@ -124,7 +120,7 @@
   flex-wrap: wrap;
   gap: 6px 14px;
   margin: 0 2px 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--mu);
 }
 .mpg span {
@@ -134,8 +130,23 @@
   flex: 1 1 44%;
   min-width: 0;
 }
-.mpg span:first-child {
-  flex-basis: 100%;
+.mpg details {
+  width: 100%;
+}
+.mpg summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--hl);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.mpgl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding-bottom: 6px;
 }
 .mpg b {
   display: inline-flex;

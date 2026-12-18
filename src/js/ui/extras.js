@@ -23,9 +23,9 @@ function rfv() {
     (f, i) =>
       `<span class="chip"><button class="cg" data-i="${i}">${esc(N[f[0]])} \u2192 ${esc(N[f[1]])}</button><button class="cx" data-r="${i}" aria-label="Hapus favorit">\u00d7</button></span>`,
   ).join('');
-  document.getElementById('fvb').textContent = isFav()
-    ? '\u2605 Favorit tersimpan'
-    : '\u2606 Simpan rute';
+  document.getElementById('fvb').innerHTML = isFav()
+    ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg> Rute tersimpan'
+    : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg> Simpan rute';
 }
 function setRoute(a, b) {
   A.value = a;
@@ -60,14 +60,16 @@ document.getElementById('fvb').onclick = () => {
 // Hitung mundur otomatis
 function tick() {
   nxl();
-  const n = nowMin();
-  document.querySelectorAll('.cdn').forEach((e) => {
+  const n = nowMin(),
+    els = [...document.querySelectorAll('.cdn')],
+    ws = els.map((e) => +e.dataset.x - n).filter((w) => w >= 0 && w <= 180),
+    mw = ws.length ? Math.min(...ws) : -1;
+  // Hitung mundur hanya untuk KA yang paling dekat; kartu lain tidak diberi teks tambahan.
+  els.forEach((e) => {
     const w = +e.dataset.x - n,
       r = e.closest('details');
-    let t = '';
-    if (w >= 0 && w <= 180) t = w ? '\u23f1 Berangkat dalam ' + dm(w) : '\u23f1 Berangkat sekarang';
-    else if (w < 0 && w >= -60) t = '\u23f1 Sudah berangkat';
-    e.textContent = t;
+    e.textContent =
+      mw >= 0 && w === mw ? (w ? 'Berangkat dalam ' + dm(w) : 'Berangkat sekarang') : '';
     if (r) r.classList.toggle('gone', w < 0 && w >= -60);
   });
 }

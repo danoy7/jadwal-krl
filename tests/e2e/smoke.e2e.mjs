@@ -45,7 +45,7 @@ await check('pencarian rute menampilkan kartu jadwal dan tarif', async () => {
   await page.selectOption('#b', 'THB');
   await page.fill('#t1', '06:00');
   await page.fill('#t2', '07:00');
-  await page.click('#go');
+
   assert.ok((await page.locator('#o details.r').count()) > 0);
   assert.match(await page.textContent('#fr'), /Rp3\.000|Rp4\.000/);
   assert.ok(
@@ -60,11 +60,11 @@ await check('rentang jam paling lebar 1 jam', async () => {
   await page.fill('#t1', '06:00');
   assert.equal(await page.inputValue('#t2'), '07:00', 'jam akhir otomatis satu jam setelah awal');
   await page.fill('#t2', '07:30');
-  await page.click('#go');
+
   assert.match(await page.textContent('#s'), /hanya 1 jam/);
   assert.equal(await page.locator('#o details.r').count(), 0);
   await page.fill('#t2', '07:00');
-  await page.click('#go');
+
   assert.ok((await page.locator('#o details.r').count()) > 0);
 });
 
@@ -73,9 +73,10 @@ await check('baris stasiun yang dilewati tanpa berhenti tidak menyempit', async 
   await page.selectOption('#b', 'BKS');
   await page.fill('#t1', '17:30');
   await page.fill('#t2', '18:30');
-  await page.click('#go');
+
   const kartu = page.locator('#o details.r', { hasText: '5572A' }).first();
   await kartu.locator('summary').click();
+  if (await kartu.locator('.more').count()) await kartu.locator('.more').click();
   const lebar = await kartu
     .locator('li.ls span')
     .first()
@@ -277,6 +278,13 @@ await check('pengumuman perubahan jadwal tampil sekali saja', async () => {
   await p.reload();
   await p.waitForSelector('main:not(.booting)');
   assert.equal(await p.locator('#upd').isVisible(), true);
+  assert.ok((await p.locator('#upd summary').innerText()).includes(pb.tanggal));
+  assert.equal(
+    await p.locator('#tour').isVisible(),
+    false,
+    'panduan tidak tampil bersama pengumuman',
+  );
+  await p.click('#upd summary');
   assert.ok((await p.locator('#upd').innerText()).includes(pb.judul));
   await p.click('#updx');
   assert.equal(await p.locator('#upd').isVisible(), false);
@@ -284,6 +292,83 @@ await check('pengumuman perubahan jadwal tampil sekali saja', async () => {
   await p.waitForSelector('main:not(.booting)');
   assert.equal(await p.locator('#upd').isVisible(), false, 'tidak muncul lagi');
   await ctx.close();
+});
+
+await check('hasil muncul otomatis dan pilihan Tiba menyembunyikan jam berangkat', async () => {
+  assert.equal(await page.locator('#go').count(), 0, 'tombol Lihat jadwal sudah dihapus');
+  await page.click('#mn button[data-m=v1]');
+  await page.selectOption('#a', 'BKS');
+  await page.selectOption('#b', 'THB');
+  await page.fill('#t1', '06:00');
+  assert.ok((await page.locator('#o details.r').count()) > 0, 'hasil otomatis');
+  await page.click('#md button[data-md=a]');
+  assert.equal(await page.locator('#t1').isVisible(), false);
+  assert.equal(await page.locator('#t3').isVisible(), true);
+  await page.click('#md button[data-md=d]');
+  assert.equal(await page.locator('#t1').isVisible(), true);
+  assert.equal(await page.locator('#t3').inputValue(), '');
+});
+
+await check(
+  'kartu hasil: tujuan akhir jelas, tanpa peringatan merah, satu detail terbuka',
+  async () => {
+    await page.selectOption('#a', 'KMT');
+    await page.selectOption('#b', 'BKS');
+    await page.fill('#t1', '17:30');
+    const kartu = page.locator('#o details.r');
+    assert.ok((await kartu.count()) > 1);
+    assert.equal(await page.locator('#o details.r summary .lsw').count(), 0);
+    assert.match(await kartu.first().locator('.rr .to').innerText(), /^ke /);
+    await kartu.nth(0).locator('summary').click();
+    await kartu.nth(1).locator('summary').click();
+    await page.waitForFunction(() => document.querySelectorAll('#o details.r[open]').length === 1);
+    const buka = page.locator('#o details.r[open]');
+    assert.ok((await buka.locator('.pk').count()) === 1, 'petunjuk peron ada');
+    const sebelum = await buka.locator('ol.d li:visible').count();
+    if (await buka.locator('.more').count()) {
+      await buka.locator('.more').click();
+      assert.ok(
+        (await buka.locator('ol.d li:visible').count()) > sebelum,
+        'lihat semua menambah baris',
+      );
+    }
+  },
+);
+
+await check(
+  'Per Stasiun: papan tanpa huruf kapital, Seharian langsung ke KA berikutnya',
+  async () => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.click('#mn button[data-m=v3]');
+    await page.selectOption('#ps', 'MRI');
+    await page.clock.runFor(1500);
+    assert.equal((await page.locator('#pbd .fbh b').first().innerText()).startsWith('Arah '), true);
+    assert.match(await page.locator('#pbd .fbc').first().innerText(), /^\d\d:\d\d$/, 'tanpa detik');
+    assert.equal(await page.locator('#pbd .fbs').count(), 0);
+    await page.click('#pm button[data-pm=L]');
+    assert.ok(await page.locator('#pls .tb > div.nxt').count(), 'ada KA berikutnya');
+    const y = await page
+      .locator('#pls .tb > div.nxt')
+      .first()
+      .evaluate((e) => e.getBoundingClientRect().top);
+    assert.ok(y > 0 && y < 844, 'KA berikutnya terlihat di layar: ' + y);
+    const nav = await page.locator('#mn').evaluate((e) => getComputedStyle(e).position);
+    assert.equal(nav, 'fixed', 'menu utama di bawah pada ponsel');
+    await page.setViewportSize({ width: 1280, height: 720 });
+  },
+);
+
+await check('Peta: legenda ikon dilipat dan tanpa catatan ganda', async () => {
+  await page.click('#mn button[data-m=v5]');
+  assert.equal(await page.locator('#mpg details').count(), 1);
+  assert.equal(
+    await page
+      .locator('.mpn')
+      .innerText()
+      .then((x) => /Ketuk/.test(x)),
+    false,
+  );
+  await page.click('#mn button[data-m=v1]');
 });
 
 await check('tautan CCTV resmi muncul hanya untuk stasiun yang terbukti', async () => {

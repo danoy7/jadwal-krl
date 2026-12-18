@@ -11,7 +11,7 @@ const ps = document.getElementById('ps'),
 ALFA.forEach((c) => ps.add(new Option(N[c], c)));
 ps.value = 'MRI';
 let PD = 'J';
-function ppr() {
+function ppr(jump) {
   brd();
   if (PM == 'B') return;
   const o = ps.value,
@@ -60,11 +60,11 @@ function ppr() {
     N[o] +
     ' arah ' +
     (PD == 'J' ? 'Jakarta' : 'Cikarang') +
-    ', dikelompokkan menurut jalur. Nomor KA berlatar biru menandakan Full Racket.';
+    ', dikelompokkan menurut jalur.';
   const blk = (h, a) => {
     if (!a) return '';
     a.sort((x, y) => x.m - y.m);
-    return `<div class="vt"><div class="vh">${h}</div><div class="tb"><div><span>KA</span><span>Relasi</span><span>Jam</span></div>${a
+    return `<div class="vt"><div class="vh">${h}</div><div class="tb"><div><span>Jam</span><span>Relasi</span><span>KA</span></div>${a
       .map((x, k) => {
         const gp = k ? x.m - a[k - 1].m : 0,
           t = x.t,
@@ -74,13 +74,20 @@ function ppr() {
           isn = x === nm,
           fi = x.m == mi,
           la = x.m == ma;
-        return `<div class="${past ? 'gone' : ''}${isn ? ' nxt' : ''}${fi ? ' fst' : ''}${la ? ' lst' : ''}"><b class="k${f ? ' fk' : ''}">${no}</b><span>${esc(N[t.st[0][0]])} - ${dst(t)}${f || fi || la || isn ? '<br>' : ''}${f ? '<span class="kb ol">Full Racket</span>' : ''}${fi ? '<span class="kb">KA pertama</span>' : ''}${la ? '<span class="kb lo">\u2605 KA terakhir</span>' : ''}${isn ? '<span class="kb fast">\u25b6 Berikutnya \u00b7 ' + (x.m - n ? 'dalam ' + dm(x.m - n) : 'sekarang') + '</span>' : ''}<small class="sb">Tiba ${fm(x.ar)} di ${dst(t)} \u00b7 ${dm(x.ar - x.m)}</small><small class="sb">Tarif Rp${fare(dist(o, x.e)).toLocaleString('id-ID')}${gp ? ' \u00b7 ' + gp + ' menit setelah KA sebelumnya' : ''}</small>${x.ls.length ? '<span class="lsw">\u26a0 Tidak berhenti di ' + x.ls.join(', ') + '</span>' : ''}</span><span>${fm(x.m)}</span></div>`;
+        return `<div class="${past ? 'gone' : ''}${isn ? ' nxt' : ''}${fi ? ' fst' : ''}${la ? ' lst' : ''}"><span class="jm">${fm(x.m)}</span><span>${esc(N[t.st[0][0]])} - ${dst(t)}${f || fi || la || isn ? '<br>' : ''}${f ? '<span class="kb ol">Full Racket</span>' : ''}${fi ? '<span class="kb">KA pertama</span>' : ''}${la ? '<span class="kb lo">KA terakhir</span>' : ''}${isn ? '<span class="kb fast">Berikutnya, ' + (x.m - n ? 'dalam ' + dm(x.m - n) : 'sekarang') + '</span>' : ''}<small class="sb">Tiba ${fm(x.ar)} di ${dst(t)}, ${dm(x.ar - x.m)}</small>${x.ls.length ? '<span class="lsw">Tidak berhenti di ' + x.ls.join(', ') + '</span>' : ''}</span><b class="k">${no}</b></div>`;
       })
       .join('')}</div></div>`;
   };
   pp.innerHTML =
     blk('via Manggarai', g['via Manggarai']) + blk('via Pasar Senen', g['via Pasar Senen']);
+  if (jump) jumpNext();
 }
+// Gulir ke KA berikutnya agar pengguna tidak mencari sendiri di daftar sehari penuh.
+function jumpNext() {
+  const e = pp.querySelector('.nxt') || pp.querySelector('.tb > div:not(:first-child):not(.gone)');
+  if (e) e.scrollIntoView({ block: 'center' });
+}
+document.getElementById('pjump').onclick = jumpNext;
 
 let PM = 'B',
   BPV = {};
@@ -89,14 +96,13 @@ function brd() {
   if (document.getElementById('v3').hidden || PM != 'B') return;
   const o = ps.value,
     n0 = nowMin(),
-    sec = Math.floor(nowF() * 60) % 60,
-    clk = fm(n0) + ':' + String(sec).padStart(2, '0');
+    clk = fm(n0);
   bx.querySelectorAll('.fbc').forEach((e) => (e.textContent = clk));
   let sig = '';
   const parts = [];
   [
-    ['C', 'ARAH CIKARANG'],
-    ['J', 'ARAH JAKARTA'],
+    ['C', 'Arah Cikarang'],
+    ['J', 'Arah Jakarta'],
   ].forEach(([d, nmb]) => {
     const r = boardRows(o, d, n0, nowF());
     if (!r) return;
@@ -133,20 +139,20 @@ function brd() {
                       '<div class="fbr"><div class="fr1"><div class="ti">' +
                       tl +
                       '</div><div class="ds"><b>' +
-                      r.no +
-                      ' ' +
                       esc(r.dst) +
-                      '</b><div class="tg2">' +
+                      ' <span class="no">KA ' +
+                      r.no +
+                      '</span></b><div class="tg2">' +
                       vi(r.via) +
                       (r.f ? '<span class="kb ol">Full Racket</span>' : '') +
-                      (r.la ? '<span class="kb lo">\u2605 KA terakhir</span>' : '') +
+                      (r.la ? '<span class="kb lo">KA terakhir</span>' : '') +
                       '</div></div><span class="stt ' +
                       r.st[0] +
                       '">' +
                       r.st[1] +
                       '</span></div>' +
                       (r.ls.length
-                        ? '<div class="fi"><div class="lsw">\u26a0 Tidak berhenti di ' +
+                        ? '<div class="fi"><div class="lsw">Tidak berhenti di ' +
                           esc(r.ls.join(', ')) +
                           '</div></div>'
                         : '') +
@@ -160,9 +166,7 @@ function brd() {
             return (
               '<div class="fb"><div class="fbh"><b>' +
               nmb +
-              '</b><span class="fbc"></span></div><div class="fbs">Berangkat dari <b>' +
-              N[o] +
-              '</b></div><div class="fbg"><span>JAM</span><span>KA · TUJUAN</span><span style="text-align:right">STATUS</span></div>' +
+              '</b><span class="fbc"></span></div><div class="fbg"><span>Jam</span><span>Tujuan</span><span style="text-align:right">Status</span></div>' +
               body +
               '</div>'
             );
@@ -183,7 +187,7 @@ document.querySelectorAll('#pm button').forEach(
         document.getElementById('pbd')._sig = null;
         BPV = {};
         brd();
-      } else ppr();
+      } else ppr(true);
     }),
 );
 setInterval(brd, 1000);
@@ -193,20 +197,20 @@ function cctvLink() {
     slug = CCTV[ps.value];
   box.hidden = !slug;
   if (slug)
-    box.innerHTML = `<a href="https://cctv-stasiun.kemenhub.go.id/public/stasiun/live/${slug}" target="_blank" rel="noopener noreferrer">\u{1f4f9} Lihat CCTV ${esc(N[ps.value])} (Kemenhub)</a>`;
+    box.innerHTML = `<a href="https://cctv-stasiun.kemenhub.go.id/public/stasiun/live/${slug}" target="_blank" rel="noopener noreferrer">Lihat CCTV ${esc(N[ps.value])} (Kemenhub)</a>`;
 }
 cctvLink();
 ps.onchange = () => {
   cctvLink();
   BPV = {};
   document.getElementById('pbd')._sig = null;
-  ppr();
+  ppr(true);
 };
 document.querySelectorAll('#pd button').forEach(
   (b) =>
     (b.onclick = () => {
       PD = b.dataset.d;
-      ppr();
+      ppr(true);
     }),
 );
 setInterval(() => {
