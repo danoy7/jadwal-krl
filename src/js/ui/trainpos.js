@@ -14,10 +14,7 @@ function trainPos() {
     if (t < M[0] || t > M[M.length - 1]) {
       if (tr) tr.remove();
       ol.querySelectorAll('.sgm,.fill,.fm').forEach((x) => x.remove());
-      st.innerHTML =
-        t < M[0]
-          ? 'Belum berangkat dari ' + nm(L[0]) + ' (jam ' + fm(M[0]) + ')'
-          : 'Sudah tiba di ' + nm(L[L.length - 1]);
+      st.innerHTML = t < M[0] ? '' : 'Sudah tiba di ' + nm(L[L.length - 1]);
       return;
     }
     let k = 0;
@@ -33,6 +30,12 @@ function trainPos() {
         : '\u25bc Menuju ' +
           nm(L[k + 1]) +
           ' <span class="est" tabindex="0" role="img" aria-label="Perkiraan sesuai jadwal" data-tip="Perkiraan sesuai jadwal"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 4.4V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>';
+    // Daftar ringkas: tanpa animasi posisi, cukup teks status di atas.
+    if (ol.classList.contains('cmp') && !ol.classList.contains('all')) {
+      ol.querySelectorAll('.sgm,.fill,.fm,.trn').forEach((x) => x.remove());
+      delete ol.dataset.k;
+      return;
+    }
     const nk = ol.dataset.k != String(k);
     ol.dataset.k = k;
     let sg = ol.querySelector('.sgm');

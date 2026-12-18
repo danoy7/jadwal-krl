@@ -25,6 +25,8 @@ function syV() {
   }
   document.getElementById('g').style.display = lp ? 'none' : '';
 }
+// Rentang jam pencarian paling lebar, dalam menit.
+const JAM = 60;
 function go0() {
   syV();
   LZ = null;
@@ -39,9 +41,9 @@ function go0() {
   const S = document.getElementById('s');
   S.style.color = '';
   showFare(a, b);
-  if (!AR && (hi < lo || hi - lo > 120)) {
+  if (!AR && (hi < lo || hi - lo > JAM)) {
     S.textContent =
-      hi < lo ? 'Jam akhir harus setelah jam awal' : 'Rentang jam yang dapat dipilih hanya 2 jam';
+      hi < lo ? 'Jam akhir harus setelah jam awal' : 'Rentang jam yang dapat dipilih hanya 1 jam';
     S.style.color = '#c62828';
     document.getElementById('o').innerHTML = '';
     document.getElementById('w').textContent = '';
@@ -65,7 +67,7 @@ function go0() {
   Z.sort((p, q) => p.x - q.x);
   LZ = Z;
   if (AR) {
-    Z.filter((z) => z.y <= T3 && z.y >= T3 - 120)
+    Z.filter((z) => z.y <= T3 && z.y >= T3 - JAM)
       .sort((p, q) => q.y - p.y)
       .forEach((z) => R.push(z));
   } else
@@ -110,7 +112,7 @@ function go0() {
             t3.value +
             ' \u00b7 diurutkan dari yang paling mepet \u00b7 ketuk untuk detail'
           : 'Tidak ada KA yang tiba antara ' +
-            fm(Math.max(T3 - 120, 0)) +
+            fm(Math.max(T3 - JAM, 0)) +
             ' dan ' +
             t3.value +
             '.' +
@@ -139,7 +141,7 @@ function go0() {
       let tx = 'Tercepat';
       if (ov.length) {
         const d = Math.min(...ov.map((r) => r.y - r.x)) - md;
-        if (d > 0) tx += ' \u00b7 hemat ' + d + ' mnt';
+        if (d > 0) tx += ', hemat ' + d + ' mnt';
       }
       bs.forEach((r) => (r.fs = tx));
     }
@@ -147,7 +149,7 @@ function go0() {
   if (AR && R.length) R[0].am = 'Paling mepet ke jam ' + t3.value;
   o.innerHTML = R.map(
     (r) =>
-      `<details class="r" data-no="${r.t.no}"><summary><div class="rc"><div class="rl">${r.am ? '<span class="kb am">' + r.am + '</span>' : ''}${r.fs ? '<span class="kb fast">\u26a1 ' + r.fs + '</span>' : ''}${jam2(r.x, r.y, b)}${cd(r.x)}${lsb(r, a, b).replace('<br>', '')}</div><div class="rr"><span title="Nomor kereta">\u{1f686} ${r.t.no}</span>${vi(r.t.via)}<span title="Tujuan akhir kereta">${fin(r.t)}</span></div></div></summary>${tg(r.t)}${hint(r.t)}${dl(r, a, b)}</details>`,
+      `<details class="r" data-no="${r.t.no}"><summary><div class="rc"><div class="rl">${r.am ? '<span class="kb am">' + r.am + '</span>' : ''}${r.fs ? '<span class="kb fast">' + r.fs + '</span>' : ''}${jam2(r.x, r.y, b)}${cd(r.x)}</div><div class="rr"><b class="no" title="Nomor kereta">KA ${r.t.no}</b>${vi(r.t.via)}<span class="to">${ke(r.t, b)}</span></div></div></summary>${hint(r.t)}${tg(r.t)}${dl(r, a, b)}</details>`,
   ).join('');
   if (
     !AR &&
@@ -186,7 +188,12 @@ const PKI =
 const hint = (t) =>
   `<div class="pk">${PKI}<span>Di peron, cari kereta bertuliskan tujuan <b>${dst(t)}</b></span></div>`;
 const rt = (t) => t.rl || N[t.st[0][0]] + ' → ' + N[t.st[t.st.length - 1][0]];
-const fin = (t) => (t.rl ? esc(t.rl) : '\u{1f3c1} ' + esc(N[t.st[t.st.length - 1][0]]));
+// Tujuan akhir KA, ditambah stasiun turun pengguna bila berbeda, agar tidak tertukar dengan tujuan pengguna.
+const ke = (t, b) => {
+  if (t.rl) return esc(t.rl);
+  const e = N[t.st[t.st.length - 1][0]];
+  return e == N[b] ? 'ke ' + esc(e) : 'ke ' + esc(e) + ', turun di ' + esc(N[b]);
+};
 const jam2 = (x, y, b) =>
   `<div class="tr"><div class="tt"><small>Berangkat</small><b>${fm(x)}</b></div><div class="tw"><small>${dm(y - x)}</small><span>→</span></div><div class="tt"><small>Tiba</small><b>${fm(y)}</b></div></div>`;
 const cd = (x) => `<div class="m cdn" data-x="${x}"></div>`;
@@ -199,7 +206,7 @@ const lsb = (r, a, b) => {
       .slice(i, j + 1)
       .filter((z) => z[1] == null)
       .map((z) => N[z[0]]);
-  return l.length ? `<br><span class="lsw">\u26a0 Tidak berhenti di ${l.join(', ')}</span>` : '';
+  return l.join(', ');
 };
 const tg = (t) => {
   const c = [];
@@ -212,14 +219,14 @@ const tg = (t) => {
 const plus2 = () => {
   const q = (t1.value || '').split(':').map(Number);
   if (q.length < 2 || isNaN(q[0]) || isNaN(q[1])) return;
-  t2.value = fm(Math.min(q[0] * 60 + q[1] + 120, 1439));
+  t2.value = fm(Math.min(q[0] * 60 + q[1] + JAM, 1439));
 };
 t1.addEventListener('input', plus2);
 t1.addEventListener('change', plus2);
 document.getElementById('now').onclick = () => {
   const m = nowMin();
   t1.value = fm(m);
-  t2.value = fm(Math.min(m + 120, 1439));
+  t2.value = fm(Math.min(m + JAM, 1439));
   go();
 };
 function showFare(a, b) {
@@ -261,9 +268,15 @@ const dl = (r, a, b) => {
   const s = r.t.st,
     i = s.findIndex((z) => z[0] == a && z[1] == r.x),
     j = s.findIndex((z, n) => n > i && z[0] == b && z[1] == r.y),
-    k = s.slice(i + 1, j).filter((z) => z[1] != null && z[2] != 'dep').length;
+    k = s.slice(i + 1, j).filter((z) => z[1] != null && z[2] != 'dep').length,
+    sp = (z) => z[2] == 'dep' || (r.t.ty == 'C' && z[0] == 'KPB'),
+    mid = (z, n) => n > i && n < j && z[1] != null && !sp(z) && !TRN[z[0]],
+    nm = s.filter(mid).length,
+    hid = s.filter((z, n) => mid(z, n) || n < i || n > j).length,
+    lw = lsb(r, a, b);
+  const sk = nm ? `<li class="in sk"><b></b><span>${nm} stasiun singgah</span></li>` : '';
   return (
-    `<div class="dh"><span><b>${esc(N[a])}</b> \u2192 <b>${esc(N[b])}</b></span><span>${k} stasiun singgah \u00b7 ${dm(r.y - r.x)}</span></div>${tzs(s, i, j)}<div class="trs"></div><ol class="d">` +
+    `<div class="dh"><span><b>${esc(N[a])}</b> \u2192 <b>${esc(N[b])}</b></span><span>${k} stasiun singgah \u00b7 ${dm(r.y - r.x)}</span></div>${lw ? `<div class="lsn">Tidak berhenti di ${esc(lw)}</div>` : ''}${tzs(s, i, j)}<div class="trs"></div><ol class="d${hid ? ' cmp' : ''}">` +
     s
       .map((z, n) => {
         const ls = z[1] == null,
@@ -275,12 +288,34 @@ const dl = (r, a, b) => {
             ls ? 'ls' : '',
             n < i ? 'pre' : '',
             n > j ? 'post' : '',
+            mid(z, n) ? 'mid' : '',
           ].join(' ');
-        return `<li class="${c}" data-m="${z[1] == null ? '' : z[1]}"><b>${ls ? 'Ls' : fm(z[1])}</b><span>${esc(N[z[0]])}${z[2] == 'dep' ? ' \u00b7 berangkat sebagai KA ' + r.t.no.split(' \u2192 ')[1] : r.t.ty == 'C' && z[0] == 'KPB' ? ' \u00b7 tiba (KA ' + r.t.no.split(' \u2192 ')[0] + ')' : ''}${inn && !ls && TRN[z[0]] ? '<small class="sb tx">' + TRN[z[0]].map(ln).join('') + '</small>' : ''}</span>${z[2] == 'dep' ? '<em class="sw2">Jeda ' + (z[1] - s[n - 1][1]) + ' mnt</em>' : r.t.ty == 'C' && z[0] == 'KPB' && n == s.findIndex((q) => q[0] == 'KPB') && n != i && n != j ? '<em class="sw2">Lanjut KA ' + r.t.no.split(' \u2192 ')[1] + '</em>' : n == i ? '<em class="naik">Naik</em>' : n == j ? '<em class="turun">Turun</em>' : inn && !ls ? '<em class="el">+' + (z[1] - r.x) + ' mnt</em>' : ls ? '<em class="lsp" tabindex="0" data-tip="Ls (langsung): KA melintas tanpa berhenti di stasiun ini">\u26a0 Tidak berhenti</em>' : ''}</li>`;
+        return `<li class="${c}" data-m="${z[1] == null ? '' : z[1]}"><b>${ls ? 'Ls' : fm(z[1])}</b><span>${esc(N[z[0]])}${z[2] == 'dep' ? ' \u00b7 berangkat sebagai KA ' + r.t.no.split(' \u2192 ')[1] : r.t.ty == 'C' && z[0] == 'KPB' ? ' \u00b7 tiba (KA ' + r.t.no.split(' \u2192 ')[0] + ')' : ''}${inn && !ls && TRN[z[0]] ? '<small class="sb tx">' + TRN[z[0]].map(ln).join('') + '</small>' : ''}</span>${z[2] == 'dep' ? '<em class="sw2">Jeda ' + (z[1] - s[n - 1][1]) + ' mnt</em>' : r.t.ty == 'C' && z[0] == 'KPB' && n == s.findIndex((q) => q[0] == 'KPB') && n != i && n != j ? '<em class="sw2">Lanjut KA ' + r.t.no.split(' \u2192 ')[1] + '</em>' : n == i ? '<em class="naik">Naik</em>' : n == j ? '<em class="turun">Turun</em>' : inn && !ls ? '<em class="el">+' + (z[1] - r.x) + ' mnt</em>' : ls ? '<em class="lsp" tabindex="0" data-tip="Ls (langsung): KA melintas tanpa berhenti di stasiun ini">Tidak berhenti</em>' : ''}</li>${n == i ? sk : ''}`;
       })
       .join('') +
-    '</ol>'
+    '</ol>' +
+    (hid ? '<button type="button" class="more">Lihat semua stasiun</button>' : '')
   );
 };
 const tr = (o, a, b) =>
-  `<details class="r"><summary><div class="rc"><div class="rl">${jam2(o.dep, o.arr, b)}${cd(o.dep)}</div><div class="rr"><span>${o.cont ? 'Tetap di kereta' : 'Pindah kereta'} \u00b7 ${esc(N[o.c])}</span><span title="Nomor kereta">\u{1f686} ${o.t.no} ${o.cont ? '\u2192' : '+'} ${o.u.no}</span></div></div></summary><ol class="d"><li class="in e"><b>${fm(o.dep)}</b><span>${esc(N[a])} \u00b7 naik KA ${o.t.no} (${rt(o.t)})<br><small class="sb">Cari kereta tujuan ${dst(o.t)}</small></span><em class="naik">Naik</em></li>${o.cont ? `<li class="in"><b>${fm(o.ar)}</b><span>Tiba di ${esc(N[o.c])} \u00b7 kereta lanjut sebagai KA ${o.u.no}<br><small class="sb">Tetap di kereta, tidak perlu pindah</small></span><em class="sw2">Jeda ${o.d2 - o.ar} menit</em></li>` : `<li class="in"><b>${fm(o.ar)}</b><span>Turun di ${esc(N[o.c])}<br><small class="sb">Pindah ke peron KA berikutnya</small></span><em class="turun">Turun</em></li><li class="in"><b>${fm(o.d2)}</b><span>Naik KA ${o.u.no} (${rt(o.u)})<br><small class="sb">Tunggu ${o.d2 - o.ar} menit \u00b7 cari kereta tujuan ${dst(o.u)}</small></span><em class="naik">Naik</em></li>`}<li class="in e"><b>${fm(o.arr)}</b><span>Tiba di ${esc(N[b])}</span></li></ol></details>`;
+  `<details class="r"><summary><div class="rc"><div class="rl">${jam2(o.dep, o.arr, b)}${cd(o.dep)}</div><div class="rr"><span>${o.cont ? 'Tetap di kereta' : 'Pindah kereta'} \u00b7 ${esc(N[o.c])}</span><span title="Nomor kereta">KA ${o.t.no} ${o.cont ? '\u2192' : '+'} ${o.u.no}</span></div></div></summary><ol class="d"><li class="in e"><b>${fm(o.dep)}</b><span>${esc(N[a])} \u00b7 naik KA ${o.t.no} (${rt(o.t)})<br><small class="sb">Cari kereta tujuan ${dst(o.t)}</small></span><em class="naik">Naik</em></li>${o.cont ? `<li class="in"><b>${fm(o.ar)}</b><span>Tiba di ${esc(N[o.c])} \u00b7 kereta lanjut sebagai KA ${o.u.no}<br><small class="sb">Tetap di kereta, tidak perlu pindah</small></span><em class="sw2">Jeda ${o.d2 - o.ar} menit</em></li>` : `<li class="in"><b>${fm(o.ar)}</b><span>Turun di ${esc(N[o.c])}<br><small class="sb">Pindah ke peron KA berikutnya</small></span><em class="turun">Turun</em></li><li class="in"><b>${fm(o.d2)}</b><span>Naik KA ${o.u.no} (${rt(o.u)})<br><small class="sb">Tunggu ${o.d2 - o.ar} menit \u00b7 cari kereta tujuan ${dst(o.u)}</small></span><em class="naik">Naik</em></li>`}<li class="in e"><b>${fm(o.arr)}</b><span>Tiba di ${esc(N[b])}</span></li></ol></details>`;
+
+// Daftar stasiun lengkap atas permintaan.
+document.getElementById('o').addEventListener('click', (e) => {
+  const m = e.target.closest('.more');
+  if (!m) return;
+  const all = m.previousElementSibling.classList.toggle('all');
+  m.textContent = all ? 'Sembunyikan stasiun lain' : 'Lihat semua stasiun';
+  trainPos();
+});
+// Hanya satu detail KA terbuka pada satu waktu, agar hasil lain tidak terdorong jauh ke bawah.
+document.getElementById('o').addEventListener(
+  'toggle',
+  (e) => {
+    if (!e.target.open || !e.target.matches('details.r')) return;
+    document.querySelectorAll('#o details.r[open]').forEach((d) => {
+      if (d !== e.target) d.open = false;
+    });
+  },
+  true,
+);

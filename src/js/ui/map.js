@@ -125,7 +125,7 @@ const RAIL = 7.5,
   sv.innerHTML = h;
 })();
 document.getElementById('mpg').innerHTML =
-  '<span style="color:var(--tx);font-weight:600">Pindah ke:</span>' +
+  '<details><summary>Arti ikon pindah moda</summary><div class="mpgl">' +
   Object.keys(LNM)
     .map(
       (k) =>
@@ -139,7 +139,8 @@ document.getElementById('mpg').innerHTML =
         (LNM[k][1].match(/Lin (.*)/) || ['', ''])[1] +
         '</span>',
     )
-    .join('');
+    .join('') +
+  '</div></details>';
 let MST = null;
 function mapSt(c, on) {
   document

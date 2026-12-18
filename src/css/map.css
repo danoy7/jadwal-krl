@@ -4,11 +4,10 @@
   gap: 8px;
   align-items: center;
   margin-bottom: 8px;
-  padding: 7px 10px;
+  padding: 8px 12px;
   border-radius: 10px;
-  background: rgba(245, 180, 0, 0.1);
-  border-left: 4px solid #f5b400;
-  font-size: 12.5px;
+  background: var(--soft);
+  font-size: 13px;
   line-height: 1.4;
   color: var(--mu);
 }
@@ -17,16 +16,13 @@
   width: 16px;
   height: 16px;
   fill: none;
-  stroke: #b87900;
+  stroke: var(--mu);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .mpn b {
   color: var(--tx);
-}
-[data-theme='dark'] .mpn svg {
-  stroke: #ffd466;
 }
 .mpw {
   background: var(--card);
@@ -51,7 +47,7 @@
 }
 .sc {
   fill: var(--card);
-  stroke: #29b5e8;
+  stroke: #00b4d8;
   stroke-width: 3.5;
 }
 .sc.bg {
@@ -124,7 +120,7 @@
   flex-wrap: wrap;
   gap: 6px 14px;
   margin: 0 2px 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--mu);
 }
 .mpg span {
@@ -134,8 +130,23 @@
   flex: 1 1 44%;
   min-width: 0;
 }
-.mpg span:first-child {
-  flex-basis: 100%;
+.mpg details {
+  width: 100%;
+}
+.mpg summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--hl);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.mpgl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding-bottom: 6px;
 }
 .mpg b {
   display: inline-flex;
@@ -156,7 +167,7 @@
   cursor: pointer;
 }
 .ix circle {
-  fill: #0f2a6e;
+  fill: #023e8a;
   stroke: var(--card);
   stroke-width: 1;
 }
@@ -168,10 +179,10 @@
   stroke-linejoin: round;
 }
 [data-theme='dark'] .ix circle {
-  fill: #9cc4ff;
+  fill: #90e0ef;
 }
 [data-theme='dark'] .ix path {
-  stroke: #0f2a6e;
+  stroke: #023e8a;
 }
 .pb {
   opacity: 0;
@@ -206,7 +217,7 @@
   fill: #3a2a00;
 }
 .tr.sel circle.hl {
-  stroke: #1565b0;
+  stroke: #0077b6;
   stroke-width: 3;
   fill: none;
   r: 13;
@@ -259,9 +270,9 @@
   cursor: pointer;
 }
 .mpb.on {
-  background: #1565b0;
+  background: #0077b6;
   color: #fff;
-  border-color: #1565b0;
+  border-color: #0077b6;
 }
 .fr > svg,
 .nxl > svg {
@@ -277,14 +288,14 @@
 
 /* Warna jalur */
 #v5 {
-  --cm: #1f5fd6;
+  --cm: #023e8a;
   --cp: #f2a900;
-  --ct: #29b5e8;
+  --ct: #00b4d8;
 }
 [data-theme='dark'] #v5 {
-  --cm: #7fb0ff;
+  --cm: #90e0ef;
   --cp: #ffc233;
-  --ct: #3cc3f2;
+  --ct: #0096c7;
 }
 .bnd {
   fill: var(--tx);
@@ -326,26 +337,26 @@
   align-items: center;
 }
 .cns i,
-.ls {
+.lgs {
   display: inline-block;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   margin-right: 5px;
 }
-.mpl .ls {
+.mpl .lgs {
   width: 18px;
   height: 5px;
   border-radius: 3px;
   vertical-align: 2px;
 }
-.ls.lm {
+.lgs.lm {
   background: var(--cm);
 }
-.ls.lp {
+.lgs.lp {
   background: var(--cp);
 }
-.ls.lt {
+.lgs.lt {
   background: var(--ct);
 }
 

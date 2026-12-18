@@ -32,7 +32,7 @@ document.getElementById('sw').onclick = () => {
   B.value = a0;
   syA();
   syB();
-  rfv();
+  go();
 };
 function fillB() {
   const old = B.value;
@@ -42,9 +42,7 @@ function fillB() {
   syB();
 }
 A.onchange = fillB;
-document.getElementById('go').onclick = go;
 fillB();
 B.value = 'THB';
 syA();
 syB();
-document.getElementById('s').textContent = 'Pilih stasiun dan jam, lalu tekan Lihat jadwal.';

@@ -1,13 +1,14 @@
 // Jam tiba, berikutnya
 const t3 = document.getElementById('t3'),
   tmBox = document.querySelector('.f.tm');
-const arM = () => tmBox.classList.toggle('ar', !!t3.value);
+const arM = () => {
+  tmBox.classList.toggle('ar', !!t3.value);
+  document
+    .querySelectorAll('#md button')
+    .forEach((b) => b.classList.toggle('on', (b.dataset.md == 'a') == !!t3.value));
+};
 t3.addEventListener('input', arM);
 t3.addEventListener('change', arM);
-document.getElementById('t3x').onclick = () => {
-  t3.value = '';
-  arM();
-};
 const clrAr = () => {
   if (t3.value) {
     t3.value = '';
@@ -17,6 +18,19 @@ const clrAr = () => {
 t1.addEventListener('input', clrAr);
 t2.addEventListener('input', clrAr);
 document.getElementById('now').addEventListener('click', clrAr, true);
+// Pilihan Berangkat atau Tiba: satu cara berpikir pada satu waktu.
+document.querySelectorAll('#md button').forEach(
+  (b) =>
+    (b.onclick = () => {
+      if (b.dataset.md == 'a') {
+        if (!t3.value) t3.value = fm(Math.min(nowMin() + JAM, 1439));
+      } else t3.value = '';
+      arM();
+      go();
+    }),
+);
+// Hasil diperbarui otomatis begitu stasiun atau jam berubah.
+[A, B, t1, t2, t3].forEach((e) => e.addEventListener('change', go));
 function nxl() {
   const e = document.getElementById('nxl');
   if (!LZ || !LZ.length || A.value == B.value) {
@@ -39,7 +53,7 @@ function nxl() {
 // Mode gelap
 {
   const tr0 = document.getElementById('tour');
-  if (!LS.get('krl_tour', 0)) tr0.hidden = false;
+  if (!LS.get('krl_tour', 0)) tr0.hidden = false; // disembunyikan lagi oleh pengumuman bila ada
   document.getElementById('tourx').onclick = () => {
     tr0.hidden = true;
     LS.set('krl_tour', 1);
@@ -57,6 +71,7 @@ function nxl() {
   }
   try {
     localStorage.removeItem('krl_theme');
+    localStorage.removeItem('krl_fav');
   } catch {
     /* penyimpanan tidak tersedia */
   }
@@ -81,7 +96,7 @@ try {
 } catch (e) {}
 t1.value = fm(nowMin());
 plus2();
-rfv();
+go();
 
 // Aksesibilitas: status tombol segmen (kelas .on) disalin ke atribut ARIA.
 {
