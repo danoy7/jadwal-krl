@@ -32,7 +32,6 @@ document.getElementById('sw').onclick = () => {
   B.value = a0;
   syA();
   syB();
-  rfv();
   go();
 };
 function fillB() {

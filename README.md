@@ -59,7 +59,7 @@ Lapisan yang ada (semuanya diuji di `tests/security.test.js`, `tests/validate.te
 - **CSP ketat** (header dan `<meta>`): `script-src 'self'` tanpa inline script dan tanpa eval, `connect-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'none'`. Inline hanya diizinkan untuk **gaya** (atribut `style`), itulah sisa kelemahan CSP.
 - **Header lain:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, COOP, CORP, HSTS.
 - **Validasi data fail-closed** (`src/js/core/validate.js`): nama, catatan, kode, dan setiap baris Gapeka harus cocok pola ketat; karakter markup ditolak sebelum dipakai.
-- **`esc()`** untuk teks data yang masuk ke `innerHTML`; isi `localStorage` (favorit, pencarian terakhir, tema) divalidasi terhadap kode stasiun yang dikenal.
+- **`esc()`** untuk teks data yang masuk ke `innerHTML`; isi `localStorage` (pencarian terakhir) divalidasi terhadap kode stasiun yang dikenal.
 - **Keutuhan data:** `version.json` memuat SHA-256 berkas data; pemuat menolak data yang hash-nya tidak cocok.
 - **Penanganan error:** pesan error teknis tidak ditampilkan ke pengguna.
 

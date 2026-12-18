@@ -1,11 +1,11 @@
 /* Dasar: variabel tema, tata letak, formulir, tur dan bantuan */
 :root {
-  --bg: #e6f1fb;
+  --bg: #caf0f8;
   --card: #fff;
-  --tx: #0d2562;
-  --mu: #51649a;
-  --ac: #4aa8e8;
-  --bd: #c5dcf0;
+  --tx: #03045e;
+  --mu: #3b5a8a;
+  --ac: #00b4d8;
+  --bd: #ade8f4;
   color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -58,7 +58,7 @@ h1 {
 }
 .sw {
   border: 1px solid var(--bd);
-  background: #0f2a6e;
+  background: #023e8a;
   color: #fff;
   width: 36px;
   height: 36px;
@@ -88,7 +88,7 @@ h1 {
   cursor: pointer;
 }
 .seg .on {
-  background: #1565b0;
+  background: #0077b6;
   color: #fff;
   font-weight: 600;
 }
@@ -138,7 +138,7 @@ select option {
   padding: 5px 14px;
   border: 0;
   border-radius: 99px;
-  background: #1565b0;
+  background: #0077b6;
   color: #fff;
   font-weight: 600;
   font-size: 12.5px;
@@ -167,7 +167,7 @@ select option {
   stroke-linejoin: round;
 }
 .gl a {
-  color: #1565b0;
+  color: #023e8a;
 }
 .lnk {
   display: block;
@@ -202,7 +202,7 @@ select option {
   margin: 0 2px;
 }
 .bt a {
-  color: #1565b0;
+  color: #023e8a;
 }
 .bt .gl {
   margin: 0 2px;
@@ -243,7 +243,7 @@ main.booting > :not(#boot) {
   padding: 10px 18px;
   font: inherit;
   font-weight: 600;
-  background: #0f2a6e;
+  background: #023e8a;
   color: #fff;
   cursor: pointer;
 }

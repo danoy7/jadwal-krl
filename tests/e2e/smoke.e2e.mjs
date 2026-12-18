@@ -246,10 +246,6 @@ await check('isi localStorage yang dirusak tidak dieksekusi', async () => {
   const p = await ctx.newPage();
   await p.addInitScript(() => {
     localStorage.setItem(
-      'krl_fav',
-      JSON.stringify([['<img src=x onerror=window.__xss=1>', 'BKS']]),
-    );
-    localStorage.setItem(
       'krl_last',
       JSON.stringify({ a: '<svg onload=window.__xss=1>', b: 'BKS' }),
     );

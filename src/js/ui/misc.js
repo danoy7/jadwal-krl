@@ -71,6 +71,7 @@ function nxl() {
   }
   try {
     localStorage.removeItem('krl_theme');
+    localStorage.removeItem('krl_fav');
   } catch {
     /* penyimpanan tidak tersedia */
   }
@@ -95,7 +96,6 @@ try {
 } catch (e) {}
 t1.value = fm(nowMin());
 plus2();
-rfv();
 go();
 
 // Aksesibilitas: status tombol segmen (kelas .on) disalin ke atribut ARIA.
