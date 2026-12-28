@@ -37,6 +37,7 @@ test('jumlah kereta mengikuti lin, tetap untuk tiap nomor KA, dan semua variasin
     P: [8],
     A: [6],
     L: [8],
+    W: [8],
   });
   assert.equal(carCount('B', '1207F'), carCount('B', '1207F'));
   const t = K.find((x) => x.line == 'P');

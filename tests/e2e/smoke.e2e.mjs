@@ -170,7 +170,7 @@ await check('peta menampilkan KA berjalan dan detail saat diketuk', async () => 
   await page.click('#mn [data-m="vp"]');
   await page.waitForSelector('.mt');
   assert.ok((await page.locator('.mt').count()) > 40);
-  assert.equal(await page.locator('.ms').count(), 96);
+  assert.equal(await page.locator('.ms').count(), 105);
   assert.match(await page.textContent('#mpbox'), /OpenStreetMap/); // atribusi wajib
   assert.ok(tiles.length > 0);
   // OpenStreetMap menolak permintaan tanpa asal situs; yang dikirim hanya nama situsnya.
@@ -268,9 +268,13 @@ await check('layar lebar: menu di kiri, peta tetap di kanan dengan KA bergerak',
 await check('daftar lin: headway, grafik per jam, dan stasiun membuka papan', async () => {
   await page.click('#mn [data-m="vl"]');
   assert.equal((await page.textContent('#mn [data-m="vl"]')).trim(), 'Daftar Lin');
-  assert.equal(await page.locator('#lns .lnc').count(), 7);
+  assert.equal(await page.locator('#lns .lnc').count(), 8);
   assert.equal(await page.locator('#lns .ov').count(), 0);
-  assert.equal(await page.locator('#lns .hw4').count(), 10); // Priok dan Bandara cukup satu kalimat
+  assert.equal(await page.locator('#lns .hw4').count(), 8); // Priok dan Bandara satu kalimat, Merak dan Walahar daftar jam
+  assert.match(
+    await page.textContent('#lns .lnc[data-l="W"] .hflat'),
+    /Stasiun Cikarang, pukul 06\.14, 08\.05, 11\.03, 13\.25, 15\.34, 18\.50, 21\.05/,
+  );
   // Kartu lin tertutup sampai diketuk.
   assert.equal(await page.locator('#lns details.lnc[open]').count(), 0);
   await page.click('#lns details.lnc[data-l="B"] > summary');
@@ -439,13 +443,13 @@ await check('tombol utama selalu terlihat dan hasil kosong punya jalan keluar', 
   await p.click('.nila [data-noar]');
   assert.equal(await p.inputValue('#t3'), '');
   assert.ok(await p.locator('#o details.r').count());
-  // peta: ketujuh filter lin dalam satu baris yang bisa digeser, nama stasiun di atas ikon KRL
+  // peta: kedelapan filter lin dalam satu baris yang bisa digeser, nama stasiun di atas ikon KRL
   await p.click('#mn [data-m="vp"]');
   await p.waitForSelector('.mt');
   const tops = await p
     .locator('#mpf button')
     .evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
-  assert.equal(tops.length, 7);
+  assert.equal(tops.length, 8);
   assert.equal(new Set(tops).size, 1, 'filter lin lebih dari satu baris');
   await p.locator('#mpf [data-l="P"]').click();
   const z = (sel) => p.locator(sel).evaluateAll((l) => l.map((e) => +getComputedStyle(e).zIndex));
@@ -1359,6 +1363,30 @@ await check('Lin Merak: pindah di Rangkasbitung, dan keretanya bergerak di peta'
   await p.waitForTimeout(400);
   const b = await m.boundingBox();
   assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 3, 'kereta Lin Merak tidak bergerak');
+  await p.context().close();
+});
+
+await check('Lin Walahar: pindah di Cikarang, tarif Jatiluhur, dan kereta di peta', async () => {
+  const p = await fresh('05:00:00', '2026-12-28');
+  await p.goto(server.url + '#r=BKS-PWK');
+  await p.waitForSelector('#o details.r');
+  assert.match(await p.textContent('#sum'), /Rp7\.000.*Termasuk Lin Walahar Rp4\.000/);
+  await p.locator('#o details.r > summary').first().click();
+  assert.match(await p.textContent('#o'), /Pindah KA di Cikarang/);
+  await p.clock.setFixedTime(at('15:10:00', '2026-12-28'));
+  await p.goto(server.url + '#r=CKR-CKP');
+  await p.reload();
+  await p.waitForSelector('#o details.r[data-no="382"]');
+  assert.match(await p.textContent('#sum'), /Rp3\.000.*Commuter Line Jatiluhur Rp3\.000/);
+  assert.match(await p.textContent('#o details.r[data-no="382"]'), /Commuter Line Jatiluhur/);
+  await p.clock.setFixedTime(at('15:55:00', '2026-12-28'));
+  await p.click('#mn [data-m="vp"]');
+  await p.waitForSelector('.mt');
+  await p.locator('#mpf [data-l="W"]').click();
+  await p.waitForTimeout(600);
+  const m = await p.locator('.mt[data-no="382"]').boundingBox();
+  const box = await p.locator('#mpbox').boundingBox();
+  assert.ok(m.x > box.x && m.x < box.x + box.width, 'peta tidak bergeser ke Lin Walahar');
   await p.context().close();
 });
 

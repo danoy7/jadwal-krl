@@ -347,13 +347,27 @@ function markFastest(R, dep, arr) {
 
 // Ringkasan rute: perkiraan tarif.
 function showSummary(legs) {
-  const f = tripFare(legs.map(({ t, i, j }) => ({ line: t.line, a: t.st[i][0], b: t.st[j][0] })));
+  const f = tripFare(
+    legs.map(({ t, i, j }) => ({ line: t.line, no: t.no, a: t.st[i][0], b: t.st[j][0] })),
+  );
   const own = f.unknown.map((k) => (f.sum ? 'tiket ' : 'Tiket ') + LINES[k].name).join(' + ');
-  const note = own
-    ? `<small>Tarif ${esc(LINES[f.unknown[0]].name)} khusus dan bisa berubah; cek di aplikasi C-Access.</small>`
-    : f.own.length && legs.length > 1
-      ? `<small>Termasuk ${esc(LINES[f.own[0]].name)} ${rp(LINES[f.own[0]].fare)}.</small>`
-      : '';
+  // Tiket bertarif tetap yang sudah masuk hitungan; KA lain di lin yang sama bisa berbeda tarif.
+  const fixed = legs
+    .filter(({ t }) => LINES[t.line].fare && (legs.length > 1 || LINES[t.line].fares))
+    .map(({ t }) => {
+      const { name, fare: base, fares = {} } = LINES[t.line];
+      const [no, other] = Object.entries(fares)[0] || [];
+      if (!no) return `${name} ${rp(base)}`;
+      return fares[t.no]
+        ? `${NT[t.no]} ${rp(fares[t.no])} (KA ${LINES[t.line].short} ${rp(base)})`
+        : `${name} ${rp(base)} (${NT[no]} ${rp(other)})`;
+    })
+    .join(' dan ');
+  const notes = [
+    fixed && `${legs.length > 1 ? 'Termasuk ' : ''}${fixed}.`,
+    own && `Tarif ${LINES[f.unknown[0]].name} khusus dan bisa berubah; cek di aplikasi C-Access.`,
+  ].filter(Boolean);
+  const note = notes.length ? `<small>${esc(notes.join(' '))}</small>` : '';
   const txt = [f.sum ? rp(f.sum) : '', own].filter(Boolean).join(' + ');
   $('sum').innerHTML =
     `<div class="nxl">${IC.card}<span>${f.sum ? 'Perkiraan tarif ' : ''}<b>${esc(txt)}</b>${note}</span><button class="shr" id="shr" type="button">${IC.share}<span role="status">Bagikan</span></button></div>`;

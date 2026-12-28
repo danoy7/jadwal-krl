@@ -20,7 +20,7 @@ import {
 import { T, TC, forDay, ALFA, STL, HUBS } from '../src/js/core/trips.js';
 
 test('data: jumlah perjalanan per tabel PDF (berkas 26 Desember 2026)', () => {
-  assert.equal(ROWS.length, 1270);
+  assert.equal(ROWS.length, 1284);
   const cnt = (line, dir) => T.filter((t) => t.line == line && t.dir == dir).length;
   assert.equal(cnt('B', 'Jakarta Kota'), 199);
   assert.equal(cnt('B', 'Bogor/Nambo'), 196);
@@ -36,6 +36,8 @@ test('data: jumlah perjalanan per tabel PDF (berkas 26 Desember 2026)', () => {
   assert.equal(cnt('A', 'Manggarai/Bogor'), 35);
   assert.equal(cnt('L', 'Merak'), 7);
   assert.equal(cnt('L', 'Rangkasbitung'), 7);
+  assert.equal(cnt('W', 'Cikampek/Purwakarta'), 7);
+  assert.equal(cnt('W', 'Cikarang'), 7);
 });
 
 test('data: nomor KA unik dan semua kode stasiun dikenal', () => {
@@ -81,6 +83,11 @@ test('data: cuplikan sesuai PDF', () => {
   assert.equal(at('939/940', 'MRI'), 23 * 60 + 43);
   assert.equal(at('358', 'MER'), 7 * 60 + 30);
   assert.equal(at('369', 'RK'), 23 * 60 + 6);
+  assert.equal(at('372', 'PWK'), 7 * 60 + 51);
+  assert.equal(at('384', 'CKP'), 22 * 60 + 33);
+  assert.equal(at('384', 'PWK'), undefined); // Jatiluhur berakhir di Cikampek
+  assert.equal(at('381', 'KLI'), null);
+  assert.equal(at('375', 'KW'), null);
   for (const n of ['6057', '5571', '5573', '6061', '6075', '5758', '5572', '5760', '5132', '5574'])
     assert.ok(!T.some((t) => t.no == n), n + ' sudah diganti');
 });
@@ -116,8 +123,8 @@ test('data: KLB konser hanya ikut pada tanggalnya, dan yang lewat tengah malam i
   assert.equal(n('K', '2026-12-28'), 0);
   assert.equal(n('K', '2026-12-30'), 0);
   assert.equal(n('K'), 0); // tanpa tanggal (melihat jenis hari lain): tidak tampil
-  assert.equal(forDay(T, 'K').length, 1270 - 13);
-  assert.equal(forDay(T, 'L').length, 1270 - 13 - 35);
+  assert.equal(forDay(T, 'K').length, 1284 - 13);
+  assert.equal(forDay(T, 'L').length, 1284 - 13 - 35);
   assert.equal(T.find((t) => t.no == 'D1/10436').st[0][1], 1440 + 20);
   assert.equal(T.find((t) => t.no == 'D1/10422').st.at(-1)[1], 1440 + 86);
   for (const t of T)
@@ -125,11 +132,12 @@ test('data: KLB konser hanya ikut pada tanggalnya, dan yang lewat tengah malam i
 });
 
 test('data: jaringan, jarak, peta, dan transit lengkap', () => {
-  assert.equal(ALFA.length, 95); // 96 stasiun, Gambir selalu Ls
+  assert.equal(ALFA.length, 104); // 105 stasiun, Gambir selalu Ls
   assert.ok(!ALFA.includes('GMR'));
   assert.deepEqual(HUBS, [
     'BPR',
     'BOO',
+    'CKR',
     'DPB',
     'DU',
     'JAKK',
@@ -150,9 +158,9 @@ test('data: jaringan, jarak, peta, dan transit lengkap', () => {
       );
   }
   // setiap stasiun punya kode peta resmi untuk tiap lin yang melayaninya; peta itu tidak memberi
-  // nomor untuk Lin Bandara (A) dan Lin Merak (L)
+  // nomor untuk Lin Bandara (A), Lin Merak (L), dan Lin Walahar (W)
   for (const [c, ls] of Object.entries(STL))
-    for (const k of ls.filter((x) => !'AL'.includes(x)))
+    for (const k of ls.filter((x) => !'ALW'.includes(x)))
       assert.ok((MCODE[c] || {})[k] || (HIDEL[c] || []).includes(k), `kode ${c} ${k}`);
   assert.equal(MCODE.MRI.B, 'B9');
   assert.equal(MCODE.MRI.K, 'C13');
@@ -170,7 +178,7 @@ test('geo.json: setiap stasiun dan petak rel ada, bersambung, dan panjangnya mas
   const km = (a, b) => Math.hypot((a[0] - b[0]) * 110.57, (a[1] - b[1]) * 110);
   assert.deepEqual(Object.keys(geo.stations).sort(), Object.keys(N).sort());
   for (const [c, [lat, lon]] of Object.entries(geo.stations))
-    assert.ok(lat > -6.75 && lat < -5.9 && lon > 105.95 && lon < 107.25, c);
+    assert.ok(lat > -6.75 && lat < -5.9 && lon > 105.95 && lon < 107.55, c);
   for (const p of Object.values(PAT))
     p.st.slice(1).forEach((b, i) => {
       const a = p.st[i];

@@ -18,9 +18,19 @@ export function carSize(z) {
 }
 
 // Jumlah kereta per rangkaian menurut lin. Jadwal tidak memuat jumlah tiap KA, jadi pembagiannya hanya
-// variasi yang tetap untuk tiap nomor KA; rangkaian KRL selalu berjumlah genap. Lin Merak (L) ditarik
-// lokomotif: yang terdepan digambar sebagai lokomotif.
-export const CARS = { B: [8, 10, 12], K: [10, 12], R: [10], T: [8, 10], P: [8], A: [6], L: [8] };
+// variasi yang tetap untuk tiap nomor KA; rangkaian KRL selalu berjumlah genap.
+export const CARS = {
+  B: [8, 10, 12],
+  K: [10, 12],
+  R: [10],
+  T: [8, 10],
+  P: [8],
+  A: [6],
+  L: [8],
+  W: [8],
+};
+// Lin Merak dan Lin Walahar ditarik lokomotif: yang terdepan digambar sebagai lokomotif.
+export const HAULED = new Set(['L', 'W']);
 export function carCount(line, no) {
   const a = CARS[line] || [10];
   return a[(parseInt(String(no).replace(/\D/g, ''), 10) >> 1) % a.length];

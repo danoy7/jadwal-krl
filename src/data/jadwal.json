@@ -54,6 +54,20 @@
       "color": "#00A651",
       "route": "Rangkasbitung – Merak",
       "fare": 3000
+    },
+    "W": {
+      "name": "Lin Walahar",
+      "short": "Walahar",
+      "icon": "LW",
+      "color": "#7A3E9D",
+      "route": "Cikarang – Cikampek/Purwakarta",
+      "fare": 4000,
+      "fares": {
+        "382": 3000,
+        "384": 3000,
+        "381": 3000,
+        "383": 3000
+      }
     }
   },
   "stations": {
@@ -152,7 +166,16 @@
     "TOJB": "Tonjong Baru",
     "CLG": "Cilegon",
     "KEN": "Krenceng",
-    "MER": "Merak"
+    "MER": "Merak",
+    "LMB": "Lemah Abang",
+    "KDH": "Kedunggedeh",
+    "KW": "Karawang",
+    "KLI": "Klari",
+    "KOS": "Kosambi",
+    "DWN": "Dawuan",
+    "CKP": "Cikampek",
+    "CBR": "Cibungur",
+    "PWK": "Purwakarta"
   },
   "patterns": {
     "B1": {
@@ -536,6 +559,16 @@
       "line": "L",
       "dir": "Rangkasbitung",
       "st": ["MER", "KEN", "CLG", "TOJB", "KRA", "SG", "WLT", "CKL", "CT", "JBU", "RK"]
+    },
+    "W1": {
+      "line": "W",
+      "dir": "Cikampek/Purwakarta",
+      "st": ["CKR", "LMB", "KDH", "KW", "KLI", "KOS", "DWN", "CKP", "CBR", "PWK"]
+    },
+    "W2": {
+      "line": "W",
+      "dir": "Cikarang",
+      "st": ["PWK", "CBR", "CKP", "DWN", "KOS", "KLI", "KW", "KDH", "LMB", "CKR"]
     }
   },
   "distance": [
@@ -635,7 +668,16 @@
     ["KRA", "TOJB", 4.9],
     ["TOJB", "CLG", 7.71],
     ["CLG", "KEN", 3.61],
-    ["KEN", "MER", 10.2]
+    ["KEN", "MER", 10.2],
+    ["CKR", "LMB", 4.17],
+    ["LMB", "KDH", 8.97],
+    ["KDH", "KW", 5.93],
+    ["KW", "KLI", 7.08],
+    ["KLI", "KOS", 3.88],
+    ["KOS", "DWN", 6.95],
+    ["DWN", "CKP", 3.19],
+    ["CKP", "CBR", 7.6],
+    ["CBR", "PWK", 11.4]
   ],
   "fullRacket": [
     "5505",
@@ -956,7 +998,11 @@
     "5776": "Sebelumnya sebagai KA 2115 dari Tangerang",
     "6089": "Lanjut ke Stasiun Jakarta Kota",
     "6091": "Lanjut ke Stasiun Jakarta Kota",
-    "6093": "Lanjut ke Stasiun Jakarta Kota"
+    "6093": "Lanjut ke Stasiun Jakarta Kota",
+    "382": "Commuter Line Jatiluhur",
+    "384": "Commuter Line Jatiluhur",
+    "381": "Commuter Line Jatiluhur",
+    "383": "Commuter Line Jatiluhur"
   },
   "events": [
     {
@@ -2249,6 +2295,20 @@
     "363 L2 MER 1250 1304 1312 1323 1332 1344 1355 1407 1418 1426 1435",
     "365 L2 MER 1620 1634 1642 1653 1702 1719 1731 1743 1754 1802 1811",
     "367 L2 MER 1845 1859 1907 1918 1927 1944 1956 2008 2019 2027 2036",
-    "369 L2 MER 2120 2134 2142 2153 2202 2214 2226 2238 2249 2257 2306"
+    "369 L2 MER 2120 2134 2142 2153 2202 2214 2226 2238 2249 2257 2306",
+    "372 W1 CKR 0614 0627 0637 0645 0701 0715 0723 0730 0740 0751",
+    "374 W1 CKR 0805 0811 0833 0841 0849 0902 0910 0917 0928 0940",
+    "376 W1 CKR 1103 1116 1132 1140 1154 1216 1224 1231 1242 1254",
+    "378 W1 CKR 1325 1331 1341 1357 1406 1413 1421 1430 1441 1453",
+    "382 W1 CKR 1534 1540 1550 1558 1606 1612 1620 1625",
+    "380 W1 CKR 1850 1856 1906 1915 1923 1939 1947 1954 2005 2017",
+    "384 W1 CKR 2105 2118 2134 2149 2157 2220 2228 2233",
+    "381 W2 CKP 0448 Ls Ls Ls 0507 0529 0539 0545",
+    "371 W2 PWK 0500 0513 0525 0531 0539 0554 0602 0610 0620 0625",
+    "373 W2 PWK 0905 0918 0929 0935 0943 0957 1006 1014 1024 1029",
+    "375 W2 PWK 1045 1058 1108 1114 1122 1137 Ls 1152 1202 1208",
+    "377 W2 PWK 1315 1330 1343 1349 1414 1420 1428 1454 1504 1509",
+    "383 W2 CKP 1654 1700 1716 1730 1744 1802 1812 1817",
+    "379 W2 PWK 1800 1813 1831 1837 1901 1908 1923 1931 1941 1946"
   ]
 }

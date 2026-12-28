@@ -95,17 +95,24 @@ const LSUB = new Set();
 const fold = (k, title, html) =>
   `<details class="lsd" data-s="${k}"${LSUB.has(k) ? ' open' : ''}><summary>${title} <i class="chev"></i></summary>${html}</details>`;
 
+const SPARSE = 10; // KA sehari di satu stasiun
+
 // Satu arah: selang antar-KA selalu tampil; grafik per jam dan daftar rute dilipat. Stasiun hitungan dan
 // jumlah KA disebut sekali saja, tepat di bawah angka yang memakainya.
 function dirBlock(k, d, ymax, n) {
   const cells = d.periods
     .map(
       (p) =>
-        `<div title="${p.hw ? `Rata-rata ${p.hw.avg} menit, paling lama ${p.hw.max} menit, ${p.hw.n} KA (${p.txt})` : 'Tidak ada KA'}"><small>${esc(pLabel(p))}</small><small class="pr">${p.txt}</small><b>${p.hw ? p.hw.avg : '–'}<i>${p.hw ? ' menit' : ''}</i></b><small class="mx">${p.hw ? `paling lama ${p.hw.max} menit` : 'tidak ada KA'}</small></div>`,
+        `<div title="${p.hw ? `Rata-rata ${p.hw.avg} menit, paling lama ${p.hw.max} menit, ${p.hw.n} KA (${p.txt})` : p.n ? p.n + ' KA' : 'Tidak ada KA'}"><small>${esc(pLabel(p))}</small><small class="pr">${p.txt}</small><b>${p.hw ? p.hw.avg : '–'}<i>${p.hw ? ' menit' : ''}</i></b><small class="mx">${p.hw ? `paling lama ${p.hw.max} menit` : p.n ? p.n + ' KA' : 'tidak ada KA'}</small></div>`,
     )
     .join('');
   const want = HWAT[k];
   const verb = d.arrive ? 'tiba di' : 'berangkat dari';
+  // KA sedikit (mis. Lin Merak dan Lin Walahar): daftar jamnya lebih jelas daripada rata-rata selang.
+  if (d.counted <= SPARSE)
+    return `<div class="hd2" data-l="${k}"${n ? ' hidden' : ''}><p class="hflat">${d.counted} dari ${d.trips} KA arah ini ${verb} <b>Stasiun ${esc(N[d.ref])}</b>, pukul <b>${d.times.map(fm).join(', ')}</b>.${
+      want && d.auto ? ` Tidak ada KA arah ini di Stasiun ${esc(N[want])}.` : ''
+    }</p>${fold('r', `Rute KA Arah Ini (${d.rel.length})`, relRows(d))}</div>`;
   const src =
     want && !d.auto
       ? `Dihitung di <b>Stasiun ${esc(N[d.ref])}</b> (${d.counted} dari ${d.trips} KA arah ini ${verb} sini).`
@@ -158,10 +165,10 @@ function lineCard(k) {
   const f = Math.min(...ds.map((d) => d.first ?? 1e9)),
     l = Math.max(...ds.map((d) => d.last ?? 0));
   const dsel = DSEL[k] || 0;
-  return `<details class="lnc" data-l="${k}" style="--lc:${L.color}"${LOPEN.has(k) ? ' open' : ''}><summary><header>${ico(k)}<span><b role="heading" aria-level="3">${esc(L.name)}</b><small>${esc(L.route)} · ${nst} stasiun</small><small class="lsum">${tot} KA · pukul ${fm(f)}–${fm(l)}</small></span><i class="chev"></i></header></summary><div class="lnb">${fold('s', 'Daftar Stasiun', `<div class="lsw2">${body}</div>`)}<div class="seg sm ldir" role="group" aria-label="Pilih arah">${ds
+  return `<details class="lnc" data-l="${k}" style="--lc:${L.color}"${LOPEN.has(k) ? ' open' : ''}><summary><header>${ico(k)}<span><b role="heading" aria-level="3">${esc(L.name)}</b><small>${lab(L.route)} · ${nst} stasiun</small><small class="lsum">${tot} KA · pukul ${fm(f)}–${fm(l)}</small></span><i class="chev"></i></header></summary><div class="lnb">${fold('s', 'Daftar Stasiun', `<div class="lsw2">${body}</div>`)}<div class="seg sm ldir" role="group" aria-label="Pilih arah">${ds
     .map(
       (d, n) =>
-        `<button type="button" data-dir="${n}" class="${n == dsel ? 'on' : ''}">ke ${esc(d.dir)}</button>`,
+        `<button type="button" data-dir="${n}" class="${n == dsel ? 'on' : ''}">ke ${lab(d.dir)}</button>`,
     )
     .join(
       '',

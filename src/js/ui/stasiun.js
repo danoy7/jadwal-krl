@@ -30,9 +30,6 @@ function ppr() {
   else daylist();
 }
 
-// Nama arah yang panjang boleh turun baris setelah garis miring.
-const lab = (x) => esc(x).replaceAll('/', '/<wbr>');
-
 // Tujuan KA beserta lanjutannya: "Kampung Bandan → Bekasi" bila KA berganti nomor dan lanjut.
 const dstHtml = (dst, thr) =>
   `<b>${esc(dst)}</b>${thr ? `<i class="thx"> → ${esc(thr.dst)}</i>` : ''}`;

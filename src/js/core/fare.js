@@ -39,14 +39,17 @@ export function dist(a, b) {
 // Rp3.000 untuk 25 km pertama, +Rp1.000 tiap 10 km berikutnya.
 export const fare = (d) => (d <= 25 ? 3000 : 3000 + 1000 * Math.ceil((d - 25) / 10));
 
-// Tarif satu perjalanan; legs: [{ line, a, b }]. Lin dengan `fare` memakai tiket sendiri: angka = tarif
+// Tarif tiket sendiri untuk satu KA; `fares` memuat KA yang tarifnya berbeda dari linnya.
+export const ownFare = (line, no) => LINES[line].fares?.[no] ?? LINES[line].fare;
+
+// Tarif satu perjalanan; legs: [{ line, no, a, b }]. Lin dengan `fare` memakai tiket sendiri: angka = tarif
 // tetap, 0 = tarif khusus yang tidak dihitung di sini. Ruas KRL yang berurutan dihitung satu kali jalan.
 export function tripFare(legs) {
   let sum = 0;
   const own = []; // lin bertiket sendiri
   let from = null;
   legs.forEach((l, n) => {
-    const f = LINES[l.line].fare;
+    const f = ownFare(l.line, l.no);
     if (f !== undefined) {
       sum += f;
       own.push(l.line);
