@@ -187,25 +187,26 @@ try {
       .catch(() => {});
 } catch (e) {}
 
-// Rute pada alamat (#r=BKS-THB), atau null bila tidak ada atau tidak sah.
+const okRoute = (a, b) => (isSt(a) && isSt(b) && a != b ? { a, b } : null);
+// Rute pada tautan lama (#r=BKS-THB), atau null bila tidak ada atau tidak sah. Sesudah dibaca, alamatnya dibersihkan.
 function hashRoute() {
   const h = /^#r=([A-Z]{2,4})-([A-Z]{2,4})$/.exec(location.hash);
-  return h && isSt(h[1]) && isSt(h[2]) && h[1] != h[2] ? { a: h[1], b: h[2] } : null;
+  return h && okRoute(h[1], h[2]);
 }
+// Rute yang langsung dicari: dari tautan, atau dari halaman yang dimuat ulang.
+const RT0 = hashRoute() || okRoute(...[].concat(history.state?.r));
 
-// Rute awal: tautan (#r=BKS-THB), pencarian terakhir, atau bawaan.
+// Rute awal: tautan atau muat ulang, pencarian terakhir, atau bawaan.
 {
-  let r = { a: 'BKS', b: 'SUD' };
   const l = LS.get('last', null);
-  if (l && isSt(l.a) && isSt(l.b) && l.a != l.b) r = { a: l.a, b: l.b };
-  r = hashRoute() || r;
+  const r = RT0 || okRoute(l?.a, l?.b) || { a: 'BKS', b: 'MRI' };
   setRoute(r.a, r.b);
   const s = LS.get('st', null);
   setStp(PS, isSt(s) ? s : r.a);
   stInfo();
 }
 syncNow();
-if (/^#r=/.test(location.hash)) {
+if (RT0) {
   go();
   foldForm(!!$('o').querySelector('.r'));
 } else $('s').textContent = 'Pilih stasiun asal dan tujuan, lalu tekan Lihat Jadwal.';
@@ -216,7 +217,7 @@ let V0 = 'vc';
 try {
   history.scrollRestoration = 'manual';
   if (history.state && VW.includes(history.state.v)) V0 = history.state.v;
-  history.replaceState({ v: V0 }, '');
+  history.replaceState({ v: V0, r: history.state?.r }, '', cleanUrl());
 } catch (e) {
   HOK = false;
 }
@@ -233,7 +234,7 @@ window.addEventListener('popstate', (e) => {
   const v = e.state && VW.includes(e.state.v) ? e.state.v : 'vc';
   // Safari sudah menggeser halaman sendiri saat pengguna mengusap dari tepi layar.
   if (v != VIEW) showV(v, true, e.hasUAVisualTransition);
-  if (LZ) setUrl();
+  if (LZ) saveRoute();
 });
 
 if (V0 != 'vc') showV(V0, true, true);

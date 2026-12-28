@@ -354,9 +354,11 @@ function markFastest(R, dep, arr) {
 }
 
 // Alamat selalu memuat rute yang sedang tampil, agar bisa dibagikan.
-function setUrl() {
+// Rute disimpan di entri riwayat, bukan di alamat: alamat tetap bersih dan muat ulang tetap menampilkan hasilnya.
+const cleanUrl = () => location.pathname + location.search;
+function saveRoute() {
   try {
-    history.replaceState(history.state || { v: VIEW }, '', '#r=' + ca() + '-' + cb());
+    history.replaceState({ ...(history.state || { v: VIEW }), r: [ca(), cb()] }, '', cleanUrl());
   } catch (e) {
     /* bingkai tertentu menolak perubahan alamat; pencarian tetap jalan */
   }
@@ -393,7 +395,7 @@ function go() {
   const key = [t1.value, t2.value, t3.value, viewDate()].join();
   if (key != SKEY) SAT = opMin(nowMin());
   SKEY = key;
-  setUrl();
+  saveRoute();
   LS.set('last', { a, b });
   formLine();
   favUi();
