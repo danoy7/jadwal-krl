@@ -197,23 +197,30 @@ function drawMap() {
 $('zi').onclick = () => MAP && MAP.zoomIn();
 $('zo').onclick = () => MAP && MAP.zoomOut();
 
-$('mpf').innerHTML = LK.map(
-  (k) =>
-    `<button class="on" type="button" data-l="${k}" aria-pressed="true">${ico(k, 'xs')}${esc(LINES[k].short)}</button>`,
-).join('');
+// Pilihan lin: satu baris ikon. Nama lin yang dipilih tampil di bilah status di bawahnya.
+$('mpf').innerHTML =
+  '<button class="on" type="button" data-l="" aria-pressed="true">Semua</button>' +
+  LK.map(
+    (k) =>
+      `<button type="button" data-l="${k}" title="${esc(LINES[k].name)}" aria-pressed="false">${ico(k)}</button>`,
+  ).join('');
 $('mpf').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   const k = b.dataset.l;
-  if (MPF.has(k) && MPF.size == LK.length) MPF = new Set([k]);
+  if (!k) MPF = new Set(LK);
+  else if (MPF.size == LK.length) MPF = new Set([k]);
   else if (MPF.has(k)) MPF.delete(k);
   else MPF.add(k);
   if (!MPF.size) MPF = new Set(LK);
+  const all = MPF.size == LK.length;
+  $('mpf').classList.toggle('sebagian', !all);
   $('mpf')
     .querySelectorAll('button')
     .forEach((x) => {
-      x.classList.toggle('on', MPF.has(x.dataset.l));
-      x.setAttribute('aria-pressed', MPF.has(x.dataset.l));
+      const on = x.dataset.l ? !all && MPF.has(x.dataset.l) : all;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on);
     });
   for (const { line, el } of MLN) el.setStyle({ opacity: MPF.has(line) ? 0.9 : 0.15 });
   // Lin yang dipilih di luar layar (mis. Lin Merak dan Lin Walahar): peta digeser agar seluruh jalurnya terlihat.
@@ -277,7 +284,14 @@ async function mapUpd() {
       m.remove();
       MTRN.delete(no);
     }
-  const sum = `${fm(Math.floor(n0))} · ${P.length} KA berjalan`;
+  const only = [...MPF];
+  const which =
+    only.length == 1
+      ? ` di ${LINES[only[0]].name}`
+      : only.length < LK.length
+        ? ` di ${only.length} lin`
+        : '';
+  const sum = `${fm(Math.floor(n0))} · ${P.length} KA berjalan${which}`;
   if ($('mpc').textContent != sum) $('mpc').textContent = sum;
   if (MSEL) mapInfo(MSEL, P);
 }

@@ -44,7 +44,7 @@
       "icon": "A",
       "color": "#262262",
       "route": "Manggarai/Bogor – Bandara Soekarno-Hatta",
-      "fare": 0,
+      "extra": true,
       "only": true
     },
     "L": {
@@ -53,7 +53,7 @@
       "icon": "LM",
       "color": "#00A651",
       "route": "Rangkasbitung – Merak",
-      "fare": 3000
+      "extra": true
     },
     "W": {
       "name": "Lin Walahar",
@@ -61,13 +61,7 @@
       "icon": "LW",
       "color": "#7A3E9D",
       "route": "Cikarang – Cikampek/Purwakarta",
-      "fare": 4000,
-      "fares": {
-        "382": 3000,
-        "384": 3000,
-        "381": 3000,
-        "383": 3000
-      }
+      "extra": true
     }
   },
   "stations": {

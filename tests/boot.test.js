@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { loadJadwal } from '../src/js/boot.js';
+import { loadJadwal, privateVisits } from '../src/js/boot.js';
 
 const real = readFileSync(new URL('../src/data/jadwal.json', import.meta.url), 'utf8');
 const sha = (s) => createHash('sha256').update(s).digest('hex');
@@ -69,4 +69,18 @@ test('loadJadwal: menolak data bermuatan markup walau hash-nya cocok', async () 
     loadJadwal(serve('jadwal.abc123.json', evil), 'data/', digest),
     /tidak valid/,
   );
+});
+
+test('analitik: rute yang dicari (#r=...) dibuang sebelum alamat dikirim', () => {
+  const w = {};
+  privateVisits(w);
+  const [name, f] = w.vaq[0];
+  assert.equal(name, 'beforeSend');
+  assert.deepEqual(f({ type: 'pageview', url: 'https://x.id/#r=BKS-SUD' }), {
+    type: 'pageview',
+    url: 'https://x.id/',
+  });
+  // Skrip aplikasi harus lebih dulu daripada skrip analitik.
+  const html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+  assert.ok(html.indexOf('{{JS_URL}}') < html.indexOf('/_vercel/insights/script.js'));
 });

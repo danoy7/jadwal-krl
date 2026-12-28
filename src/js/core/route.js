@@ -20,6 +20,8 @@ export function direct(a, b, trips, tc = []) {
     const j = stopAt(t, b, i + 1);
     if (j < 0) return;
     if (comb && (i >= t.cut - 1 || j < t.cut)) return;
+    // KA lanjutannya melewati stasiun naik lagi: cukup naik di sana, tidak perlu ikut memutar.
+    if (comb && stopAt(t, a, t.cut) >= 0 && stopAt(t, a, t.cut) < j) return;
     Z.push({ t, i, j, x: t.st[i][1], y: t.st[j][1] });
   };
   trips.forEach((t) => add(t, false));
@@ -65,45 +67,91 @@ const firstConn = (C, t0) => {
   return lo;
 };
 
-// Tiba paling awal di b bila berangkat dari a mulai jam t0, maksimal `maxLegs` KA.
-export function earliest(net, a, b, t0, { mt = MIN_TRANSFER, maxLegs = 3 } = {}) {
-  const { trips, C } = net;
-  const S = new Map([[a, { arr: t0, legs: 0 }]]);
-  const on = new Map();
-  for (let n = firstConn(C, t0); n < C.length; n++) {
-    const c = C[n];
-    const best = S.get(b);
-    if (best && best.leg && c[3] >= best.arr) break;
-    const t = trips[c[0]];
-    let bo = on.get(c[0]);
-    if (!bo) {
-      const s = S.get(t.st[c[1]][0]);
-      if (!s || s.legs >= maxLegs || s.arr + (s.legs ? mt : 0) > c[3]) continue;
-      bo = { k: c[1], legs: s.legs + 1, prev: s };
-      on.set(c[0], bo);
+// Stasiun yang disinggahi dua kali: [KA pertama, letaknya, KA berikutnya, letaknya], atau null.
+export function revisit(legs) {
+  for (let n = 0; n < legs.length; n++)
+    for (let q = legs[n].i; q <= legs[n].j; q++) {
+      const [c, m] = legs[n].t.st[q];
+      if (m == null) continue;
+      for (let k = legs.length - 1; k >= n; k--)
+        for (let r = legs[k].j; r >= legs[k].i; r--) {
+          if (legs[k].t.st[r][0] != c || legs[k].t.st[r][1] == null) continue;
+          if (k == n ? q == legs[n].i && r > q : k > n + 1 || q < legs[n].j || r > legs[k].i)
+            return [n, q, k, r];
+        }
     }
-    const to = t.st[c[2]][0];
-    const cur = S.get(to);
-    if (!cur || c[4] < cur.arr || (c[4] == cur.arr && bo.legs < cur.legs)) {
-      S.set(to, { arr: c[4], legs: bo.legs, leg: { ti: c[0], i: bo.k, j: c[2] }, prev: bo.prev });
+  return null;
+}
+
+// Buang bagian bolak-balik: bila sebuah stasiun disinggahi lagi oleh KA berikutnya, KA itu cukup
+// ditunggu di sana. Jam tiba tidak berubah dan jumlah KA tidak bertambah.
+export function noBacktrack(legs) {
+  for (let v = revisit(legs); v; v = revisit(legs)) {
+    const [n, q, k, r] = v;
+    legs = [
+      ...legs.slice(0, n),
+      ...(k > n && q > legs[n].i ? [{ ...legs[n], j: q }] : []),
+      ...(r < legs[k].j ? [{ ...legs[k], i: r }] : []),
+      ...legs.slice(k + 1),
+    ];
+  }
+  return legs;
+}
+
+// Satu kali pindai: untuk tiap jumlah KA (1..max), jam tiba paling awal di b bila berangkat dari a mulai
+// jam t0. Jam tiba di setiap stasiun dicatat per jumlah KA, supaya cara yang lebih cepat dengan banyak
+// pindah tidak menghapus cara yang sedikit lebih lambat dengan lebih sedikit pindah.
+function scan(net, a, b, t0, max, mt, slack) {
+  const { trips, C } = net;
+  const at = [new Map([[a, { arr: t0 }]])]; // at[k]: stasiun -> tiba terbaik dengan k KA
+  const on = [null]; // on[k]: indeks KA -> tempat naiknya sebagai KA ke-k
+  for (let k = 1; k <= max; k++) {
+    at.push(new Map());
+    on.push(new Map());
+  }
+  let fast = Infinity;
+  for (let n = firstConn(C, t0); n < C.length; n++) {
+    const [ti, p, q, dep, arr] = C[n];
+    if (dep > fast + slack) break;
+    const st = trips[ti].st;
+    const to = st[q][0];
+    let less = Infinity; // tiba terbaik di `to` dengan lebih sedikit KA
+    for (let k = 1; k <= max; k++) {
+      let bo = on[k].get(ti);
+      if (!bo) {
+        const s = at[k - 1].get(st[p][0]);
+        if (s && s.arr + (k > 1 ? mt : 0) <= dep) on[k].set(ti, (bo = { i: p, prev: s }));
+      }
+      const cur = at[k].get(to)?.arr ?? Infinity;
+      if (bo && to != a && arr < cur && arr < less) {
+        at[k].set(to, { arr, leg: { t: trips[ti], i: bo.i, j: q }, prev: bo.prev });
+        if (to == b) fast = Math.min(fast, arr);
+        less = arr;
+      } else less = Math.min(less, cur);
     }
   }
-  const e = S.get(b);
-  if (!e || !e.leg) return null;
-  const legs = [];
-  for (let s = e; s && s.leg; s = s.prev)
-    legs.unshift({ t: trips[s.leg.ti], i: s.leg.i, j: s.leg.j });
-  return { legs, dep: legs[0].t.st[legs[0].i][1], arr: e.arr };
+  return at.slice(1).flatMap((m) => {
+    const e = m.get(b);
+    if (!e) return [];
+    let legs = [];
+    for (let s = e; s.leg; s = s.prev) legs.unshift(s.leg);
+    legs = noBacktrack(legs);
+    return [{ legs, dep: legs[0].t.st[legs[0].i][1], arr: e.arr }];
+  });
 }
 
 // Pilih jumlah KA paling sedikit yang tibanya tidak lebih dari `slack` menit dari yang tercepat.
-export function bestJourney(net, a, b, t0, opt = {}, slack = 10) {
-  const r = (opt.legs || [1, 2, 3]).map((k) => earliest(net, a, b, t0, { ...opt, maxLegs: k }));
-  const ok = r.filter(Boolean);
-  if (!ok.length) return null;
-  const fast = Math.min(...ok.map((j) => j.arr));
-  return ok.find((j) => j.arr <= fast + slack);
+export function bestJourney(net, a, b, t0, { legs = 3, mt = MIN_TRANSFER } = {}, slack = 10) {
+  const all = scan(net, a, b, t0, legs, mt, slack);
+  if (!all.length) return null;
+  const fast = Math.min(...all.map((j) => j.arr));
+  return all
+    .filter((j) => j.arr <= fast + slack)
+    .sort((x, y) => x.legs.length - y.legs.length || x.arr - y.arr)[0];
 }
+
+// Tiba paling awal di b.
+export const earliest = (net, a, b, t0, opt) => bestJourney(net, a, b, t0, opt, 0);
 
 const key = (j) => j.legs.map((l) => l.t.no + '@' + l.i + '-' + l.j).join('|');
 
@@ -148,6 +196,19 @@ export function journeys(net, a, b, lo, hi, opt = {}) {
       }
   }
   return keep.sort((x, y) => x.dep - y.dep || x.arr - y.arr);
+}
+
+// Berangkat paling lambat dari a yang tibanya tidak lebih lambat dari perjalanan j dan tidak lebih banyak
+// pindah; null bila j sendiri sudah yang paling lambat.
+export function latest(net, a, b, j, opt = {}) {
+  const deps = new Set();
+  for (const t of net.trips)
+    for (const [c, m] of t.st) if (c == a && m != null && m > j.dep && m < j.arr) deps.add(m);
+  for (const t0 of [...deps].sort((x, y) => y - x)) {
+    const o = earliest(net, a, b, t0, opt);
+    if (o && o.arr <= j.arr && o.legs.length <= j.legs.length) return o;
+  }
+  return null;
 }
 
 // Waktu tunggu di setiap perpindahan.

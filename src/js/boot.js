@@ -27,6 +27,13 @@ export function installErrorBanner() {
   });
 }
 
+// Vercel Web Analytics (dimuat sesudah berkas ini) mengirim alamat halaman. Rute di belakang tanda #
+// dibuang dulu, supaya asal dan tujuan yang dicari pengguna tidak ikut terkirim.
+export function privateVisits(w = window) {
+  w.vaq = w.vaq || [];
+  w.vaq.push(['beforeSend', (e) => ({ ...e, url: e.url.split('#')[0] })]);
+}
+
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 export const sha256 = async (buf) => hex(await crypto.subtle.digest('SHA-256', buf));
 

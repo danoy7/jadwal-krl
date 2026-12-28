@@ -7,8 +7,11 @@ export const LEVELS = {
   penting: 'Penting',
   gangguan: 'Gangguan',
 };
-export const THEMES = ['bts']; // warna khusus acara; lihat .tm-* di css/pemberitahuan.css
+export const THEMES = ['bts', 'tahunbaru']; // warna khusus acara; lihat .tm-* di css/pemberitahuan.css
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+// `until` boleh memakai jam (WIB): pengumuman hilang tepat pada jam itu.
+const STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const wib = (s) => Date.parse(s + ':00+07:00');
 const ID = /^[a-z0-9-]{1,40}$/;
 // Tanpa karakter kendali selain baris baru.
 const CLEAN = /^[^\u0000-\u0009\u000b-\u001f\u007f]*$/;
@@ -29,8 +32,14 @@ export function validateNotice(n, lines = [], events = []) {
   str(n.body || '', 600, 'isi ' + n.id);
   const ln = n.lines || [];
   if (!Array.isArray(ln) || ln.some((k) => !lines.includes(k))) bad('lintas ' + n.id);
-  for (const k of ['from', 'until']) if (n[k] && !DATE.test(n[k])) bad(k + ' ' + n.id);
+  if (n.from && !DATE.test(n.from)) bad('from ' + n.id);
+  if (n.until && !DATE.test(n.until) && !(STAMP.test(n.until) && wib(n.until)))
+    bad('until ' + n.id);
   if (n.event && !events.includes(n.event)) bad('acara ' + n.id);
+  // `dates`: tanggal acaranya, bila berbeda dari masa tampil pengumuman (from–until).
+  const dates = n.dates || [];
+  if (!Array.isArray(dates) || dates.length > 10 || dates.some((d) => !DATE.test(d)))
+    bad('tanggal acara ' + n.id);
   if (n.theme && !THEMES.includes(n.theme)) bad('tema ' + n.id);
   if (n.from && n.until && n.until < n.from) bad('rentang tanggal ' + n.id);
   return {
@@ -41,6 +50,7 @@ export function validateNotice(n, lines = [], events = []) {
     lines: ln,
     event: n.event || '',
     theme: n.theme || '',
+    dates,
     from: n.from || '',
     until: n.until || '',
   };
@@ -55,10 +65,11 @@ export function validateNotices(d, lines = [], events = []) {
 }
 
 // Pemberitahuan yang berlaku pada tanggal tertentu, gangguan dan penting lebih dulu.
-export function activeNotices(items, day) {
+export function activeNotices(items, day, now = Date.now()) {
+  const live = (u) => !u || (STAMP.test(u) ? wib(u) > now : u >= day);
   const rank = { gangguan: 0, penting: 1, info: 2 };
   return items
-    .filter((n) => (!n.from || n.from <= day) && (!n.until || n.until >= day))
+    .filter((n) => (!n.from || n.from <= day) && live(n.until))
     .sort((a, b) => rank[a.level] - rank[b.level]);
 }
 

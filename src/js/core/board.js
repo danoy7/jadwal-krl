@@ -2,7 +2,6 @@
 import { N, LK, THR } from './data.js';
 import { fm, dm, dms } from './time.js';
 import { serves } from './trips.js';
-import { dist, fare } from './fare.js';
 
 // Semua KA yang berangkat (bukan berakhir) dari stasiun o, urut jam.
 export function departures(o, trips) {
@@ -85,7 +84,6 @@ export function boardRows(o, n, nf, trips, max = 4) {
         st: rowStatus(x.m, nf),
         ar: fm(x.ar),
         du: dm(x.ar - x.m),
-        tf: fare(dist(o, x.e)),
         ls: x.ls,
       })),
     };

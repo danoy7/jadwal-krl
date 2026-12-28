@@ -8,9 +8,10 @@ import {
   journeys,
   earliest,
   waits,
+  revisit,
+  latest,
   MIN_TRANSFER,
 } from '../src/js/core/route.js';
-import { dist, fare } from '../src/js/core/fare.js';
 
 const K = forDay(T, 'K');
 const KC = forDay(TC, 'K');
@@ -85,20 +86,38 @@ test('journeys: tidak ada pilihan yang kalah telak (berangkat lebih awal sekalig
       if (a !== b) assert.ok(!(b.dep >= a.dep && b.arr < a.arr && b.legs.length <= a.legs.length));
 });
 
+test('journeys: tidak bolak-balik melewati stasiun yang sama', () => {
+  // Bekasi ke Purwakarta: langsung ke arah Cikarang, tidak ke Klender Baru dulu lalu kembali
+  const P = journeys(net, 'BKS', 'PWK', h('12:58'), h('14:58'), { legs: 5 });
+  assert.ok(P.length);
+  for (const j of P) {
+    assert.equal(j.legs.length, 2);
+    assert.equal(j.legs[0].t.st[j.legs[0].j][0], 'CKR');
+  }
+  const S = ['PWK', 'MER', 'BKS', 'CUK', 'BOO', 'NMO', 'TNG', 'TPK', 'PSE', 'BST', 'JIS', 'SRP'];
+  for (const a of S)
+    for (const b of S)
+      if (a != b)
+        for (const j of journeys(net, a, b, h('12:00'), h('13:00'), { legs: 5 })) {
+          const rute = j.legs
+            .map((l) => `${l.t.no} ${l.t.st[l.i][0]}-${l.t.st[l.j][0]}`)
+            .join(', ');
+          assert.equal(revisit(j.legs), null, `${a}-${b}: ${rute}`);
+          waits(j).forEach((w) => assert.ok(w >= MIN_TRANSFER, rute));
+        }
+});
+
+test('latest: berangkat paling lambat yang tibanya sama', () => {
+  const [j] = journeys(net, 'BKS', 'PWK', h('12:59'), h('13:59'), { legs: 5 });
+  assert.equal(j.arr, h('20:17'));
+  const o = latest(net, 'BKS', 'PWK', j, { legs: 5 });
+  assert.deepEqual([o.dep, o.arr], [h('18:20'), h('20:17')]);
+  assert.equal(latest(net, 'BKS', 'PWK', o, { legs: 5 }), null);
+});
+
 test('hari libur: KA berakhiran F tidak dipakai', () => {
   const L = forDay(T, 'L');
   assert.ok(L.every((t) => !t.wd));
   assert.ok(!direct('BOO', 'JAKK', L, forDay(TC, 'L')).some((z) => z.t.no == '1149F'));
   assert.ok(direct('BOO', 'JAKK', K, KC).some((z) => z.t.no == '1149F'));
-});
-
-test('jarak dan tarif', () => {
-  assert.equal(dist('BOO', 'BOO'), 0);
-  assert.ok(Math.abs(dist('JAKK', 'BOO') - 54.6) < 1);
-  assert.equal(dist('TNG', 'DU'), dist('DU', 'TNG'));
-  assert.equal(fare(10), 3000);
-  assert.equal(fare(25), 3000);
-  assert.equal(fare(25.1), 4000);
-  assert.equal(fare(dist('JAKK', 'BOO')), 6000);
-  assert.ok(Number.isFinite(dist('TPK', 'RK')));
 });

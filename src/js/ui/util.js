@@ -66,9 +66,7 @@ function netOf(a, b) {
 // Dari ujung Lin Merak, Lin Walahar, dan Lin Bandara sebagian stasiun butuh lebih dari 3 KA. Terbanyak 5: ke JIS,
 // yang hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu.
 const legsFor = (a, b) =>
-  [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].fare !== undefined)
-    ? { legs: [1, 2, 3, 4, 5] }
-    : {};
+  [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].extra) ? { legs: 5 } : {};
 const DAYCB = [];
 function setDay(d) {
   DAY = d;
@@ -162,19 +160,19 @@ const tags = (t) => {
 // Nama arah yang panjang boleh turun baris setelah garis miring.
 const lab = (x) => esc(x).replaceAll('/', '/<wbr>');
 
-// Teks kaki setiap tampilan.
+// Teks kaki setiap tampilan. Tanggal berlaku, sumber, dan info gangguan ada di Bantuan.
 document
   .querySelectorAll('[data-foot]')
   .forEach(
     (e) =>
-      (e.innerHTML = `<p>${EFF ? `Jadwal berlaku sejak ${esc(EFF)}. ` : ''}Gangguan dan keterlambatan hari ini tidak tampil di sini; periksa di <a href="https://www.kci.id/" target="_blank" rel="noopener">kci.id</a> atau akun @commuterline. Aplikasi tidak resmi.</p>`),
+      (e.innerHTML =
+        '<p>Jadwal yang berlaku mengikuti GAPEKA 2026. Aplikasi tidak terafiliasi dengan PT Kereta Commuter Indonesia.</p>'),
   );
 document
   .querySelectorAll('[data-upd]')
   .forEach(
     (e) => (e.textContent = (EFF ? 'berlaku sejak ' + EFF + ', ' : '') + 'versi berkas ' + INFO),
   );
-$('stripe').innerHTML = LK.map((k) => `<i style="--c:${lc(k)}"></i>`).join('');
 // Daftar ikon layanan di Bantuan.
 $('hl').innerHTML =
   LK.map((k) => `<span class="i">${ico(k, 'sm')}${esc(LINES[k].name)}</span>`).join('') +

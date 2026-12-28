@@ -2,18 +2,20 @@
 const NLV_IC = { info: 'i', penting: '!', gangguan: '⚠' };
 
 const nLines = (n) => n.lines.map((k) => ico(k, 'xs')).join('');
-const nTheme = (n) => (n.theme ? ' tm-' + n.theme : '');
+const nTheme = (n) => (n.theme ? ' tm tm-' + n.theme : '');
 const nEvent = (n) => EV.find((e) => e.name == n.event);
 const nWhen = (n) =>
   nEvent(n)
     ? `Malam ${fdates(nEvent(n).dates)}`
-    : n.from && n.until
-      ? `${fdate(n.from)} – ${fdate(n.until)}`
-      : n.from
-        ? `Mulai ${fdate(n.from)}`
-        : n.until
-          ? `Sampai ${fdate(n.until)}`
-          : '';
+    : n.dates.length
+      ? fdates(n.dates)
+      : n.from && n.until
+        ? `${fdate(n.from)} – ${fdate(n.until.slice(0, 10))}`
+        : n.from
+          ? `Mulai ${fdate(n.from)}`
+          : n.until
+            ? `Sampai ${fdate(n.until.slice(0, 10))}`
+            : '';
 // Daftar KA suatu acara dari jadwal.json: dikelompokkan per lin, satu baris per rute.
 function nTrips(n) {
   const ev = nEvent(n);

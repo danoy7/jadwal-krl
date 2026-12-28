@@ -1,9 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { T, TC, forDay, ALFA, STL, serves } from '../src/js/core/trips.js';
-import { LINES } from '../src/js/core/data.js';
 import { network, journeys, direct } from '../src/js/core/route.js';
-import { tripFare, fare, dist } from '../src/js/core/fare.js';
 import { departures } from '../src/js/core/board.js';
 import { matchName } from '../src/js/core/cocok.js';
 
@@ -12,7 +10,7 @@ const nets = Object.fromEntries(
 );
 // Rentang siang sudah cukup untuk memastikan kedua stasiun tersambung.
 const all = (d, a, b, legs) => journeys(nets[d], a, b, 600, 900, { legs });
-const L5 = [1, 2, 3, 4, 5];
+const L5 = 5;
 
 test('semua stasiun tersambung ke Merak lewat Rangkasbitung, pergi dan pulang', () => {
   for (const c of ALFA.filter((x) => !serves('L', x)))
@@ -37,7 +35,7 @@ test('semua stasiun KRL tersambung ke bandara paling banyak dengan 4 KA', () => 
       [c, 'BST'],
       ['BST', c],
     ])
-      assert.ok(all('L', a, b, [1, 2, 3, 4]).length, `${a}-${b}`);
+      assert.ok(all('L', a, b, 4).length, `${a}-${b}`);
 });
 
 test('KA Bandara: tiga KA sehari sampai Bogor, dan stasiun yang dilintasi tidak dianggap dilayani', () => {
@@ -47,26 +45,6 @@ test('KA Bandara: tiga KA sehari sampai Bogor, dan stasiun yang dilintasi tidak 
   assert.equal(direct('MRI', 'BST', forDay(T, 'L')).length, 32);
   assert.ok(!serves('A', 'TEB') && !serves('A', 'TNG') && serves('A', 'DPB'));
   for (const d of departures('MRI', K).filter((x) => x.t.line == 'A')) assert.deepEqual(d.ls, []);
-});
-
-test('tarif: ruas KRL dihitung sekali, Merak Rp3.000, KA Bandara tidak ditebak', () => {
-  assert.equal(LINES.L.fare, 3000);
-  const krl = [
-    { line: 'K', a: 'BKS', b: 'THB' },
-    { line: 'R', a: 'THB', b: 'RK' },
-  ];
-  const k = fare(dist('BKS', 'RK'));
-  assert.deepEqual(tripFare(krl), { sum: k, own: [], unknown: [] });
-  assert.deepEqual(tripFare([...krl, { line: 'L', a: 'RK', b: 'MER' }]), {
-    sum: k + 3000,
-    own: ['L'],
-    unknown: [],
-  });
-  assert.deepEqual(tripFare([{ line: 'A', a: 'MRI', b: 'BST' }]), {
-    sum: 0,
-    own: ['A'],
-    unknown: ['A'],
-  });
 });
 
 test('bandara dan BNI City ditemukan dengan sebutan umumnya', () => {

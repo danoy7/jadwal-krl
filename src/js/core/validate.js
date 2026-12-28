@@ -30,10 +30,7 @@ export function validateJadwal(d) {
     text(l.route, NOTE, 'rute lintas ' + k);
     text(l.color, COLOR, 'warna lintas ' + k);
     text(l.icon, /^[A-Z]{1,2}$/, 'ikon lintas ' + k);
-    if (l.fare !== undefined && !(Number.isInteger(l.fare) && l.fare >= 0 && l.fare < 1e6))
-      fail('tarif lintas ' + k);
-    for (const [n, f] of Object.entries(obj(l.fares ?? {}, 'tarif KA ' + k)))
-      if (!NO.test(n) || !(Number.isInteger(f) && f > 0 && f < 1e6)) fail('tarif KA ' + n);
+    if (l.extra !== undefined && l.extra !== true) fail('extra lintas ' + k);
     if (l.only !== undefined && l.only !== true) fail('only lintas ' + k);
   }
   const st = obj(d.stations, 'stations');

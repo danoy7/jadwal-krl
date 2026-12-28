@@ -3,47 +3,67 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Jadwal Commuter Line Jabodetabek · Cari Rute dan Posisi KA</title>
+    <title>Jadwal Commuter Line · Cari Rute dan Posisi KA</title>
     <meta
       name="description"
       content="Cari KRL berikutnya, lengkap dengan tempat pindahnya. Jadwal 8 lin menurut Gapeka 2026, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
     />
-    <!--suppress HtmlUnknownTarget -->
-    <script defer src="/_vercel/insights/script.js"></script>
     <meta http-equiv="Content-Security-Policy" content="{{CSP}}" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#0c6fd6" />
+    <meta name="theme-color" content="#0a3f94" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
-    <meta property="og:title" content="Jadwal Commuter Line Jabodetabek" />
+    <meta property="og:title" content="Jadwal Commuter Line" />
     <meta
       property="og:description"
       content="Cari KRL berikutnya, lengkap dengan tempat pindahnya. Jadwal 8 lin menurut Gapeka 2026, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
     />
-    <meta property="og:image" content="{{SITE}}og.png" />
+    <meta property="og:image" content="{{SITE}}og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="{{SITE}}" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="stylesheet" href="{{CSS_URL}}" />
   </head>
   <body>
     <header class="hd">
+      <svg class="ha" viewBox="0 0 900 84" fill="none" aria-hidden="true">
+        <path class="ha-w" d="M900 0Q600 24 0 44" />
+        <path class="ha-b" d="M200 45.1 520 34.7 828 20V73L520 66.2 200 61.3z" />
+        <path
+          class="ha-k"
+          d="M804.1 36.7h6.4v12.2h-6.4zM791.6 36.7h6.4v12.2h-6.4zM780 49V37L752 38V49zM734.7 38.7h5.7v11h-5.7zM723.6 38.7h5.7v11h-5.7zM713 50V39L689 40V50zM673.4 40.4h5v9.9h-5zM663.5 40.4h5v9.9h-5zM654 50V41L632 41V51zM618.2 41.8h4.5v9h-4.5zM609.3 41.8h4.5v9h-4.5zM601 51V42L581 43V51zM568.9 43h4v8.3h-4zM561 43h4v8.3h-4zM553 51V43L536 44V52z"
+        />
+        <path
+          class="ha-d"
+          d="M814 67V32L789 33V67zM801 33V67M744 66V35L721 35V66zM732 35V66M681 65V37L661 37V65zM671 37V65M625 64V39L607 39V64zM616 39V64M575 64V40L559 41V64zM567 40V64"
+        />
+        <path class="ha-y" d="M200 56.1 520 56.1 828 56" />
+        <path
+          class="ha-t"
+          d="M781.3 22.3L774.8 15.8 784 9.2 793.2 15.8 786.7 22.3M776.7 9.2h14.7M630.1 29.8L625.5 24.1 632 18.3 638.5 24.1 633.9 29.8M626.8 18.3h10.4"
+        />
+        <path class="ha-r" d="M900 82 828 81 520 71 200 64" />
+        <path class="ha-g" d="M812 76.5h0M796 76h0M716 73.7h0M701 73.3h0" />
+        <path
+          class="ha-g ha-f"
+          d="M674 72.5h0M661 72.2h0M590 70.3h0M579 70h0M552 69.4h0M542 69.1h0"
+        />
+        <path class="ha-o" d="M828 25q0-7 7-8 21-3 42 0 9 1 10 9l2 47q0 7-7 7h-47q-7 0-7-7z" />
+        <path class="ha-p" d="M834 52h48l1 16q0 5-5 5h-39q-5 0-5-5z" />
+        <path
+          class="ha-n"
+          d="M834 28q0-5 5-5 18-2 36 0 6 0 6 6l1 21h-48zM838 61h7M871 61h7M832 80h54l-4 7h-46z"
+        />
+      </svg>
       <div class="hw">
-        <img class="lg" alt="" src="{{LOGO_URL}}" />
         <div class="hi">
-          <b role="heading" aria-level="1">Jadwal Commuter Line Jabodetabek</b>
+          <b role="heading" aria-level="1">Jadwal Commuter Line</b>
         </div>
-        <button class="thb bell" id="nbt" type="button" aria-label="Pemberitahuan">
-          <svg viewBox="0 0 24 24">
-            <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" />
-            <path d="M10 20.5a2.2 2.2 0 0 0 4 0" /></svg
-          ><span class="nbd" id="nbd" hidden></span>
-        </button>
       </div>
-      <div class="stripe" id="stripe" aria-hidden="true"></div>
     </header>
     <main class="booting">
       <div class="n" id="boot" role="status">Memuat jadwal…</div>
@@ -141,7 +161,6 @@
           <button id="basx" type="button">Lihat dari Sekarang</button>
         </div>
         <div class="n" id="s" role="status"></div>
-        <div id="sum"></div>
         <div class="n wn" id="w"></div>
         <div id="o"></div>
         <button class="lnk" data-go="vh" type="button">Arti Istilah dan Bantuan ›</button>
@@ -172,8 +191,8 @@
 
       <section id="vp" hidden aria-label="Peta rute">
         <h2 class="sr">Peta</h2>
-        <div class="seg wrap" id="mpf" role="group" aria-label="Tampilkan lin"></div>
         <div class="mpw">
+          <div id="mpf" role="group" aria-label="Tampilkan lin"></div>
           <div class="mpbar">
             <span class="mpc"
               ><b id="mpc"></b><small>Perkiraan menurut jadwal, bukan GPS</small></span
@@ -216,12 +235,15 @@
       </section>
 
       <section id="vh" hidden aria-label="Bantuan">
-        <h2 class="vt">Bantuan</h2>
+        <h2 class="vt">Arti Istilah dan Bantuan</h2>
         <div class="bt">
           <details class="bts" open>
             <summary><h3>Cara Memakai</h3></summary>
             <ol>
-              <li>Pilih stasiun asal dan tujuan, lalu tekan <b>Lihat Jadwal</b>.</li>
+              <li>
+                Pilih stasiun asal dan tujuan, lalu tekan <b>Lihat Jadwal</b>. Hasilnya memuat KA
+                dalam rentang 1 jam.
+              </li>
               <li>
                 Berangkat nanti? Ketuk <b>Pilih Jam</b>. Harus sampai pada jam tertentu? Ketuk
                 <b>Tiba Sebelum</b>. Untuk hari lain, buka <b>Tanggal</b>.
@@ -229,16 +251,16 @@
               <li>Ketuk kartu jadwal untuk melihat stasiun singgah dan tempat pindah KA.</li>
               <li>Ketuk <b>Ubah</b> di atas hasil untuk mengganti pencarian.</li>
               <li>
-                Ketuk bintang untuk menyimpan rute. Lain kali, satu ketukan langsung menampilkan KA
-                terdekat; tombol ⇄ untuk arah pulang. Rute hanya tersimpan di perangkat ini.
+                Ketuk bintang untuk menyimpan rute di perangkat ini. Lain kali cukup satu ketukan;
+                tombol ⇄ untuk arah pulang.
               </li>
               <li>
                 <b>Per Stasiun</b>: semua KA yang berangkat dari satu stasiun. Ketuk satu KA untuk
                 melihat stasiun berikutnya.
               </li>
               <li>
-                <b>Peta</b>: perkiraan posisi KA saat ini menurut jadwal. Ketuk kereta atau stasiun
-                untuk rinciannya.
+                <b>Peta</b>: perkiraan posisi KA saat ini. Ketuk kereta atau stasiun untuk
+                rinciannya.
               </li>
               <li><b>Daftar Lin</b>: daftar stasiun dan seberapa sering KA datang di tiap lin.</li>
             </ol>
@@ -247,11 +269,16 @@
             <summary><h3>Tanggal dan Jenis Hari</h3></summary>
             <p>
               KA bertanda <b>Hanya Hari Kerja</b> tidak beroperasi pada hari Sabtu, Minggu, dan
-              libur nasional. Jenis jadwal dipilih otomatis dari tanggal, termasuk libur nasional
-              menurut SKB 3 Menteri. Cuti bersama dihitung hari kerja karena Gapeka hanya menyebut
-              libur nasional; bila KAI Commuter mengumumkan lain, buka <b>Tanggal</b> lalu pilih
-              sendiri <i>Sabtu, Minggu, dan Libur</i>. Lewat tengah malam sampai pukul 03.00, KA
-              masih mengikuti jadwal hari sebelumnya.
+              libur nasional. Jenis jadwal dipilih otomatis dari tanggal.
+            </p>
+            <p>
+              Cuti bersama dihitung hari kerja karena Gapeka hanya menyebut libur nasional. Bila KAI
+              Commuter mengumumkan lain, buka <b>Tanggal</b> lalu pilih
+              <i>Sabtu, Minggu, dan Libur</i>.
+            </p>
+            <p>
+              Sampai pukul 03.00, KA masih mengikuti jadwal hari sebelumnya. Kereta tambahan (KLB)
+              hanya tampil pada tanggal operasinya.
             </p>
           </details>
           <details class="bts">
@@ -259,91 +286,85 @@
             <div class="gl">
               <dl>
                 <dt>Arah atau Tujuan</dt>
-                <dd>Nama yang tertulis di kereta. Cocokkan di peron sebelum naik.</dd>
-                <dt>Tetap di Kereta (<i>Full Racket</i>)</dt>
                 <dd>
-                  Rangkaian yang sama berlanjut menjadi KA berikutnya di Kampung Bandan, jadi
-                  penumpang tidak perlu pindah. Tujuannya ditulis “Kampung Bandan → Bekasi”.
+                  Stasiun akhir KA. Cocokkan dengan tulisan di kereta atau peron sebelum naik.
                 </dd>
-                <dt>Lanjut sebagai KA Lain</dt>
+                <dt>Tetap di Kereta</dt>
                 <dd>
-                  Rangkaian berganti nomor di stasiun akhir lalu berangkat lagi, misalnya
-                  Tangerang–Duri berlanjut ke Manggarai.
+                  Tidak perlu pindah: rangkaian yang sama berangkat lagi dengan nomor KA baru.
+                  Umumnya di Kampung Bandan (<i>Full Racket</i>), ditulis “Kampung Bandan → Bekasi”.
+                  Di Duri, hanya KA yang bertanda ini.
                 </dd>
-                <dt>Tidak Berhenti (Ls, Langsung)</dt>
-                <dd>KA melintas tanpa berhenti di stasiun tersebut. Jamnya ditandai “–”.</dd>
+                <dt>Tidak Berhenti</dt>
+                <dd>KA melintas tanpa berhenti di stasiun itu. Jamnya ditulis “–”.</dd>
                 <dt>Pindah KA</dt>
                 <dd>
-                  Turun lalu naik KA lain di stasiun yang sama. Aplikasi memberi waktu minimal 4
-                  menit untuk berpindah peron.
+                  Turun lalu naik KA lain di stasiun yang sama. Waktu pindahnya dihitung minimal 4
+                  menit; sediakan lebih bila peron ramai.
                 </dd>
                 <dt>Penanda Kuning ▼</dt>
-                <dd>Perkiraan posisi KA saat ini menurut jadwal, bukan GPS.</dd>
-                <dt>Segera/Berangkat (Berangkat Terdekat)</dt>
+                <dd>Perkiraan posisi KA menurut jadwal, bukan GPS.</dd>
+                <dt>Segera, Berangkat, Sudah Lewat</dt>
                 <dd>
-                  “dalam 5 menit”: waktu sampai KA dijadwalkan berangkat. Segera: 3 menit lagi atau
-                  kurang. Berangkat: jam keberangkatannya sudah tiba menurut jadwal.
+                  Segera: 3 menit lagi atau kurang. Berangkat: jamnya sudah tiba. Semuanya menurut
+                  jadwal, jadi KA yang terlambat mungkin belum datang.
                 </dd>
                 <dt>Tersingkat</dt>
+                <dd>Waktu tempuh paling singkat di daftar itu, belum tentu tiba paling awal.</dd>
+                <dt>Kotak Biru ⓘ</dt>
                 <dd>
-                  Waktu tempuh paling singkat di antara hasil pencarian (bukan yang paling awal).
+                  Ada pilihan yang berangkat lebih akhir, tetapi tibanya sama atau lebih cepat.
                 </dd>
-                <dt>Kartu Pudar dengan Tanda ⓘ</dt>
+                <dt>Selang Antar-KA</dt>
                 <dd>
-                  Berangkat lebih awal tapi tidak tiba lebih cepat dari keberangkatan sesudahnya,
-                  biasanya karena KA mengambil jalur memutar atau menunggu lama saat pindah KA.
-                  Tetap ditampilkan agar Anda tahu alasannya.
-                </dd>
-                <dt>Selang Antar-KA (<i>Headway</i>)</dt>
-                <dd>
-                  Selang waktu antara dua KA yang berurutan di satu stasiun. Makin kecil angkanya,
-                  makin sering KA datang.
+                  Rata-rata jarak waktu antara dua KA berurutan di satu stasiun. Jeda sebenarnya
+                  bisa lebih lama.
                 </dd>
                 <dt>Jumlah KA</dt>
                 <dd>
-                  Dihitung per nomor KA. KA yang berganti nomor di tengah perjalanan tanpa pindah
-                  kereta dihitung dua kali, jadi angkanya sedikit lebih besar daripada jumlah
-                  perjalanan yang diumumkan KAI Commuter.
+                  Dihitung per nomor KA. Rangkaian yang berganti nomor di tengah jalan dihitung dua
+                  kali.
                 </dd>
                 <dt>Ikon Layanan</dt>
                 <dd class="lgd" id="hl"></dd>
+                <dd>MRT dan LRT hanya penanda sambungan; jadwalnya tidak tersedia di sini.</dd>
                 <dt>Kode Stasiun</dt>
                 <dd>
-                  Huruf lin dan nomor stasiun seperti di peta resmi, misalnya B9 untuk Manggarai di
-                  Lin Bogor.
+                  Huruf lin dan nomor di peta resmi, misalnya B9 untuk Manggarai di Lin Bogor.
+                  Stasiun tanpa nomor memakai singkatan, misalnya MER.
                 </dd>
-                <dt>Stasiun Singgah</dt>
-                <dd>Stasiun yang disinggahi KA di antara stasiun naik dan stasiun turun Anda.</dd>
                 <dt>Gapeka</dt>
-                <dd>Grafik Perjalanan Kereta Api, yaitu jadwal resmi yang berlaku.</dd>
+                <dd>Grafik Perjalanan Kereta Api, yaitu jadwal resmi.</dd>
               </dl>
             </div>
           </details>
           <details class="bts">
-            <summary><h3>Tarif</h3></summary>
+            <summary><h3>Lin Bandara, Merak, dan Walahar</h3></summary>
             <p>
-              Rp3.000 untuk 25 km pertama, ditambah Rp1.000 setiap 10 km berikutnya. Penyandang
-              disabilitas dengan kartu terdaftar membayar tarif khusus Rp2.000 untuk semua jarak
-              (berlaku sejak 3 Desember 2026). Nominal tarif di aplikasi ini hanya perkiraan dari
-              jarak antarstasiun; tarif sebenarnya mengikuti ketentuan KAI Commuter.
+              <b>Lin Bandara</b> memakai tiket khusus. Di <b>Cari Jadwal</b>, KA-nya hanya
+              ditawarkan bila asal atau tujuan Anda Bandara Soekarno-Hatta.
             </p>
+            <p><b>Lin Merak</b>: pindah KA di Rangkasbitung.</p>
             <p>
-              Lin Merak bertarif tetap Rp3.000 dan Lin Walahar Rp4.000, ditambahkan ke tarif KRL. KA
-              Lin Walahar yang hanya sampai Cikampek bernama <b>Commuter Line Jatiluhur</b> dan
-              bertarif Rp3.000. Lin Bandara memakai tiket khusus yang lebih mahal dan sering ada
-              promo, jadi tarifnya tidak dihitung di sini; lihat di aplikasi C-Access. Karena itu KA
-              Bandara hanya ditawarkan di <b>Cari Jadwal</b> bila asal atau tujuan Anda Bandara
-              Soekarno-Hatta.
+              <b>Lin Walahar</b>: pindah KA di Cikarang. KA yang hanya melayani Cikarang–Cikampek
+              bernama <b>Commuter Line Jatiluhur</b>.
             </p>
+            <p>Aplikasi ini tidak menampilkan tarif; cek di kanal resmi KAI Commuter.</p>
           </details>
           <details class="bts">
-            <summary><h3>Sumber dan Gangguan</h3></summary>
+            <summary><h3>Sumber, Gangguan, dan Privasi</h3></summary>
             <p>
               <b>Aplikasi tidak resmi</b>, tidak berafiliasi dengan KAI Commuter. Jadwal berdasarkan
-              Gapeka 2026 (<span data-upd></span>) dan dapat berubah sewaktu-waktu. Sumber jadwal
-              serta info gangguan dan keterlambatan hari ini:
+              Gapeka 2026 (<span data-upd></span>) dan dapat berubah sewaktu-waktu.
+            </p>
+            <p>
+              Keterlambatan dan pembatalan hari ini <b>tidak terlihat</b> di aplikasi ini. Cek
               <a href="https://www.kci.id/" target="_blank" rel="noopener">kci.id</a> atau akun
               resmi @commuterline.
+            </p>
+            <p>
+              Rute favorit hanya tersimpan di perangkat ini. Jumlah kunjungan dihitung lewat Vercel,
+              tanpa rute yang Anda cari. Gambar peta diambil dari OpenStreetMap.
             </p>
           </details>
         </div>
@@ -372,5 +393,6 @@
       </div>
     </div>
     <script src="{{JS_URL}}" defer></script>
+    <script src="/_vercel/insights/script.js" defer></script>
   </body>
 </html>

@@ -1,38 +1,4 @@
 /* Spanduk & pemberitahuan */
-.bell {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.bell svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.bell + .thb {
-  margin-left: 0;
-}
-.nbd {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  border-radius: var(--r-m);
-  background: var(--yel);
-  color: var(--tx);
-  font-size: var(--f-xs);
-  font-weight: 700;
-  line-height: 17px;
-}
-.nbd[hidden] {
-  display: none;
-}
 .lv-info {
   --nc: var(--pri);
 }
@@ -334,20 +300,34 @@
   color: var(--tx);
 }
 
-/* ===== Tema konser BTS: lima ungu berurutan sebagai pita, ungu tua untuk teks ===== */
+/* ===== Pengumuman bertema: lima warna berurutan sebagai pita, warna tertua untuk teks ===== */
 .tm-bts {
-  --nc: var(--bts-5);
+  --t1: var(--bts-1);
+  --t2: var(--bts-2);
+  --t3: var(--bts-3);
+  --t4: var(--bts-4);
+  --t5: var(--bts-5);
+}
+.tm-tahunbaru {
+  --t1: var(--thb-1);
+  --t2: var(--thb-2);
+  --t3: var(--thb-3);
+  --t4: var(--thb-4);
+  --t5: var(--thb-5);
+}
+.tm {
+  --nc: var(--t5);
   --pita: linear-gradient(
     90deg,
-    var(--bts-1) 0 20%,
-    var(--bts-2) 20% 40%,
-    var(--bts-3) 40% 60%,
-    var(--bts-4) 60% 80%,
-    var(--bts-5) 80%
+    var(--t1) 0 20%,
+    var(--t2) 20% 40%,
+    var(--t3) 40% 60%,
+    var(--t4) 60% 80%,
+    var(--t5) 80%
   );
 }
-.nbn.tm-bts {
-  background-image: var(--pita), linear-gradient(110deg, var(--bts-5), var(--bts-4));
+.nbn.tm {
+  background-image: var(--pita), linear-gradient(110deg, var(--t5), var(--t4));
   background-position: bottom, center;
   background-repeat: no-repeat;
   background-size:
@@ -355,24 +335,24 @@
     100% 100%;
   padding-bottom: 16px;
 }
-.nbn.lama.tm-bts {
-  background-image: linear-gradient(110deg, var(--bts-5), var(--bts-4));
+.nbn.lama.tm {
+  background-image: linear-gradient(110deg, var(--t5), var(--t4));
   background-size: 100% 100%;
   padding-bottom: 4px;
 }
-.nt.tm-bts {
+.nt.tm {
   background-image: var(--pita);
   background-repeat: no-repeat;
   background-size: 100% 6px;
   padding-top: 20px;
 }
-.tm-bts h3,
-.tm-bts .ntj {
-  color: var(--bts-5);
+.tm h3,
+.tm .ntj {
+  color: var(--t5);
 }
-.tm-bts .ntl {
-  background: color-mix(in srgb, var(--bts-1) 14%, var(--card));
+.tm .ntl {
+  background: color-mix(in srgb, var(--t1) 14%, var(--card));
 }
-.tm-bts .ntl li {
-  border-color: color-mix(in srgb, var(--bts-2) 38%, var(--card));
+.tm .ntl li {
+  border-color: color-mix(in srgb, var(--t2) 38%, var(--card));
 }

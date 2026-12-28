@@ -71,7 +71,6 @@ test('anggaran kuota: kunjungan pertama < 90 KB terkompresi, tanpa service worke
     wire(r.name.css),
     wire(r.name.js),
     wire('data/' + r.name.data),
-    wire(r.name.logo, false),
   ].reduce((a, b) => a + b, 0);
   assert.ok(total < 90_000, `total ${total} byte`);
   const sw = readFileSync(dist('sw.js'), 'utf8');
@@ -91,15 +90,24 @@ test('pemberitahuan.json ikut ke dist dengan nama tetap dan tidak di-cache lama'
 test('identitas: satu nama, warna manifest sama dengan aplikasi, dan pratinjau tautan lengkap', () => {
   const m = JSON.parse(readFileSync(dist('manifest.webmanifest'), 'utf8'));
   const css = readFileSync(new URL('../src/css/base.css', import.meta.url), 'utf8');
-  assert.equal(m.name, 'Jadwal Commuter Line Jabodetabek');
+  assert.equal(m.name, 'Jadwal Commuter Line');
   assert.ok(html.includes(`<title>${m.name}`) && html.includes(`og:title" content="${m.name}"`));
-  assert.ok(!html.includes('Jadwal KRL Jabodetabek'));
   assert.ok(
-    css.includes(`--pri: ${m.theme_color};`) && css.includes(`--bg: ${m.background_color};`),
+    !html.includes('Jadwal KRL Jabodetabek') && !html.includes('Jadwal Commuter Line Jabodetabek'),
+  );
+  assert.ok(
+    css.includes(`--hd1: ${m.theme_color};`) && css.includes(`--bg: ${m.background_color};`),
   );
   assert.ok(html.includes(`theme-color" content="${m.theme_color}"`));
   assert.match(html, /tidak berafiliasi dengan KAI Commuter/);
-  for (const f of ['og.png', 'favicon.svg', 'icon-192.png', 'icon-512.png'])
+  for (const f of [
+    '404.html',
+    'robots.txt',
+    'og.jpg',
+    'favicon.svg',
+    'icon-192.png',
+    'icon-512.png',
+  ])
     assert.ok(existsSync(dist(f)), f);
   assert.equal(
     siteUrl({ VERCEL_PROJECT_PRODUCTION_URL: 'contoh.vercel.app' }),
@@ -176,9 +184,23 @@ test('kontras token: teks minimal 4,5:1, batas kolom dan garis fokus minimal 3:1
     [4.5, 'tx', ['card', 'bg', 'soft', 'yel']],
     [4.5, 'mu', ['card', 'bg', 'soft']],
     [4.5, 'hl', ['card', 'bg', 'soft']],
-    [4.5, 'on', ['pri', 'hd1', 'hd2', 'ok', 'warn', 'bad', 'ungu', 'bts-4', 'bts-5']],
+    [
+      4.5,
+      'on',
+      ['pri', 'hd1', 'hd2', 'ok', 'warn', 'bad', 'ungu', 'bts-4', 'bts-5', 'thb-4', 'thb-5'],
+    ],
     [3, 'bdk', ['card', 'bg']],
   ])
     for (const b of on)
       assert.ok(ratio(a, b) >= min, `--${a} di atas --${b}: ${ratio(a, b).toFixed(2)}`);
+});
+
+test('gambar pratinjau tautan cukup kecil untuk WhatsApp', () => {
+  assert.ok(readFileSync(new URL('../public/og.jpg', import.meta.url)).length < 300_000);
+});
+
+test('tidak ada berkas uji yang kosong', () => {
+  const dir = new URL('./', import.meta.url);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.test.js')))
+    assert.match(readFileSync(new URL(f, dir), 'utf8'), /\btest\(/, f);
 });

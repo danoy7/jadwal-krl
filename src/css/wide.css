@@ -11,18 +11,17 @@
   }
   .hd {
     height: var(--hh);
-    /* logo sejajar dengan tepi kiri kartu di panel isi */
+    /* judul sejajar dengan tepi kiri kartu di panel isi */
     padding: 12px 24px 12px calc(var(--nv) + 16px);
   }
   .hw {
     max-width: none;
+    height: 100%;
   }
-  .hd .stripe {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    margin: 0;
+  .ha {
+    width: 772px;
+    height: 72px;
+    mask-image: linear-gradient(90deg, transparent 22%, var(--tx) 85%);
   }
   #mn {
     top: var(--hh);
@@ -87,9 +86,12 @@
   }
   #vp #mpf {
     flex: none;
-    flex-wrap: wrap;
-    margin: 0;
-    padding: 10px 14px 0;
+    padding: 6px 10px;
+  }
+  #vp #mpf button:first-child {
+    display: grid;
+    flex: 2 0 auto;
+    padding: 0 6px;
   }
   .mpw {
     flex: 1;
