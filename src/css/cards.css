@@ -201,7 +201,10 @@
   margin-bottom: -4px;
 }
 .r .hidn {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
+}
+.r > .nila {
+  margin: 10px 0 12px;
 }
 
 /* Layar sangat sempit: hitung mundur turun ke baris sendiri */
@@ -328,7 +331,6 @@
 }
 
 /* ===== Ukuran sentuh: minimal 44 px ===== */
-.thb,
 .sw,
 .pkx {
   width: 44px;
@@ -372,7 +374,6 @@ details.pre > summary {
   min-height: 44px;
   margin-top: 0;
 }
-#mpf button,
 .hj button {
   min-height: 44px;
 }
@@ -436,17 +437,3 @@ details.pre > summary {
 }
 
 /* Filter lin di peta: kelimanya terlihat, dua baris di ponsel */
-#mpf button {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: var(--r-p);
-  border: 1px solid var(--bd);
-  background: var(--card);
-  color: var(--mu);
-  font-weight: 600;
-  box-shadow: none;
-  padding: 4px 10px 4px 6px;
-  font-size: var(--f-xs);
-}

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Jadwal Commuter Line Jabodetabek · Cari Rute dan Posisi KA</title>
+    <title>Jadwal Commuter Line · Cari Rute dan Posisi KA</title>
     <meta
       name="description"
       content="Cari KRL berikutnya, lengkap dengan tempat pindahnya. Jadwal 8 lin menurut Gapeka 2026, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
@@ -12,10 +12,10 @@
     <script defer src="/_vercel/insights/script.js"></script>
     <meta http-equiv="Content-Security-Policy" content="{{CSP}}" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#0c6fd6" />
+    <meta name="theme-color" content="#0a3f94" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
-    <meta property="og:title" content="Jadwal Commuter Line Jabodetabek" />
+    <meta property="og:title" content="Jadwal Commuter Line" />
     <meta
       property="og:description"
       content="Cari KRL berikutnya, lengkap dengan tempat pindahnya. Jadwal 8 lin menurut Gapeka 2026, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
@@ -31,19 +31,30 @@
   </head>
   <body>
     <header class="hd">
+      <svg class="ha" viewBox="0 0 900 84" fill="none" aria-hidden="true">
+        <path class="ha-w" d="M900 2Q600 34 0 48M900 14Q600 40 0 50M868 5v10M760 15v7" />
+        <path class="ha-b" d="M200 45 420 37 620 28 828 16V77L620 71 420 66 200 62z" />
+        <path
+          class="ha-k"
+          d="M810.7 47.9V33.7L804.3 33.9V48zM798.2 48.1V34.1L791.9 34.3V48.2zM779.8 48.3V34.8L752 35.7V48.7zM740.8 48.8V36.1L735.1 36.2V48.9zM729.7 48.9V36.4L724 36.6V49zM713.3 49.1V37L688.5 37.8V49.4zM678.5 49.5V38.1L673.5 38.2V49.6zM668.6 49.6V38.4L663.6 38.5V49.7zM654 49.8V38.8L631.9 39.5V50zM622.9 50.1V39.8L618.4 39.9V50.2zM614.1 50.2V40L609.6 40.2V50.2zM601 50.3V40.4L581.2 41V50.5zM573.2 50.6V41.2L569.1 41.3V50.7zM565.2 50.7V41.4L561.2 41.5V50.7zM553.5 50.8V41.8L535.7 42.3V51z"
+        />
+        <path
+          class="ha-d"
+          d="M814 69.4V28.8L788.6 29.9V68.8zM801.3 29.3V69.1M743.7 67.9V31.7L721.1 32.6V67.5zM732.4 32.2V67.7M681.1 66.7V34.2L661 34.9V66.3zM671 34.5V66.5M625.3 65.7V36.2L607.2 36.9V65.3zM616.3 36.6V65.5M575.3 64.8V38L559.1 38.6V64.5zM567.2 38.3V64.6"
+        />
+        <path class="ha-y" d="M200 56 420 56 620 56 828 56" />
+        <path class="ha-o" d="M828 22q0-7 7-8 21-3 42 0 9 1 10 9l2 47q0 7-7 7h-47q-7 0-7-7z" />
+        <path class="ha-p" d="M834 49h48l1 16q0 5-5 5h-39q-5 0-5-5z" />
+        <path
+          class="ha-n"
+          d="M834 25q0-5 5-5 18-2 36 0 6 0 6 6l1 21h-48zM838 58h7M871 58h7M832 77h54l-4 7h-46z"
+        />
+      </svg>
       <div class="hw">
-        <img class="lg" alt="" src="{{LOGO_URL}}" />
         <div class="hi">
-          <b role="heading" aria-level="1">Jadwal Commuter Line Jabodetabek</b>
+          <b role="heading" aria-level="1">Jadwal Commuter Line</b>
         </div>
-        <button class="thb bell" id="nbt" type="button" aria-label="Pemberitahuan">
-          <svg viewBox="0 0 24 24">
-            <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" />
-            <path d="M10 20.5a2.2 2.2 0 0 0 4 0" /></svg
-          ><span class="nbd" id="nbd" hidden></span>
-        </button>
       </div>
-      <div class="stripe" id="stripe" aria-hidden="true"></div>
     </header>
     <main class="booting">
       <div class="n" id="boot" role="status">Memuat jadwal…</div>
@@ -141,7 +152,6 @@
           <button id="basx" type="button">Lihat dari Sekarang</button>
         </div>
         <div class="n" id="s" role="status"></div>
-        <div id="sum"></div>
         <div class="n wn" id="w"></div>
         <div id="o"></div>
         <button class="lnk" data-go="vh" type="button">Arti Istilah dan Bantuan ›</button>
@@ -172,8 +182,8 @@
 
       <section id="vp" hidden aria-label="Peta rute">
         <h2 class="sr">Peta</h2>
-        <div class="seg wrap" id="mpf" role="group" aria-label="Tampilkan lin"></div>
         <div class="mpw">
+          <div id="mpf" role="group" aria-label="Tampilkan lin"></div>
           <div class="mpbar">
             <span class="mpc"
               ><b id="mpc"></b><small>Perkiraan menurut jadwal, bukan GPS</small></span
@@ -288,11 +298,11 @@
                 <dd>
                   Waktu tempuh paling singkat di antara hasil pencarian (bukan yang paling awal).
                 </dd>
-                <dt>Kartu Pudar dengan Tanda ⓘ</dt>
+                <dt>Kotak Biru ⓘ dan Kartu Pudar</dt>
                 <dd>
-                  Berangkat lebih awal tapi tidak tiba lebih cepat dari keberangkatan sesudahnya,
-                  biasanya karena KA mengambil jalur memutar atau menunggu lama saat pindah KA.
-                  Tetap ditampilkan agar Anda tahu alasannya.
+                  Ada keberangkatan sesudahnya yang tibanya sama atau lebih cepat; jamnya disebut di
+                  kotak biru. Biasanya karena KA mengambil jalur memutar atau tunggunya lama saat
+                  pindah KA.
                 </dd>
                 <dt>Selang Antar-KA (<i>Headway</i>)</dt>
                 <dd>
@@ -320,21 +330,13 @@
             </div>
           </details>
           <details class="bts">
-            <summary><h3>Tarif</h3></summary>
+            <summary><h3>Lin Bandara dan Lin Walahar</h3></summary>
             <p>
-              Rp3.000 untuk 25 km pertama, ditambah Rp1.000 setiap 10 km berikutnya. Penyandang
-              disabilitas dengan kartu terdaftar membayar tarif khusus Rp2.000 untuk semua jarak
-              (berlaku sejak 3 Desember 2026). Nominal tarif di aplikasi ini hanya perkiraan dari
-              jarak antarstasiun; tarif sebenarnya mengikuti ketentuan KAI Commuter.
+              Lin Bandara memakai tiket khusus. Karena itu KA Bandara hanya ditawarkan di
+              <b>Cari Jadwal</b> bila asal atau tujuan Anda Bandara Soekarno-Hatta.
             </p>
-            <p>
-              Lin Merak bertarif tetap Rp3.000 dan Lin Walahar Rp4.000, ditambahkan ke tarif KRL. KA
-              Lin Walahar yang hanya sampai Cikampek bernama <b>Commuter Line Jatiluhur</b> dan
-              bertarif Rp3.000. Lin Bandara memakai tiket khusus yang lebih mahal dan sering ada
-              promo, jadi tarifnya tidak dihitung di sini; lihat di aplikasi C-Access. Karena itu KA
-              Bandara hanya ditawarkan di <b>Cari Jadwal</b> bila asal atau tujuan Anda Bandara
-              Soekarno-Hatta.
-            </p>
+            <p>KA Lin Walahar yang hanya sampai Cikampek bernama <b>Commuter Line Jatiluhur</b>.</p>
+            <p>Aplikasi ini tidak menampilkan tarif; cek di aplikasi C-Access.</p>
           </details>
           <details class="bts">
             <summary><h3>Sumber dan Gangguan</h3></summary>

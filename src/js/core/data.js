@@ -5,11 +5,10 @@ import kode from '../../data/kode.json' with { type: 'json' };
 
 export const INFO = jadwal.updated; // tanggal versi berkas jadwal
 export const EFF = jadwal.effective || ''; // tanggal Gapeka mulai berlaku
-export const LINES = jadwal.lines; // kode lintas -> { name, short, color, route, fare?, only? }
+export const LINES = jadwal.lines; // kode lintas -> { name, short, color, route, extra?, only? }
 export const LK = Object.keys(jadwal.lines); // urutan lintas
 export const N = jadwal.stations; // kode stasiun -> nama
 export const PAT = jadwal.patterns; // pola lintasan: urutan stasiun per lintas dan arah
-export const KM = jadwal.distance; // [stasiun, stasiun, km] untuk stasiun bertetangga
 export const FR = jadwal.fullRacket; // nomor KA Full Racket
 export const THR = jadwal.through; // KA yang berlanjut dengan nomor lain tanpa pindah kereta
 export const WD = jadwal.weekdayOnly; // KA yang batal Sabtu/Minggu/Libur Nasional

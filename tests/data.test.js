@@ -5,7 +5,6 @@ import {
   N,
   LINES,
   PAT,
-  KM,
   FR,
   THR,
   WD,
@@ -148,7 +147,11 @@ test('data: jaringan, jarak, peta, dan transit lengkap', () => {
     'SUDB',
     'THB',
   ]);
-  const pairs = new Set(KM.map(([a, b]) => [a, b].sort().join('|')));
+  const pairs = new Set(
+    JSON.parse(readFileSync('src/data/jadwal.json', 'utf8')).distance.map(([a, b]) =>
+      [a, b].sort().join('|'),
+    ),
+  );
   for (const [k, p] of Object.entries(PAT)) {
     assert.ok(LINES[p.line], k);
     for (let i = 0; i < p.st.length - 1; i++)

@@ -71,7 +71,6 @@ test('anggaran kuota: kunjungan pertama < 90 KB terkompresi, tanpa service worke
     wire(r.name.css),
     wire(r.name.js),
     wire('data/' + r.name.data),
-    wire(r.name.logo, false),
   ].reduce((a, b) => a + b, 0);
   assert.ok(total < 90_000, `total ${total} byte`);
   const sw = readFileSync(dist('sw.js'), 'utf8');
@@ -91,11 +90,13 @@ test('pemberitahuan.json ikut ke dist dengan nama tetap dan tidak di-cache lama'
 test('identitas: satu nama, warna manifest sama dengan aplikasi, dan pratinjau tautan lengkap', () => {
   const m = JSON.parse(readFileSync(dist('manifest.webmanifest'), 'utf8'));
   const css = readFileSync(new URL('../src/css/base.css', import.meta.url), 'utf8');
-  assert.equal(m.name, 'Jadwal Commuter Line Jabodetabek');
+  assert.equal(m.name, 'Jadwal Commuter Line');
   assert.ok(html.includes(`<title>${m.name}`) && html.includes(`og:title" content="${m.name}"`));
-  assert.ok(!html.includes('Jadwal KRL Jabodetabek'));
   assert.ok(
-    css.includes(`--pri: ${m.theme_color};`) && css.includes(`--bg: ${m.background_color};`),
+    !html.includes('Jadwal KRL Jabodetabek') && !html.includes('Jadwal Commuter Line Jabodetabek'),
+  );
+  assert.ok(
+    css.includes(`--hd1: ${m.theme_color};`) && css.includes(`--bg: ${m.background_color};`),
   );
   assert.ok(html.includes(`theme-color" content="${m.theme_color}"`));
   assert.match(html, /tidak berafiliasi dengan KAI Commuter/);

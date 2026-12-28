@@ -1,4 +1,4 @@
-# Jadwal Commuter Line Jabodetabek
+# Jadwal Commuter Line
 
 > Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter.
 
@@ -9,7 +9,6 @@ Fitur:
 - **Cari Rute** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan tautan rute (`#r=BKS-THB`).
 - **Rute favorit**: bintang di atas hasil menyimpan rute di perangkat (localStorage `jkrl_rute`, tanpa server); satu ketukan mencari KA dari sekarang, dengan tombol arah pulang.
 - **Selalu terkini**: jam formulir mengikuti waktu sampai diubah pengguna; hasil dan jenis hari diperbarui saat aplikasi dilihat lagi atau hari operasi berganti pukul 03.00 (`dayCheck` di `nav.js`, `refreshStale` di `cari.js`).
-- **Bagikan** mengirim tautan rute.
 - **Pencarian stasiun** menerima singkatan ("jkt kota") dan salah ketik ringan ("mangarai"). Daftar singkatan ada di `src/js/core/cocok.js`.
 - **Tombol Kembali**: pindah menu dan pemilih stasiun masuk riwayat browser (`histPush` di `util.js`, `popstate` di `nav.js`).
 - **Layar lebar** (mulai 1000 px, `src/css/wide.css`): menu di kiri, isi menu di sebelahnya, dan peta selalu tampil di kanan. Di ponsel peta tetap menu tersendiri.
@@ -28,7 +27,7 @@ Langkah lengkap dari membuat repo GitHub, pull request, sampai deploy ke Vercel 
 
 ```
 src/
-  index.html            kerangka halaman ({{CSS_URL}}, {{JS_URL}}, {{LOGO_URL}}, {{CSP}} diisi saat build)
+  index.html            kerangka halaman ({{CSS_URL}}, {{JS_URL}}, {{CSP}} diisi saat build)
   data/
     jadwal.json         lin, pola lintasan, stasiun, jarak, Full Racket, lanjutan, KA batal libur, baris Gapeka
     transit.json        moda lain per stasiun (MRT, LRT)
@@ -37,7 +36,7 @@ src/
     peta.json           peta skematik lama, tidak dipakai lagi (dibuat oleh tools/layout.py)
   vendor/               Leaflet 1.9.4 (BSD-2), dimuat hanya di menu Peta
   js/core/              logika murni tanpa DOM, diuji otomatis
-    data.js  time.js  trips.js  fare.js  route.js  board.js  position.js  validate.js  escape.js
+    data.js  time.js  trips.js  route.js  board.js  position.js  validate.js  escape.js
   js/ui/                lapisan tampilan: util, picker, cari, stasiun, peta, lintas, nav
   css/                  base (token), components, board, map, skin, pemberitahuan, daftar-lin, cards, wide, mendatar, huruf-besar
 tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), geo.py (jalur rel dari OSM), layout.py (peta skematik lama), merek.mjs (ikon dan gambar pratinjau)
@@ -83,7 +82,7 @@ python3 -I tools/lin-tambahan.py Basoetta.pdf Merak.pdf Wilayah_2.pdf src/data/j
 npm test && npm run build
 ```
 
-Lin Bandara (`A`), Lin Merak (`L`), dan Lin Walahar (`W`, PDF "Wilayah 2") punya PDF dan tata letak sendiri. `convert.py` tidak membawanya, jadi `lin-tambahan.py` selalu dijalankan sesudahnya. Stasiun KRL yang dilintasi KA Bandara dicatat `Ls` agar jalurnya di peta mengikuti rel; aplikasi tidak menyebutnya sebagai stasiun yang dilewati (`serves` di `trips.js`). Di `lines`, `fare` berarti lin itu memakai tiket sendiri (angka = tarif tetap, 0 = tarif khusus yang tidak dihitung), `fares` memuat tarif KA yang berbeda (KA Jatiluhur), dan `only` berarti lin itu hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu.
+Lin Bandara (`A`), Lin Merak (`L`), dan Lin Walahar (`W`, PDF "Wilayah 2") punya PDF dan tata letak sendiri. `convert.py` tidak membawanya, jadi `lin-tambahan.py` selalu dijalankan sesudahnya. Stasiun KRL yang dilintasi KA Bandara dicatat `Ls` agar jalurnya di peta mengikuti rel; aplikasi tidak menyebutnya sebagai stasiun yang dilewati (`serves` di `trips.js`). Di `lines`, `extra` berarti lin di luar jaringan KRL (dari ujungnya perjalanan boleh lebih dari 3 KA), dan `only` berarti lin itu hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu.
 
 `extract.py` membaca posisi setiap jam di halaman dan memetakannya ke kolom stasiun terdekat, sehingga sel kosong (stasiun yang tidak dilalui) tidak menggeser data. `convert.py` memeriksa jam tidak mundur, relasi cocok dengan stasiun awal/akhir, dan setiap ruas punya jarak. Bila jumlah KA berubah, sesuaikan angka di `tests/data.test.js`, `tests/build.test.js`, dan `tests/boot.test.js`.
 
@@ -105,7 +104,7 @@ Catatan dari PDF versi 26 Desember 2026 (dibuat KAI Commuter untuk konser BTS):
 ## Pemberitahuan (info gangguan, perubahan jadwal)
 
 Pemberitahuan dibaca dari `data/pemberitahuan.json` setiap aplikasi dibuka (nama tetap, tanpa cache
-lama). Tampil sebagai spanduk di Cari Jadwal, angka pada ikon lonceng, dan daftar di halaman
+lama). Tampil sebagai spanduk di Cari Jadwal; mengetuknya membuka halaman
 Pemberitahuan. Hanya yang berlaku pada tanggal hari ini (WIB) yang tampil; Gangguan dan Penting di atas.
 
 Cara memperbarui (tidak ada menu pengelola; semua lewat deploy berkas):
@@ -192,7 +191,7 @@ Ringkasnya (rincian di `SECURITY.md`):
 
 ## Batasan
 
-- Jarak dan tarif adalah perkiraan (jarak terpendek di jaringan; beberapa ruas, seperti Maja–Rangkasbitung dan Lin Tanjung Priok, memakai nilai perkiraan).
+- Aplikasi tidak menampilkan tarif. Tabel jarak hanya dipakai untuk membuat dan memeriksa data (jarak terpendek di jaringan; beberapa ruas, seperti Maja–Rangkasbitung dan Lin Tanjung Priok, memakai nilai perkiraan).
 - Posisi KA di peta adalah perkiraan dari Gapeka, bukan GPS. KA dianggap melaju rata di antara dua perhentian.
 - Gangguan dan keterlambatan hari ini tidak tampil.
 - Daftar libur nasional diisi manual sampai akhir 2027; tambahkan tahun berikutnya setelah SKB terbit.

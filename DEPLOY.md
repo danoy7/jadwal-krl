@@ -38,7 +38,7 @@ Atau lewat terminal: `gh repo create danoy7/jadwal-cl-jabodetabek --public --sou
 git init -b main --object-format=sha1
 git add .
 git status             # pastikan dist/ dan node_modules/ tidak ikut
-git commit -m "Jadwal Commuter Line Jabodetabek: versi awal semua lin"
+git commit -m "Jadwal Commuter Line: versi awal semua lin"
 git remote add origin https://github.com/danoy7/jadwal-cl-jabodetabek.git
 git push -u origin main
 ```

@@ -57,10 +57,15 @@
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  margin: -2px 0 8px;
+  padding: 6px 10px;
+  border-radius: var(--r-m);
+  background: var(--pilih);
   font-size: var(--f-md);
   line-height: 1.35;
   color: var(--tx);
+}
+.hidn b {
+  color: var(--hl);
 }
 .hidn .si {
   flex: none;
@@ -599,28 +604,35 @@ li.more .si {
 /* Saring lin: satu baris yang bisa digeser, agar peta mendapat tempat lebih */
 #mpf {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  width: auto;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 -16px 10px;
-  padding: 2px 16px;
-  background: transparent;
-  border: 0;
+  flex-wrap: wrap;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--bd);
 }
-#mpf::-webkit-scrollbar {
+#mpf button {
+  flex: 1 0 24px;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-m);
+  background: none;
+  color: var(--mu);
+  font: inherit;
+  font-size: var(--f-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Ponsel: lebar baris dipakai kedelapan lin; mengetuk lagi lin yang dipilih menampilkan semua. */
+#mpf button:first-child {
   display: none;
 }
-#mpf button .ic {
-  opacity: var(--o-mati);
-}
 #mpf button.on {
-  color: var(--tx);
   background: var(--pilih);
+  color: var(--hl);
 }
-#mpf button.on .ic {
-  opacity: 1;
+#mpf.sebagian button:not(.on) .ic {
+  opacity: var(--o-mati);
 }
 
 /* Bilah atas peta: jumlah KA + keterangan perkiraan */

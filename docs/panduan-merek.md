@@ -1,8 +1,8 @@
-# Panduan Merek: Jadwal Commuter Line Jabodetabek
+# Panduan Merek: Jadwal Commuter Line
 
 ## Nama dan janji
 
-- Nama lengkap: **Jadwal Commuter Line Jabodetabek**. Nama pendek (di bawah ikon ponsel): **Jadwal KRL**.
+- Nama lengkap: **Jadwal Commuter Line**. Nama pendek (di bawah ikon ponsel): **Jadwal KRL**.
 - Janji: "Cari KRL berikutnya, lengkap dengan tempat pindahnya."
 - Keterangan wajib di Bantuan dan pratinjau tautan: "Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter."
 - Jangan memakai logo KAI atau KAI Commuter. Karena nama aplikasi memuat "Commuter Line" (keputusan pemilik,
@@ -90,6 +90,7 @@ Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau i
 
 ## Logo dan ikon
 
-- Kepala aplikasi: `src/assets/logo.svg`. Ukuran kecil: `public/favicon.svg` (tanpa kabel dan rel).
+- Ikon: `public/favicon.svg` (tab peramban, ikon ponsel, pratinjau tautan). Kepala aplikasi tidak memakai logo;
+  gambarnya siluet KRL di `src/index.html` (kelas `.ha`), tanpa logo KAI.
 - `node tools/merek.mjs` membuat ulang `icon-192.png`, `icon-512.png`, dan `og.png`.
 - Jangan mengubah warna, memutar, atau menaruh logo tanpa lingkaran putihnya.

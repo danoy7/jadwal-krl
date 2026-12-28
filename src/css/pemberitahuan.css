@@ -1,38 +1,4 @@
 /* Spanduk & pemberitahuan */
-.bell {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.bell svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.bell + .thb {
-  margin-left: 0;
-}
-.nbd {
-  position: absolute;
-  top: -3px;
-  right: -3px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  border-radius: var(--r-m);
-  background: var(--yel);
-  color: var(--tx);
-  font-size: var(--f-xs);
-  font-weight: 700;
-  line-height: 17px;
-}
-.nbd[hidden] {
-  display: none;
-}
 .lv-info {
   --nc: var(--pri);
 }

@@ -9,10 +9,6 @@ function nRender() {
   const act = activeNotices(NTC.items, opDate());
   const ns = LS.get('nseen', []);
   const seen = new Set(Array.isArray(ns) ? ns.filter((x) => typeof x === 'string') : []);
-  const unread = act.filter((n) => !seen.has(n.id)).length;
-  $('nbd').hidden = !unread;
-  $('nbd').textContent = unread > 9 ? '9+' : unread || '';
-  $('nbt').setAttribute('aria-label', unread ? `Pemberitahuan, ${unread} baru` : 'Pemberitahuan');
   // Spanduk di Cari Jadwal: satu yang terpenting, sisanya cukup jumlahnya. Setelah dibaca tinggal
   // satu baris (.lama) agar tidak mendesak hasil pencarian.
   const top = act[0];
@@ -49,7 +45,6 @@ async function loadNotices() {
   }
   nRender();
 }
-$('nbt').onclick = () => showV('vn');
 $('nban').addEventListener('click', () => showV('vn'));
 
 nRender();

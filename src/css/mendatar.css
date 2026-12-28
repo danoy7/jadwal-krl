@@ -18,9 +18,12 @@
     padding: calc(6px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 6px
       max(16px, env(safe-area-inset-left));
   }
-  .hd .lg {
-    width: 34px;
-    height: 34px;
+  .hw {
+    min-height: 34px;
+  }
+  .ha {
+    width: 450px;
+    height: 42px;
   }
   main {
     padding-top: 14px;

@@ -11,15 +11,14 @@ import sys
 import pdfplumber
 
 LINES = {
-    # fare: tarif tetap sekali jalan (0 = tarif khusus yang tidak dihitung aplikasi).
+    # extra: lin di luar jaringan KRL; dari ujungnya perjalanan boleh lebih dari 3 KA.
     # only: hanya dipakai di Cari Jadwal bila asal atau tujuan hanya dilayani lin ini.
     "A": {"name": "Lin Bandara", "short": "Bandara", "icon": "A", "color": "#262262",
-          "route": "Manggarai/Bogor – Bandara Soekarno-Hatta", "fare": 0, "only": True},
+          "route": "Manggarai/Bogor – Bandara Soekarno-Hatta", "extra": True, "only": True},
     "L": {"name": "Lin Merak", "short": "Merak", "icon": "LM", "color": "#00A651",
-          "route": "Rangkasbitung – Merak", "fare": 3000},
-    # fares: tarif KA yang berbeda dari tarif linnya (diisi dari PDF: KA bernama Jatiluhur).
+          "route": "Rangkasbitung – Merak", "extra": True},
     "W": {"name": "Lin Walahar", "short": "Walahar", "icon": "LW", "color": "#7A3E9D",
-          "route": "Cikarang – Cikampek/Purwakarta", "fare": 4000, "fares": {}},
+          "route": "Cikarang – Cikampek/Purwakarta", "extra": True},
 }
 STATIONS = {
     "BST": "Bandara Soekarno-Hatta", "JBU": "Jambu Baru", "CT": "Catang", "CKL": "Cikeusal",
@@ -57,7 +56,6 @@ AIR = ("BOO CLT BJD CTA DP DPB POC UI UP LNA TNT PSM PSMB DRN CW TEB MRI SUD SUD
 AIR_STOPS = ["BOO", "DPB", "MRI", "SUDB", "DU", "RW", "BPR", "BST"]  # kolom PDF, BNI City = SUDB
 MRK = "RK JBU CT CKL WLT SG KRA TOJB CLG KEN MER".split()
 WLH = "CKR LMB KDH KW KLI KOS DWN CKP CBR PWK".split()
-JATILUHUR = 3000
 PATTERNS = {
     "A1": {"line": "A", "dir": "Bandara Soekarno-Hatta", "st": AIR},
     "A2": {"line": "A", "dir": "Manggarai/Bogor", "st": AIR[::-1]},
@@ -134,7 +132,7 @@ def merak(path):
 
 def walahar(path):
     """Satu halaman, dua tabel. KA Jatiluhur hanya sampai Cikampek: dua sel stasiunnya kosong."""
-    rows, jatiluhur = [], []
+    rows = []
     with pdfplumber.open(path) as pdf:
         (page,) = pdf.pages
         for ws in lines_of(page.extract_words()):
@@ -151,17 +149,14 @@ def walahar(path):
             assert len(toks) == st.index(b) - st.index(a) + 1, txt
             check(no, [t for t in toks if t != "Ls"])
             rows.append(" ".join([no, pat, a] + [t.replace(":", "") for t in toks]))
-            if name == "Jatiluhur":
-                jatiluhur.append(no)
-    return rows, jatiluhur
+    return rows
 
 
 def main(fa, fm, fw, dst):
     d = json.load(open(dst))
     a, wd = bandara(fa)
     m = merak(fm)
-    w, jat = walahar(fw)
-    LINES["W"]["fares"] = {n: JATILUHUR for n in jat}
+    w = walahar(fw)
     old = {r.split()[0] for r in d["rows"] if r.split()[1][0] in LINES}
     d["lines"] = {**{k: v for k, v in d["lines"].items() if k not in LINES}, **LINES}
     d["stations"].update(STATIONS)

@@ -2,7 +2,6 @@
 // Build tanpa dependensi. Hasil (dist/):
 //   index.html                 kerangka kecil, selalu divalidasi ulang (no-cache)
 //   assets/app.<hash>.js|css   kode dan gaya, di-cache lama (nama berhash)
-//   assets/logo.<hash>.svg
 //   assets/leaflet, geo        pustaka peta dan jalur rel, diunduh hanya saat menu Peta dibuka
 //   data/version.json          penunjuk versi data, ~100 byte, tidak di-cache
 //   data/jadwal.<hash>.json    Gapeka (dimini-fikasi), di-cache lama, diunduh ulang hanya jika berubah
@@ -29,7 +28,6 @@ export const MODULES = [
   'js/core/data.js',
   'js/core/time.js',
   'js/core/trips.js',
-  'js/core/fare.js',
   'js/core/route.js',
   'js/core/board.js',
   'js/core/position.js',
@@ -165,19 +163,16 @@ export function build() {
     app = app.replace(`{{${k}}}`, f);
   }
   const js = minify(app, 'js');
-  const logo = readFileSync(src('assets/logo.svg'));
   const jadwal = JSON.stringify(JSON.parse(read('data/jadwal.json')));
   const sha256 = createHash('sha256').update(jadwal).digest('hex');
 
   const name = {
     css: `assets/app.${hash(css)}.css`,
     js: `assets/app.${hash(js)}.js`,
-    logo: `assets/logo.${hash(logo)}.svg`,
     data: `jadwal.${hash(jadwal)}.json`,
   };
   writeFileSync(join(out, name.css), css);
   writeFileSync(join(out, name.js), js);
-  writeFileSync(join(out, name.logo), logo);
   writeFileSync(join(out, 'data', name.data), jadwal);
   writeFileSync(join(out, 'data/version.json'), JSON.stringify({ file: name.data, sha256 }));
   // Pemberitahuan: ditulis di src/data/pemberitahuan.json lalu di-deploy. Isi yang salah (tanggal,
@@ -194,7 +189,6 @@ export function build() {
   const html = read('index.html')
     .replace('{{CSS_URL}}', name.css)
     .replace('{{JS_URL}}', name.js)
-    .replace('{{LOGO_URL}}', name.logo)
     .replace('{{SITE}}', siteUrl())
     .replace('{{CSP}}', cspMeta());
   writeFileSync(join(out, 'index.html'), html);

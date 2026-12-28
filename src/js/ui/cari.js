@@ -185,9 +185,6 @@ const IC = {
   info: '<svg class="si" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
   clock:
     '<svg class="si" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  card: '<svg class="si" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
-  share:
-    '<svg class="si" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>',
   cal: '<svg class="si" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   swap: '<svg class="si" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>',
 };
@@ -199,15 +196,15 @@ const times = (x, y) =>
 // Baris kedua: keterangan KA atau rantai pindah, lencana, dan panah buka/tutup.
 const infoRow = (html, r) =>
   `<div class="ki"><div class="kix">${html}</div>${badge(r)}<i class="chv" aria-hidden="true"></i></div>`;
-// Alasan mengapa keberangkatan ini kurang menguntungkan.
-const domNote = (dom, arr) =>
-  dom
-    ? `<div class="hidn">${IC.info}<span>${
-        dom.arr == arr
-          ? `Tiba sama dengan keberangkatan ${fm(dom.dep)}, jadi bisa berangkat lebih lambat.`
-          : `Keberangkatan ${fm(dom.dep)} tiba lebih cepat (${fm(dom.arr)}).`
-      }</span></div>`
-    : '';
+// Saran satu baris: keberangkatan lain (o) yang tibanya sama atau lebih cepat.
+const tip = (o, arr) =>
+  `<div class="hidn">${IC.info}<span>${
+    o.arr == arr
+      ? `Bisa berangkat <b>${fm(o.dep)}</b>, tiba tetap ${fm(arr)}`
+      : `Berangkat <b>${fm(o.dep)}</b> tiba lebih cepat: ${fm(o.arr)}`
+  }</span></div>`;
+// Tunggu lama saat pindah KA: sarankan keberangkatan paling lambat.
+const LONGWAIT = 60;
 const listHead =
   '<div class="oh" aria-hidden="true"><span>Berangkat</span><span>Lama</span><span>Tiba</span></div>';
 
@@ -313,7 +310,7 @@ function directCard(z) {
     z.badge && z.badge[0] == 'lo' ? ' last' : z.badge && z.badge[1] == 'KA Pertama' ? ' first' : '';
   const no = t.legs ? t.legs.map((x) => x.no).join(' → ') : t.no;
   const info = `${lines.map((k) => ico(k, 'sm')).join('')}<span><b>KA ${esc(no)}</b> · arah ${esc(signDst(t))}</span>`;
-  return `<details class="r${cls}${z.dom ? ' hid' : ''}" style="--lc:${lc(t.line)}" data-no="${esc(t.no)}"><summary>${times(z.x, z.y)}${infoRow(info, z)}${domNote(z.dom, z.y)}${lsWarn(t, z.i, z.j)}</summary>
+  return `<details class="r${cls}${z.dom ? ' hid' : ''}" style="--lc:${lc(t.line)}" data-no="${esc(t.no)}"><summary>${times(z.x, z.y)}${infoRow(info, z)}${z.dom ? tip(z.dom, z.y) : ''}${lsWarn(t, z.i, z.j)}</summary>
 ${tags(t)}${legBody(t, z.i, z.j, true)}</details>`;
 }
 
@@ -333,7 +330,7 @@ function journeyCard(j) {
     })
     .join('');
   const info = `<span class="kch">${chain}</span><span class="kwt">${j.legs.length - 1} kali pindah · tunggu ${dm(w.reduce((s, x) => s + x, 0))}</span>`;
-  return `<details class="r j${j.dom ? ' hid' : ''}" style="--lc:${lc(j.legs[0].t.line)}"><summary>${times(j.dep, j.arr)}${infoRow(info, j)}${domNote(j.dom, j.arr)}</summary>${body}</details>`;
+  return `<details class="r j${j.dom ? ' hid' : ''}" style="--lc:${lc(j.legs[0].t.line)}"><summary>${times(j.dep, j.arr)}${infoRow(info, j)}${j.late || j.dom ? tip(j.late || j.dom, j.arr) : ''}</summary>${j.late ? `<div class="nila">${atBtn('Lihat Keberangkatan', j.late.dep)}</div>` : ''}${body}</details>`;
 }
 
 // Label "Tersingkat" (waktu tempuh paling singkat) bila durasi berbeda-beda.
@@ -343,56 +340,6 @@ function markFastest(R, dep, arr) {
   const md = Math.min(...d);
   if (d.some((x) => x > md) && d.filter((x) => x == md).length <= 2)
     R.forEach((r, n) => d[n] == md && !r.badge && (r.badge = ['fast', 'Tersingkat']));
-}
-
-// Ringkasan rute: perkiraan tarif.
-function showSummary(legs) {
-  const f = tripFare(
-    legs.map(({ t, i, j }) => ({ line: t.line, no: t.no, a: t.st[i][0], b: t.st[j][0] })),
-  );
-  const own = f.unknown.map((k) => (f.sum ? 'tiket ' : 'Tiket ') + LINES[k].name).join(' + ');
-  // Tiket bertarif tetap yang sudah masuk hitungan; KA lain di lin yang sama bisa berbeda tarif.
-  const fixed = legs
-    .filter(({ t }) => LINES[t.line].fare && (legs.length > 1 || LINES[t.line].fares))
-    .map(({ t }) => {
-      const { name, fare: base, fares = {} } = LINES[t.line];
-      const [no, other] = Object.entries(fares)[0] || [];
-      if (!no) return `${name} ${rp(base)}`;
-      return fares[t.no]
-        ? `${NT[t.no]} ${rp(fares[t.no])} (KA ${LINES[t.line].short} ${rp(base)})`
-        : `${name} ${rp(base)} (${NT[no]} ${rp(other)})`;
-    })
-    .join(' dan ');
-  const notes = [
-    fixed && `${legs.length > 1 ? 'Termasuk ' : ''}${fixed}.`,
-    own && `Tarif ${LINES[f.unknown[0]].name} khusus dan bisa berubah; cek di aplikasi C-Access.`,
-  ].filter(Boolean);
-  const note = notes.length ? `<small>${esc(notes.join(' '))}</small>` : '';
-  const txt = [f.sum ? rp(f.sum) : '', own].filter(Boolean).join(' + ');
-  $('sum').innerHTML =
-    `<div class="nxl">${IC.card}<span>${f.sum ? 'Perkiraan tarif ' : ''}<b>${esc(txt)}</b>${note}</span><button class="shr" id="shr" type="button">${IC.share}<span role="status">Bagikan</span></button></div>`;
-  $('shr').onclick = share;
-}
-// Bagikan tautan rute: lembar berbagi di ponsel, atau salin ke papan klip.
-async function share() {
-  const url = location.href;
-  const title = `Jadwal Commuter Line ${N[ca()]} → ${N[cb()]}`;
-  if (navigator.share) {
-    try {
-      await navigator.share({ title, text: title, url });
-      return;
-    } catch (e) {
-      if (e.name == 'AbortError') return; // dibatalkan pengguna
-    }
-  }
-  const txt = $('shr').querySelector('span');
-  try {
-    await navigator.clipboard.writeText(url);
-    txt.textContent = 'Tautan Disalin';
-  } catch (e) {
-    txt.textContent = 'Salin dari bilah alamat';
-  }
-  setTimeout(() => (txt.textContent = 'Bagikan'), 2500);
 }
 
 // Alamat selalu memuat rute yang sedang tampil, agar bisa dibagikan.
@@ -416,7 +363,6 @@ function go() {
     o = $('o');
   S.className = 'n';
   $('w').textContent = '';
-  $('sum').innerHTML = '';
   if (a == b) {
     S.textContent = 'Pilih stasiun asal dan tujuan yang berbeda.';
     o.innerHTML = '';
@@ -462,9 +408,15 @@ function go() {
           .reverse()
       : journeys(net, a, b, lo, hi, { keepDominated: true, ...far }).slice(0, 10);
     if (GV == '2') J = J.filter((x) => x.legs.length > 1);
+    if (!AR)
+      for (const j of J)
+        if (waits(j).some((w) => w >= LONGWAIT)) {
+          // Perjalanan yang tibanya sama punya keberangkatan paling lambat yang sama.
+          const same = J.find((x) => x.late && x.arr == j.arr && x.legs.length == j.legs.length);
+          const o = same ? same.late : latest(net, a, b, j, far);
+          if (o && o.dep >= j.dep + 15) j.late = o;
+        }
   }
-  if (R.length || J.length) showSummary(R.length ? [R[0]] : J[0].legs);
-
   if (R.length) {
     if (AR) R[0].badge = ['am', 'Paling dekat ' + fm(T3)];
     markFastest(
@@ -487,7 +439,7 @@ function go() {
   } else if (J.length) {
     if (AR) J[0].badge = ['am', 'Paling dekat ' + fm(T3)];
     markFastest(
-      J.filter((x) => !x.dom),
+      J.filter((x) => !x.dom && !x.late),
       (x) => x.dep,
       (x) => x.arr,
     );
