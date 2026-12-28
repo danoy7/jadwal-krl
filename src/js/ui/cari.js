@@ -196,9 +196,6 @@ const IC = {
 };
 const durTxt = (x, y) => dm(y - x);
 const badge = (r) => (r.badge ? `<span class="kb ${r.badge[0]}">${esc(r.badge[1])}</span>` : '');
-// Durasi singkat untuk kartu ("1 j 27 mnt"); bentuk panjangnya tetap dibacakan pembaca layar.
-const dms = (m) =>
-  m > 59 ? ((m / 60) | 0) + ' j' + (m % 60 ? ' ' + (m % 60) + ' mnt' : '') : m + ' mnt';
 // Baris pertama kartu: jam berangkat, lama perjalanan, jam tiba, hitung mundur.
 const times = (x, y) =>
   `<div class="kj"><b class="kjt"><span class="sr">Berangkat </span>${fm(x)}</b><span class="kjd"><span class="sr">, ${durTxt(x, y)}, </span><small aria-hidden="true">${dms(y - x)}</small></span><b class="kjt"><span class="sr">tiba </span>${fm(y)}</b><span class="cdn cd" data-x="${x}"></span></div>`;
@@ -249,6 +246,7 @@ function stopList(t, from, to, i, j, next) {
     const z = s[n];
     if (t.legs && n == t.cut - 1 && n != i && n != j) continue; // stasiun sambungan cukup sekali
     const ls = z[1] == null;
+    if (ls && STL[z[0]] && !serves(t.line, z[0])) continue; // dilintasi, bukan stasiun lin ini
     const inn = n >= i && n <= j;
     const jn = t.legs && n == t.cut;
     const cls = [
@@ -290,7 +288,7 @@ function stopList(t, from, to, i, j, next) {
 const lsWarn = (t, i, j) => {
   const l = t.st
     .slice(i, j + 1)
-    .filter((z) => z[1] == null && STL[z[0]])
+    .filter((z) => z[1] == null && serves(t.line, z[0]))
     .map((z) => N[z[0]]);
   return l.length ? `<span class="lsw">Tidak berhenti di ${esc(l.join(', '))}</span>` : '';
 };
@@ -331,7 +329,7 @@ function journeyCard(j, b) {
   let body = '';
   j.legs.forEach((l, n) => {
     if (n)
-      body += `<div class="tz xf">${IC.swap}<span>Pindah KA di <b>${esc(N[l.t.st[l.i][0]])}</b> · tunggu ${w[n - 1]} menit</span></div>`;
+      body += `<div class="tz xf">${IC.swap}<span>Pindah KA di <b>${esc(N[l.t.st[l.i][0]])}</b> · tunggu ${dm(w[n - 1])}</span></div>`;
     body += `<div class="leg"><div class="lgh">${ico(l.t.line, 'sm')}<b>KA ${esc(l.t.no)}</b><span>${esc(LINES[l.t.line].name)} · tujuan ${esc(trainDst(l.t))}</span></div>${tags(l.t)}${lsWarn(l.t, l.i, l.j)}${legBody(l.t, l.i, l.j, false, j.legs[n + 1]?.t)}</div>`;
   });
   // Rantai: ikon lin, lalu stasiun tempat pindah ke lin berikutnya.
@@ -341,7 +339,7 @@ function journeyCard(j, b) {
       return `<span>${ico(l.t.line, 'sm')}${nx ? `<b>${esc(N[nx.t.st[nx.i][0]])}</b><i class="ar">›</i>` : ''}</span>`;
     })
     .join('');
-  const info = `<span class="kch">${chain}</span><span class="kwt">${j.legs.length - 1} kali pindah · tunggu ${w.reduce((s, x) => s + x, 0)} menit</span>`;
+  const info = `<span class="kch">${chain}</span><span class="kwt">${j.legs.length - 1} kali pindah · tunggu ${dm(w.reduce((s, x) => s + x, 0))}</span>`;
   return `<details class="r j${j.dom ? ' hid' : ''}" style="--lc:${lc(j.legs[0].t.line)}"><summary>${times(j.dep, j.arr)}${infoRow(info, j)}${domNote(j.dom, j.arr)}</summary>${body}<div class="tz end">${IC.flag}<span>Tiba di <b>${esc(N[b])}</b> pukul ${fm(j.arr)}</span></div></details>`;
 }
 
@@ -355,9 +353,17 @@ function markFastest(R, dep, arr) {
 }
 
 // Ringkasan rute: perkiraan tarif.
-function showSummary(a, b) {
+function showSummary(legs) {
+  const f = tripFare(legs.map(({ t, i, j }) => ({ line: t.line, a: t.st[i][0], b: t.st[j][0] })));
+  const own = f.unknown.map((k) => (f.sum ? 'tiket ' : 'Tiket ') + LINES[k].name).join(' + ');
+  const note = own
+    ? `<small>Tarif ${esc(LINES[f.unknown[0]].name)} khusus dan bisa berubah; cek di aplikasi C-Access.</small>`
+    : f.own.length && legs.length > 1
+      ? `<small>Termasuk ${esc(LINES[f.own[0]].name)} ${rp(LINES[f.own[0]].fare)}.</small>`
+      : '';
+  const txt = [f.sum ? rp(f.sum) : '', own].filter(Boolean).join(' + ');
   $('sum').innerHTML =
-    `<div class="nxl">${IC.card}<span>Perkiraan tarif <b>${rp(fare(dist(a, b)))}</b></span><button class="shr" id="shr" type="button">${IC.share}<span role="status">Bagikan</span></button></div>`;
+    `<div class="nxl">${IC.card}<span>${f.sum ? 'Perkiraan tarif ' : ''}<b>${esc(txt)}</b>${note}</span><button class="shr" id="shr" type="button">${IC.share}<span role="status">Bagikan</span></button></div>`;
   $('shr').onclick = share;
 }
 // Bagikan tautan rute: lembar berbagi di ponsel, atau salin ke papan klip.
@@ -428,7 +434,10 @@ function go() {
   LS.set('last', { a, b });
   formLine();
   favUi();
-  const all = markSlower(direct(a, b, TK, TCK));
+  const ok = useful(a, b);
+  const net = netOf(a, b);
+  const far = legsFor(a, b);
+  const all = markSlower(direct(a, b, TK.filter(ok), TCK.filter(ok)));
   const gb = document.querySelector('#g [data-v="1"]');
   gb.disabled = !all.length;
   gb.title = all.length ? '' : 'Tidak ada KA langsung untuk rute ini';
@@ -440,14 +449,14 @@ function go() {
   let J = [];
   if (GV == '2' || (GV == '' && !R.length)) {
     J = AR
-      ? journeys(NET, a, b, T3 - 240, T3)
+      ? journeys(net, a, b, T3 - (far.legs ? 600 : 240), T3, far)
           .filter((x) => x.arr <= T3)
           .slice(-5)
           .reverse()
-      : journeys(NET, a, b, lo, hi, { keepDominated: true }).slice(0, 10);
+      : journeys(net, a, b, lo, hi, { keepDominated: true, ...far }).slice(0, 10);
     if (GV == '2') J = J.filter((x) => x.legs.length > 1);
   }
-  if (R.length || J.length) showSummary(a, b);
+  if (R.length || J.length) showSummary(R.length ? [R[0]] : J[0].legs);
 
   if (R.length) {
     if (AR) R[0].badge = ['am', 'Paling dekat ' + fm(T3)];
@@ -496,7 +505,7 @@ function go() {
     );
     o.innerHTML = listHead + cards.join('');
   } else {
-    const deps = AR ? [] : departuresOf(a, b, all, NET);
+    const deps = AR ? [] : departuresOf(a, b, all, net);
     const nx = deps.find((x) => x.dep > hi);
     const ed = nx || !deps.length ? {} : nextFirst(a, b);
     const last = deps.length ? deps[deps.length - 1].dep : null;
@@ -537,13 +546,16 @@ const atBtn = (label, m, main, date = '') =>
 const departuresOf = (a, b, direct1, net) =>
   GV == '1'
     ? direct1.map((z) => ({ dep: z.x, arr: z.y }))
-    : journeys(net, a, b, 0, 1440 + DAY_CUT).filter((x) => GV != '2' || x.legs.length > 1);
+    : journeys(net, a, b, 0, 1440 + DAY_CUT, legsFor(a, b)).filter(
+        (x) => GV != '2' || x.legs.length > 1,
+      );
 // Sesudah KA terakhir: KA pertama pada hari operasi berikutnya. Bila jenis hari dipilih sendiri, jadwal
 // yang sama dipakai karena tanggalnya tidak diketahui.
 function nextFirst(a, b) {
   const date = DAY == autoDay() ? addDays(viewDate(), 1) : '';
   const d = date ? typeOf(date) : DAY;
-  const [t, tc] = [forDay(T, d, date), forDay(TC, d, date)];
+  const ok = useful(a, b);
+  const [t, tc] = [forDay(T, d, date).filter(ok), forDay(TC, d, date).filter(ok)];
   const x = departuresOf(a, b, GV == '1' ? direct(a, b, t, tc) : [], network([...t, ...tc]))[0];
   return x ? { dep: x.dep, date, day: date ? dateShort(date) : 'pada jenis hari ini' } : {};
 }
@@ -554,6 +566,7 @@ function lsNote(a, b, lo, hi, AR) {
   const ls = new Set();
   let n = 0;
   TK.forEach((t) => {
+    if (!serves(t.line, a) || !serves(t.line, b)) return;
     const i = t.st.findIndex((z) => z[0] == a);
     const j = t.st.findIndex((z, k) => k > i && z[0] == b);
     if (i < 0 || j < 0) return;

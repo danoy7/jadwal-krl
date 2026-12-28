@@ -16,7 +16,7 @@ test('hourly: lewat tengah malam tetap berurutan', () => {
 
 test('lineHeadway: setiap lin punya dua arah dengan data masuk akal', () => {
   const K = forDay(T, 'K');
-  for (const k of ['B', 'K', 'R', 'T', 'P']) {
+  for (const k of ['B', 'K', 'R', 'T', 'P', 'A']) {
     const ds = lineHeadway(K, k);
     assert.equal(ds.length, 2, k);
     for (const d of ds) {

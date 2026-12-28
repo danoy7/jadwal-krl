@@ -159,7 +159,7 @@ await check('papan keberangkatan Manggarai per lintas dan arah', async () => {
   await page.fill('#pkq', 'manggarai');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#pbd .fb');
-  assert.equal(await page.locator('#pbd .fb').count(), 4);
+  assert.equal(await page.locator('#pbd .fb').count(), 6); // Bogor, Cikarang, Bandara
   assert.ok((await page.locator('#pbd .fbr').count()) >= 8);
   await page.click('#pm [data-pm="L"]');
   assert.ok((await page.locator('#pp .tr').count()) > 50);
@@ -170,13 +170,13 @@ await check('peta menampilkan KA berjalan dan detail saat diketuk', async () => 
   await page.click('#mn [data-m="vp"]');
   await page.waitForSelector('.mt');
   assert.ok((await page.locator('.mt').count()) > 40);
-  assert.equal(await page.locator('.ms').count(), 85);
+  assert.equal(await page.locator('.ms').count(), 96);
   assert.match(await page.textContent('#mpbox'), /OpenStreetMap/); // atribusi wajib
   assert.ok(tiles.length > 0);
   // OpenStreetMap menolak permintaan tanpa asal situs; yang dikirim hanya nama situsnya.
   for (const t of tiles) assert.equal(t, server.url);
   await page.locator('.mt').first().dispatchEvent('click');
-  assert.match(await page.textContent('#mpi'), /KA \d{4}/);
+  assert.match(await page.textContent('#mpi'), /KA \d{3,5}/);
   await page.click('#mix');
   await page.click('#mpf [data-l="T"]');
   const lines = await page.$$eval('.mt', (l) => [...new Set(l.map((e) => e.dataset.l))]);
@@ -268,9 +268,9 @@ await check('layar lebar: menu di kiri, peta tetap di kanan dengan KA bergerak',
 await check('daftar lin: headway, grafik per jam, dan stasiun membuka papan', async () => {
   await page.click('#mn [data-m="vl"]');
   assert.equal((await page.textContent('#mn [data-m="vl"]')).trim(), 'Daftar Lin');
-  assert.equal(await page.locator('#lns .lnc').count(), 5);
-  assert.equal(await page.locator('#lns .ovr').count(), 5);
-  assert.equal(await page.locator('#lns .hw4').count(), 10);
+  assert.equal(await page.locator('#lns .lnc').count(), 7);
+  assert.equal(await page.locator('#lns .ovr').count(), 7);
+  assert.equal(await page.locator('#lns .hw4').count(), 14);
   assert.match(await page.textContent('#lns .ovr'), /\d+ KA\/jam/);
   // Kartu lin tertutup; ringkasan membuka lin yang diketuk.
   assert.equal(await page.locator('#lns details.lnc[open]').count(), 0);
@@ -440,13 +440,13 @@ await check('tombol utama selalu terlihat dan hasil kosong punya jalan keluar', 
   await p.click('.nila [data-noar]');
   assert.equal(await p.inputValue('#t3'), '');
   assert.ok(await p.locator('#o details.r').count());
-  // peta: kelima filter lin dalam satu baris yang bisa digeser, nama stasiun di atas ikon KRL
+  // peta: ketujuh filter lin dalam satu baris yang bisa digeser, nama stasiun di atas ikon KRL
   await p.click('#mn [data-m="vp"]');
   await p.waitForSelector('.mt');
   const tops = await p
     .locator('#mpf button')
     .evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().top)));
-  assert.equal(tops.length, 5);
+  assert.equal(tops.length, 7);
   assert.equal(new Set(tops).size, 1, 'filter lin lebih dari satu baris');
   await p.locator('#mpf [data-l="P"]').click();
   const z = (sel) => p.locator(sel).evaluateAll((l) => l.map((e) => +getComputedStyle(e).zIndex));
@@ -514,7 +514,7 @@ await check(
     assert.doesNotMatch(await p6.textContent('#pbd'), /Tetap di kereta(?! · jadi KA)/);
     await p6.click('#pm [data-pm="L"]');
     await p6.waitForSelector('#pp .tb');
-    assert.equal(await p6.locator('#pg .pgl').count(), 2, 'pilihan arah per lin');
+    assert.equal(await p6.locator('#pg .pgl').count(), 3, 'pilihan arah per lin');
     assert.equal(await p6.locator('#pp .tr.gone').count(), 0, 'KA yang sudah lewat disembunyikan');
     await p6.click('#pxb');
     assert.ok((await p6.locator('#pp .tr.gone').count()) > 100);
@@ -1338,6 +1338,51 @@ await check('pengumuman acara: jam KA per lin; spanduk mengecil setelah dibaca',
   assert.ok((await h()) <= 48 && (await h()) < before);
   await p.context().close();
 });
+
+await check('Lin Merak: pindah di Rangkasbitung, dan keretanya bergerak di peta', async () => {
+  const p = await fresh('05:30:00', '2026-12-28');
+  await p.goto(server.url + '#r=BKS-MER');
+  await p.waitForSelector('#o details.r');
+  const o = await p.textContent('#o');
+  assert.match(o, /Tanah Abang.*Rangkasbitung.*12\.15/);
+  assert.match(await p.textContent('#sum'), /Rp14\.000.*Termasuk Lin Merak Rp3\.000/);
+  await p.locator('#o details.r > summary').first().click();
+  assert.match(await p.textContent('#o'), /Pindah KA di Rangkasbitung/);
+  await p.clock.setFixedTime(at('07:10:30', '2026-12-28'));
+  await p.click('#mn [data-m="vp"]');
+  await p.waitForSelector('.mt');
+  await p.locator('#mpf [data-l="L"]').click();
+  await p.waitForTimeout(600);
+  const m = p.locator('.mt[data-no="358"]');
+  const a = await m.boundingBox();
+  const box = await p.locator('#mpbox').boundingBox();
+  assert.ok(a.x > box.x && a.x < box.x + box.width, 'peta tidak bergeser ke Lin Merak');
+  await p.clock.setFixedTime(at('07:16:30', '2026-12-28'));
+  await p.waitForTimeout(100);
+  await p.clock.runFor(2000);
+  await p.waitForTimeout(400);
+  const b = await m.boundingBox();
+  assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 3, 'kereta Lin Merak tidak bergerak');
+  await p.context().close();
+});
+
+await check(
+  'Lin Bandara: ditemukan dengan sebutan umum, hanya ditawarkan untuk bandara',
+  async () => {
+    const p = await fresh('13:30:00', '2026-12-28');
+    await p.click('#b');
+    await p.fill('#pkq', 'soetta');
+    await p.locator('#pkl [data-c="BST"]').click();
+    await p.click('#go');
+    await p.waitForSelector('#o details.r');
+    assert.match(await p.textContent('#s'), /Tidak ada KA langsung/);
+    assert.match(await p.textContent('#sum'), /tiket Lin Bandara/);
+    await p.goto(server.url + '#r=MRI-DU');
+    await p.waitForSelector('#o details.r');
+    assert.doesNotMatch(await p.textContent('#o'), /KA 8\d\d\/8\d\d/);
+    await p.context().close();
+  },
+);
 
 await check('tidak ada error konsol atau pelanggaran CSP', async () => {
   assert.deepEqual(errors, []);

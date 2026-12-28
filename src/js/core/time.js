@@ -25,6 +25,10 @@ export function nowF(now = new Date()) {
 export const dm = (m) =>
   m > 59 ? ((m / 60) | 0) + ' jam' + (m % 60 ? ' ' + (m % 60) + ' menit' : '') : m + ' menit';
 
+// Durasi singkat ("1 j 27 mnt") untuk tempat sempit; bentuk panjangnya dipakai untuk pembaca layar.
+export const dms = (m) =>
+  m > 59 ? ((m / 60) | 0) + ' j' + (m % 60 ? ' ' + (m % 60) + ' mnt' : '') : m + ' mnt';
+
 // Batas hari operasi: sebelum pukul 03.00, KA yang masih berjalan adalah milik hari sebelumnya.
 export const DAY_CUT = 180;
 

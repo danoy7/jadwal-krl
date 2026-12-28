@@ -1,7 +1,7 @@
 // Logika papan keberangkatan per stasiun (tanpa DOM, sehingga bisa diuji).
 import { N, LK, THR } from './data.js';
-import { fm, dm } from './time.js';
-import { STL } from './trips.js';
+import { fm, dm, dms } from './time.js';
+import { serves } from './trips.js';
 import { dist, fare } from './fare.js';
 
 // Semua KA yang berangkat (bukan berakhir) dari stasiun o, urut jam.
@@ -22,7 +22,7 @@ export function departures(o, trips) {
       thr: nx ? { no: nx.no, dst: N[nx.st[nx.st.length - 1][0]] } : null,
       ls: t.st
         .slice(i + 1)
-        .filter((z) => z[1] == null && STL[z[0]]) // Gambir selalu dilewati, tidak perlu diingatkan
+        .filter((z) => z[1] == null && serves(t.line, z[0])) // Gambir selalu dilewati, tidak perlu diingatkan
         .map((z) => N[z[0]]),
     });
   });
@@ -60,7 +60,7 @@ export function rowStatus(depMin, nf) {
   const dd = Math.ceil(depMin - nf);
   if (depMin <= nf) return ['now', 'Berangkat'];
   if (dd <= 3) return ['sg', 'Segera'];
-  return ['', 'dalam ' + (dd < 60 ? dd + ' menit' : dm(dd))];
+  return ['', 'dalam ' + (dd < 60 ? dd + ' menit' : dms(dd))];
 }
 
 // Beberapa KA berikutnya per kelompok. n = menit hari operasi (lihat opMin), nf = n + detik.

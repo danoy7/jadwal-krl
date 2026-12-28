@@ -124,13 +124,13 @@ function overview(H) {
       .filter((d) => d.periods[0].hw)
       .sort((a, b) => b.periods[0].hw.n - a.periods[0].hw.n)[0];
     const p = v && v.periods[0];
-    return [k, p ? Math.round(p.hw.n / 3) : null, v, p];
+    return [k, p ? p.hw.n / 3 : null, v, p];
   });
   const max = Math.max(...rows.map((r) => r[1] || 0));
   return `<div class="ov"><div class="ovh"><b role="heading" aria-level="3">${DAY == 'K' ? 'KA per Jam pada Jam Sibuk Pagi' : 'KA per Jam pada Pagi Hari'}</b><small>Pukul 06.00–09.00, di stasiun paling ramai tiap lin. Makin panjang batangnya, makin sering KA datang.</small></div>${rows
     .map(
       ([k, v, , p]) =>
-        `<button type="button" class="ovr" data-open="${k}"><span class="ovn">${ico(k, 'xs')}<span>${esc(LINES[k].short)}</span></span><span class="ovt"><i style="--w:${v ? ((v / max) * 100).toFixed(1) : 0}%;--lc:${LINES[k].color}"></i></span><b>${v ? v + ' KA/jam' : '–'}<small>${p ? 'tiap ' + p.hw.avg + ' menit' : ''}</small></b></button>`,
+        `<button type="button" class="ovr" data-open="${k}"><span class="ovn">${ico(k, 'xs')}<span>${esc(LINES[k].short)}</span></span><span class="ovt"><i style="--w:${v ? ((v / max) * 100).toFixed(1) : 0}%;--lc:${LINES[k].color}"></i></span><b>${v ? (v < 1 ? '< 1' : Math.round(v)) + ' KA/jam' : H[k][0].trips + ' KA/hari'}<small>${p ? 'tiap ' + p.hw.avg + ' menit' : 'tiap arah'}</small></b></button>`,
     )
     .join(
       '',

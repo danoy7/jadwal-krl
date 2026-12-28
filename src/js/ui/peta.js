@@ -12,11 +12,11 @@ const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 // Stasiun yang namanya tetap tampil saat peta diperkecil.
 const BOLD = new Set(
   ['TNG', 'DU', 'THB', 'KPB', 'JAKK', 'TPK', 'MRI', 'JNG', 'BKS', 'CKR'].concat(
-    ['CTA', 'DP', 'BOO', 'NMO', 'SRP', 'RK'], // ujung lin dan stasiun besar di luar pusat kota
+    ['CTA', 'DP', 'BOO', 'NMO', 'SRP', 'RK', 'BST', 'SG', 'CLG', 'MER'], // ujung lin dan stasiun besar di luar pusat kota
   ),
 );
 
-const FARL = new Set(['TNG', 'TPK', 'THB', 'BKS', 'CKR', 'DP', 'BOO', 'RK']); // tampil juga dari jauh
+const FARL = new Set(['TNG', 'TPK', 'THB', 'BKS', 'CKR', 'DP', 'BOO', 'RK', 'BST', 'SG', 'MER']); // tampil juga dari jauh
 // Letak nama: kiri atau bawah titik bila di kanan akan menimpa tetangganya.
 const LBL = {
   JAKK: 'lf',
@@ -95,8 +95,8 @@ function drawMap() {
     minZoom: 9,
     maxZoom: 18,
     maxBounds: [
-      [-6.95, 105.9],
-      [-5.85, 107.5],
+      [-6.95, 105.75],
+      [-5.75, 107.5],
     ],
     maxBoundsViscosity: 0.8,
   }).setView([-6.2, 106.835], tight ? 12 : 13);
@@ -112,6 +112,7 @@ function drawMap() {
   tiles.on('tileerror', () => ($('mpe').hidden = false));
 
   // Petak yang dipakai dua lin digambar berlapis: lin pertama lebih tebal, berikutnya di atasnya.
+  // Garis Lin Bandara dibuat tipis di sana agar warna lin KRL tetap dominan.
   const seg = {};
   for (const p of Object.values(PAT))
     p.st.slice(1).forEach((b, i) => {
@@ -123,7 +124,7 @@ function drawMap() {
     [...ls].forEach((line, i) => {
       const el = L.polyline(pts, {
         color: lc(line),
-        weight: ls.size > 1 ? 9 - i * 5 : 5,
+        weight: ls.size < 2 ? 5 : i ? (line == 'A' ? 2 : 4) : 9,
         opacity: 0.9,
         interactive: false,
       }).addTo(MAP);
@@ -132,7 +133,7 @@ function drawMap() {
   }
   for (const [c, at] of Object.entries(MGEO.stations)) {
     const on = STL[c] || [];
-    const air = (TRN[c] || []).includes('A') ? modeIco('A', 'xs') : '';
+    const air = on.length > 1 && on.includes('A') ? ico('A', 'xs') : '';
     const open = on.length
       ? () => {
           showStation(c);
@@ -200,13 +201,17 @@ $('mpf').addEventListener('click', (e) => {
       x.setAttribute('aria-pressed', MPF.has(x.dataset.l));
     });
   for (const { line, el } of MLN) el.setStyle({ opacity: MPF.has(line) ? 0.9 : 0.15 });
+  // Lin yang dipilih di luar layar (mis. Lin Merak): peta digeser agar seluruh jalurnya terlihat.
+  const el = MLN.filter((x) => MPF.has(x.line)).map((x) => x.el);
+  if (el.length && !el.some((x) => MAP.getBounds().intersects(x.getBounds())))
+    MAP.fitBounds(window.L.featureGroup(el).getBounds(), { padding: [24, 24] });
   mapUpd();
 });
 $('mlg').innerHTML =
   `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st"/></svg>Stasiun</span>` +
   `<span class="k-tr">${krlSvg}KA berjalan (ukuran ilustrasi)</span>` +
   `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st fd"/></svg>Pudar: tidak dilayani</span>` +
-  `<span>${modeIco('A', 'xs')}Transit KA Bandara</span>`;
+  `<span>${ico('A', 'xs')}Transit Lin Bandara</span>`;
 
 async function mapUpd() {
   if ($('vp').hidden) return;

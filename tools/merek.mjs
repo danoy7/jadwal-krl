@@ -27,7 +27,7 @@ await shot(
   <div style="flex:none;width:280px;line-height:0">${svg}</div>
   <div><div style="font-size:76px;font-weight:800;line-height:1.08;letter-spacing:-.02em">Jadwal Commuter Line Jabodetabek</div>
   <div style="font-size:35px;line-height:1.35;margin-top:24px">Cari KRL berikutnya, lengkap dengan tempat pindahnya.</div>
-  <div style="font-size:26px;margin-top:28px;opacity:.92">5 lin · Gapeka 2026 · Aplikasi tidak resmi</div></div>
+  <div style="font-size:26px;margin-top:28px;opacity:.92">7 lin · Gapeka 2026 · Aplikasi tidak resmi</div></div>
   <div style="position:absolute;inset:auto 0 0;height:18px;display:flex">${lines.map((l) => `<i style="flex:1;background:${l.color}"></i>`).join('')}</div></div>`,
   'public/og.png',
 );

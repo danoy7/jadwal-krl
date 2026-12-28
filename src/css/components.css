@@ -47,6 +47,10 @@
 .nxl b {
   color: var(--hl);
 }
+.nxl small {
+  display: block;
+  font-size: var(--f-xs);
+}
 .shr {
   display: inline-flex;
   align-items: center;

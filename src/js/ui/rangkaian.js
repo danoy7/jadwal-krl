@@ -43,7 +43,8 @@ function inks() {
 
 // Satu kereta, menghadap ke kanan, titik tengah di (0, 0). end: 1 kepala, -1 ekor, 0 tengah.
 // Badan perak dengan garis warna lin di kedua sisi; muka kabin berwarna lin.
-function drawCar(g, l, w, color, end, no) {
+// loco: lokomotif, badan berwarna lin dengan kabin di kedua ujung dan tanpa pantograf.
+function drawCar(g, l, w, color, end, no, loco, hauled) {
   const h = w / 2;
   const box = (x, y, bw, bh, r, fill) => {
     g.beginPath();
@@ -60,6 +61,16 @@ function drawCar(g, l, w, color, end, no) {
   const x0 = -l / 2 + (end < 0 ? face : 0);
   const x1 = l / 2 - (end > 0 ? face : 0);
   const side = Math.max(0.8, w * 0.15);
+  if (loco) {
+    if (w < 6) return;
+    box(-l * 0.22, -h * 0.55, l * 0.44, h * 1.1, c * 0.5, TINK.ac); // kisi mesin
+    for (const e of [-1, 1])
+      box(e * l * 0.34 - l * 0.04, -h * 0.66, l * 0.08, h * 1.32, 0, TINK.gelap);
+    if (w >= 8)
+      for (const y of [-h * 0.5, h * 0.5])
+        box(l / 2 - w * 0.2, y - w * 0.09, w * 0.16, w * 0.18, w * 0.05, TINK.lampu);
+    return;
+  }
   box(x0, -h + side, x1 - x0, w - 2 * side, c * 0.5, TINK.atap);
   if (w < 6) return;
   if (w >= 9) {
@@ -75,7 +86,7 @@ function drawCar(g, l, w, color, end, no) {
       }
     }
     // Pantograf di sebagian kereta
-    if (!end && no % 3 == 1) {
+    if (!end && !hauled && no % 3 == 1) {
       const cx = (x0 + x1) / 2;
       const d = l * 0.1;
       g.beginPath();
@@ -182,7 +193,9 @@ function drawTrains() {
       g.save();
       g.translate(x, y);
       g.rotate(r);
-      drawCar(g, l, w, color, !i ? 1 : i == cars.length - 1 ? -1 : 0, i);
+      const hauled = p.t.line == 'L'; // ditarik lokomotif, jadi keretanya tanpa kabin
+      const end = !i ? 1 : i == cars.length - 1 && !hauled ? -1 : 0;
+      drawCar(g, l, w, color, end, i, hauled && !i, hauled);
       g.restore();
     });
   }

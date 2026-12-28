@@ -52,14 +52,30 @@ const evDate = () => (DAY == autoDay() ? viewDate() : '');
 const nowTrips = () => (VDATE ? forDay(T, dayType(), opDate()) : TK);
 let TK = forDay(T, DAY, evDate());
 let TCK = forDay(TC, DAY, evDate());
-let NET = network([...TK, ...TCK]);
+// Lin bertiket khusus (KA Bandara) hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu;
+// selain itu penumpang KRL akan diarahkan ke kereta yang tiketnya berbeda.
+const useful = (a, b) => (t) =>
+  !LINES[t.line].only || [a, b].some((c) => STL[c].length == 1 && STL[c][0] == t.line);
+const NETS = new Map(); // jaringan pencarian per susunan lin, dibuat saat diperlukan
+function netOf(a, b) {
+  const ok = useful(a, b);
+  const key = LK.filter((k) => ok({ line: k })).join('');
+  if (!NETS.has(key)) NETS.set(key, network([...TK, ...TCK].filter(ok)));
+  return NETS.get(key);
+}
+// Dari ujung Lin Merak dan Lin Bandara sebagian stasiun butuh lebih dari 3 KA. Terbanyak 5: ke JIS,
+// yang hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu.
+const legsFor = (a, b) =>
+  [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].fare !== undefined)
+    ? { legs: [1, 2, 3, 4, 5] }
+    : {};
 const DAYCB = [];
 function setDay(d) {
   DAY = d;
   DAYAUTO = d == autoDay();
   TK = forDay(T, d, evDate());
   TCK = forDay(TC, d, evDate());
-  NET = network([...TK, ...TCK]);
+  NETS.clear();
   DAYCB.forEach((f) => f());
 }
 function setDate(iso) {
@@ -89,7 +105,7 @@ const dots = (c) =>
   stl(c)
     .map((k) => ico(k, 'sm'))
     .join('');
-// Ikon layanan lain (MRT, LRT, KA Bandara).
+// Ikon layanan lain (MRT, LRT).
 const modes = (c) => (TRN[c] || []).map((m) => modeIco(m, 'sm')).join('');
 // Lintas KRL lain di stasiun c (penanda tempat pindah), selain lintas `own`.
 const otherLines = (c, own) =>
@@ -98,7 +114,7 @@ const otherLines = (c, own) =>
     .map((k) => ico(k, 'xs'))
     .join('');
 // Layanan lain di stasiun c, dengan nama yang terbaca (bukan hanya ikon huruf):
-// "Terhubung (C) Lin Cikarang (A) KA Bandara". Ini info stasiun, bukan perintah pindah; perintahnya
+// "Terhubung (C) Lin Cikarang (M) MRT Jakarta". Ini info stasiun, bukan perintah pindah; perintahnya
 // hanya dari goChip, untuk KA berikutnya pada rute. Nama moda dipendekkan, mis. "MRT Jakarta".
 const modeChips = (c) => {
   const seen = new Set();
@@ -125,10 +141,13 @@ const goChip = (t) =>
 // Kode stasiun peta resmi, mis. "B9 · C13".
 const scode = (c) => {
   const m = MCODE[c] || {};
-  return stl(c)
-    .map((k) => m[k])
-    .filter(Boolean)
-    .join(' · ');
+  // Stasiun tanpa nomor di peta resmi memakai kode stasiunnya, mis. BST dan MER.
+  return (
+    stl(c)
+      .map((k) => m[k])
+      .filter(Boolean)
+      .join(' · ') || c
+  );
 };
 const tnum = (m) => `<b class="tn">${fm(m)}</b>`;
 const trainDst = (t) => (t.legs ? N[t.legs[1].st[t.legs[1].st.length - 1][0]] : dst(t));

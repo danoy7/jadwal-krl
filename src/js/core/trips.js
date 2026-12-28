@@ -77,6 +77,10 @@ export const STL = (() => {
   return o;
 })();
 
+// Lin ini memang melayani stasiun c. KA Bandara melintasi banyak stasiun KRL tanpa pernah berhenti;
+// yang seperti itu tidak perlu disebut "tidak berhenti".
+export const serves = (k, c) => !!STL[c] && STL[c].includes(k);
+
 // Semua stasiun yang dilayani, urut A-Z (Gambir tidak termasuk karena selalu Ls).
 export const ALFA = Object.keys(STL).sort((x, y) => N[x].localeCompare(N[y], 'id'));
 
@@ -100,7 +104,7 @@ export function lineStations(k, pat = PAT) {
     }
     out.push(...miss);
   }
-  return out.filter((c) => STL[c]);
+  return out.filter((c) => serves(k, c));
 }
 
 // Bagian lintas untuk ditampilkan: rute utama (pola dengan KA terbanyak) lalu cabang-cabangnya.
@@ -130,5 +134,5 @@ export function lineSections(k, pat = PAT, trips = T) {
       i = j;
     }
   }
-  return out.map((x) => ({ ...x, st: x.st.filter(([c]) => STL[c]) }));
+  return out.map((x) => ({ ...x, st: x.st.filter(([c]) => serves(k, c)) }));
 }
