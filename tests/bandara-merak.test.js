@@ -32,7 +32,7 @@ test('semua stasiun tersambung ke Merak lewat Rangkasbitung, pergi dan pulang', 
 });
 
 test('semua stasiun KRL tersambung ke bandara paling banyak dengan 4 KA', () => {
-  for (const c of ALFA.filter((x) => x != 'BST' && STL[x].join('') != 'L'))
+  for (const c of ALFA.filter((x) => x != 'BST' && !['L', 'W'].includes(STL[x].join(''))))
     for (const [a, b] of [
       [c, 'BST'],
       ['BST', c],

@@ -40,7 +40,7 @@ src/
     data.js  time.js  trips.js  fare.js  route.js  board.js  position.js  validate.js  escape.js
   js/ui/                lapisan tampilan: util, picker, cari, stasiun, peta, lintas, nav
   css/                  base (token), components, board, map, skin, pemberitahuan, daftar-lin, cards, wide, mendatar, huruf-besar
-tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara dan Lin Merak), geo.py (jalur rel dari OSM), layout.py (peta skematik lama), merek.mjs (ikon dan gambar pratinjau)
+tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), geo.py (jalur rel dari OSM), layout.py (peta skematik lama), merek.mjs (ikon dan gambar pratinjau)
 docs/                   panduan-merek.md
 public/                 manifest, ikon, og.png (pratinjau tautan), sw.js (kill-switch)
 scripts/                build.js, headers.js, serve.js
@@ -79,11 +79,11 @@ Server lokal melepas `upgrade-insecure-requests` dari CSP karena Safari memaksa 
 python3 -I tools/extract.py Jadwal.pdf /tmp/raw.json     # butuh pdfplumber
 cp src/data/jadwal.json /tmp/lama.json
 python3 -I tools/convert.py /tmp/raw.json src/data/jadwal.json /tmp/lama.json
-python3 -I tools/lin-tambahan.py Basoetta.pdf Merak.pdf src/data/jadwal.json   # Lin Bandara dan Lin Merak
+python3 -I tools/lin-tambahan.py Basoetta.pdf Merak.pdf Wilayah_2.pdf src/data/jadwal.json   # Lin Bandara, Merak, dan Walahar
 npm test && npm run build
 ```
 
-Lin Bandara (`A`) dan Lin Merak (`L`) punya PDF dan tata letak sendiri. `convert.py` tidak membawanya, jadi `lin-tambahan.py` selalu dijalankan sesudahnya. Stasiun KRL yang dilintasi KA Bandara dicatat `Ls` agar jalurnya di peta mengikuti rel; aplikasi tidak menyebutnya sebagai stasiun yang dilewati (`serves` di `trips.js`). Di `lines`, `fare` berarti lin itu memakai tiket sendiri (angka = tarif tetap, 0 = tarif khusus yang tidak dihitung), dan `only` berarti lin itu hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu.
+Lin Bandara (`A`), Lin Merak (`L`), dan Lin Walahar (`W`, PDF "Wilayah 2") punya PDF dan tata letak sendiri. `convert.py` tidak membawanya, jadi `lin-tambahan.py` selalu dijalankan sesudahnya. Stasiun KRL yang dilintasi KA Bandara dicatat `Ls` agar jalurnya di peta mengikuti rel; aplikasi tidak menyebutnya sebagai stasiun yang dilewati (`serves` di `trips.js`). Di `lines`, `fare` berarti lin itu memakai tiket sendiri (angka = tarif tetap, 0 = tarif khusus yang tidak dihitung), `fares` memuat tarif KA yang berbeda (KA Jatiluhur), dan `only` berarti lin itu hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu.
 
 `extract.py` membaca posisi setiap jam di halaman dan memetakannya ke kolom stasiun terdekat, sehingga sel kosong (stasiun yang tidak dilalui) tidak menggeser data. `convert.py` memeriksa jam tidak mundur, relasi cocok dengan stasiun awal/akhir, dan setiap ruas punya jarak. Bila jumlah KA berubah, sesuaikan angka di `tests/data.test.js`, `tests/build.test.js`, dan `tests/boot.test.js`.
 

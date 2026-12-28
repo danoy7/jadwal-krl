@@ -63,7 +63,7 @@ function netOf(a, b) {
   if (!NETS.has(key)) NETS.set(key, network([...TK, ...TCK].filter(ok)));
   return NETS.get(key);
 }
-// Dari ujung Lin Merak dan Lin Bandara sebagian stasiun butuh lebih dari 3 KA. Terbanyak 5: ke JIS,
+// Dari ujung Lin Merak, Lin Walahar, dan Lin Bandara sebagian stasiun butuh lebih dari 3 KA. Terbanyak 5: ke JIS,
 // yang hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu.
 const legsFor = (a, b) =>
   [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].fare !== undefined)
@@ -158,6 +158,9 @@ const tags = (t) => {
   (t.legs ? t.legs.map((x) => x.no) : [t.no]).forEach((n) => NT[n] && c.push(NT[n]));
   return c.length ? `<div class="tg">${c.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
 };
+
+// Nama arah yang panjang boleh turun baris setelah garis miring.
+const lab = (x) => esc(x).replaceAll('/', '/<wbr>');
 
 // Teks kaki setiap tampilan.
 document

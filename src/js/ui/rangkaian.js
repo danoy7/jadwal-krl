@@ -193,7 +193,7 @@ function drawTrains() {
       g.save();
       g.translate(x, y);
       g.rotate(r);
-      const hauled = p.t.line == 'L'; // ditarik lokomotif, jadi keretanya tanpa kabin
+      const hauled = HAULED.has(p.t.line); // ditarik lokomotif, jadi keretanya tanpa kabin
       const end = !i ? 1 : i == cars.length - 1 && !hauled ? -1 : 0;
       drawCar(g, l, w, color, end, i, hauled && !i, hauled);
       g.restore();

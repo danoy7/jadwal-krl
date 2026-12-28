@@ -1,8 +1,8 @@
-"""Tambahkan Lin Bandara (A) dan Lin Merak (L) dari PDF KAI Commuter ke src/data/jadwal.json.
+"""Tambahkan Lin Bandara (A), Lin Merak (L), dan Lin Walahar (W) dari PDF KAI Commuter ke src/data/jadwal.json.
 
-Pemakaian: python3 -I tools/lin-tambahan.py <bandara.pdf> <merak.pdf> src/data/jadwal.json
-Tata letak kedua PDF ini berbeda dari jadwal KRL (tools/extract.py). Jalankan setelah tools/convert.py;
-baris lama kedua lin diganti seluruhnya.
+Pemakaian: python3 -I tools/lin-tambahan.py <bandara.pdf> <merak.pdf> <walahar.pdf> src/data/jadwal.json
+Tata letak ketiga PDF ini berbeda dari jadwal KRL (tools/extract.py). Jalankan setelah tools/convert.py;
+baris lama ketiga lin diganti seluruhnya.
 """
 import json
 import re
@@ -17,11 +17,16 @@ LINES = {
           "route": "Manggarai/Bogor – Bandara Soekarno-Hatta", "fare": 0, "only": True},
     "L": {"name": "Lin Merak", "short": "Merak", "icon": "LM", "color": "#00A651",
           "route": "Rangkasbitung – Merak", "fare": 3000},
+    # fares: tarif KA yang berbeda dari tarif linnya (diisi dari PDF: KA bernama Jatiluhur).
+    "W": {"name": "Lin Walahar", "short": "Walahar", "icon": "LW", "color": "#7A3E9D",
+          "route": "Cikarang – Cikampek/Purwakarta", "fare": 4000, "fares": {}},
 }
 STATIONS = {
     "BST": "Bandara Soekarno-Hatta", "JBU": "Jambu Baru", "CT": "Catang", "CKL": "Cikeusal",
     "WLT": "Walantaka", "SG": "Serang", "KRA": "Karangantu", "TOJB": "Tonjong Baru",
     "CLG": "Cilegon", "KEN": "Krenceng", "MER": "Merak",
+    "LMB": "Lemah Abang", "KDH": "Kedunggedeh", "KW": "Karawang", "KLI": "Klari",
+    "KOS": "Kosambi", "DWN": "Dawuan", "CKP": "Cikampek", "CBR": "Cibungur", "PWK": "Purwakarta",
 }
 # Panjang rel antarstasiun (km) menurut OpenStreetMap.
 KM = [
@@ -36,17 +41,30 @@ KM = [
     ["TOJB", "CLG", 7.71],
     ["CLG", "KEN", 3.61],
     ["KEN", "MER", 10.2],
+    ["CKR", "LMB", 4.17],
+    ["LMB", "KDH", 8.97],
+    ["KDH", "KW", 5.93],
+    ["KW", "KLI", 7.08],
+    ["KLI", "KOS", 3.88],
+    ["KOS", "DWN", 6.95],
+    ["DWN", "CKP", 3.19],
+    ["CKP", "CBR", 7.6],
+    ["CBR", "PWK", 11.4],
 ]
 # Stasiun yang dilalui KA Bandara; yang tidak ada di tabel PDF dilewati tanpa berhenti (Ls).
 AIR = ("BOO CLT BJD CTA DP DPB POC UI UP LNA TNT PSM PSMB DRN CW TEB MRI SUD SUDB THB DU GRG PSG TKO "
        "BOI RW KDS PI BPR BST").split()
 AIR_STOPS = ["BOO", "DPB", "MRI", "SUDB", "DU", "RW", "BPR", "BST"]  # kolom PDF, BNI City = SUDB
 MRK = "RK JBU CT CKL WLT SG KRA TOJB CLG KEN MER".split()
+WLH = "CKR LMB KDH KW KLI KOS DWN CKP CBR PWK".split()
+JATILUHUR = 3000
 PATTERNS = {
     "A1": {"line": "A", "dir": "Bandara Soekarno-Hatta", "st": AIR},
     "A2": {"line": "A", "dir": "Manggarai/Bogor", "st": AIR[::-1]},
     "L1": {"line": "L", "dir": "Merak", "st": MRK},
     "L2": {"line": "L", "dir": "Rangkasbitung", "st": MRK[::-1]},
+    "W1": {"line": "W", "dir": "Cikampek/Purwakarta", "st": WLH},
+    "W2": {"line": "W", "dir": "Cikarang", "st": WLH[::-1]},
 }
 TIME = re.compile(r"^\d\d:\d\d$")
 
@@ -114,10 +132,36 @@ def merak(path):
     return rows
 
 
-def main(fa, fm, dst):
+def walahar(path):
+    """Satu halaman, dua tabel. KA Jatiluhur hanya sampai Cikampek: dua sel stasiunnya kosong."""
+    rows, jatiluhur = [], []
+    with pdfplumber.open(path) as pdf:
+        (page,) = pdf.pages
+        for ws in lines_of(page.extract_words()):
+            txt = [w["text"] for w in ws]
+            if not any(TIME.match(t) for t in txt):
+                continue
+            no, name, rel = txt[1], txt[4], txt[5]
+            toks = txt[6:]
+            assert re.match(r"^3[78]\d$", no) and all(TIME.match(t) or t == "Ls" for t in toks), txt
+            assert name in ("Walahar", "Jatiluhur") and (name == "Jatiluhur") == ("Cikampek" in rel), txt
+            pat = "W1" if rel.startswith("Cikarang-") else "W2"
+            st = PATTERNS[pat]["st"]
+            a, b = (next(c for c, n in {**STATIONS, "CKR": "Cikarang"}.items() if n == x) for x in rel.split("-"))
+            assert len(toks) == st.index(b) - st.index(a) + 1, txt
+            check(no, [t for t in toks if t != "Ls"])
+            rows.append(" ".join([no, pat, a] + [t.replace(":", "") for t in toks]))
+            if name == "Jatiluhur":
+                jatiluhur.append(no)
+    return rows, jatiluhur
+
+
+def main(fa, fm, fw, dst):
     d = json.load(open(dst))
     a, wd = bandara(fa)
     m = merak(fm)
+    w, jat = walahar(fw)
+    LINES["W"]["fares"] = {n: JATILUHUR for n in jat}
     old = {r.split()[0] for r in d["rows"] if r.split()[1][0] in LINES}
     d["lines"] = {**{k: v for k, v in d["lines"].items() if k not in LINES}, **LINES}
     d["stations"].update(STATIONS)
@@ -125,7 +169,8 @@ def main(fa, fm, dst):
     have = {frozenset(e[:2]) for e in KM}
     d["distance"] = [e for e in d["distance"] if frozenset(e[:2]) not in have] + KM
     d["weekdayOnly"] = sorted([n for n in d["weekdayOnly"] if n not in old] + wd)
-    d["rows"] = [r for r in d["rows"] if r.split()[0] not in old] + a + m
+    d["rows"] = [r for r in d["rows"] if r.split()[0] not in old] + a + m + w
+    d["notes"] = {**{k: v for k, v in d["notes"].items() if k not in old}, **{n: "Commuter Line Jatiluhur" for n in jat}}
     nos = [r.split()[0] for r in d["rows"]]
     assert len(nos) == len(set(nos)), "nomor KA ganda"
     pairs = {frozenset(e[:2]) for e in d["distance"]}
@@ -133,8 +178,8 @@ def main(fa, fm, dst):
         for x, y in zip(p["st"], p["st"][1:]):
             assert frozenset((x, y)) in pairs, ("jarak belum ada", k, x, y)
     json.dump(d, open(dst, "w"), ensure_ascii=False, indent=2)
-    print("Bandara", len(a), "KA, hanya hari kerja", len(wd), "| Merak", len(m), "KA | semua", len(nos))
+    print("Bandara", len(a), "KA, hanya hari kerja", len(wd), "| Merak", len(m), "KA | Walahar", len(w), "KA | semua", len(nos))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

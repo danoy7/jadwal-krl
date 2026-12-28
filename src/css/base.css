@@ -166,12 +166,6 @@ select {
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
-.hi i {
-  font-style: normal;
-  font-size: var(--f-md);
-  font-weight: 500;
-  opacity: var(--o-samar);
-}
 .thb {
   margin-left: auto;
   border: 1px solid color-mix(in srgb, var(--on) 45%, transparent);
@@ -405,9 +399,6 @@ input[type='time'] {
   }
   .hi b {
     font-size: min(var(--f-xl), 8vw);
-  }
-  .hi i {
-    font-size: var(--f-xs);
   }
   .lg {
     width: 44px;

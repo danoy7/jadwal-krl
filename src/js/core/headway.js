@@ -95,10 +95,15 @@ export function lineHeadway(trips, line, at) {
       arrive,
       trips: d.length,
       counted: mins.length,
+      times: mins,
       first: mins[0],
       last: mins[mins.length - 1],
       hours: hourly(mins),
-      periods: PERIODS.map((p) => ({ ...p, hw: headway(mins, p.from, p.to) })),
+      periods: PERIODS.map((p) => ({
+        ...p,
+        hw: headway(mins, p.from, p.to),
+        n: mins.filter((m) => m >= p.from && m < p.to).length,
+      })),
       rel: relations(d, ref, arrive),
     };
   });

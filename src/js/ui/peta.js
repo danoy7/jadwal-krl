@@ -12,11 +12,25 @@ const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 // Stasiun yang namanya tetap tampil saat peta diperkecil.
 const BOLD = new Set(
   ['TNG', 'DU', 'THB', 'KPB', 'JAKK', 'TPK', 'MRI', 'JNG', 'BKS', 'CKR'].concat(
-    ['CTA', 'DP', 'BOO', 'NMO', 'SRP', 'RK', 'BST', 'SG', 'CLG', 'MER'], // ujung lin dan stasiun besar di luar pusat kota
+    ['CTA', 'DP', 'BOO', 'NMO', 'SRP', 'RK', 'BST', 'SG', 'CLG', 'MER', 'KW', 'CKP', 'PWK'], // ujung lin dan stasiun besar di luar pusat kota
   ),
 );
 
-const FARL = new Set(['TNG', 'TPK', 'THB', 'BKS', 'CKR', 'DP', 'BOO', 'RK', 'BST', 'SG', 'MER']); // tampil juga dari jauh
+const FARL = new Set([
+  'TNG',
+  'TPK',
+  'THB',
+  'BKS',
+  'CKR',
+  'DP',
+  'BOO',
+  'RK',
+  'BST',
+  'SG',
+  'MER',
+  'KW',
+  'PWK',
+]); // tampil juga dari jauh
 // Letak nama: kiri atau bawah titik bila di kanan akan menimpa tetangganya.
 const LBL = {
   JAKK: 'lf',
@@ -26,6 +40,7 @@ const LBL = {
   MRI: 'lf',
   AK: 'lf',
   TNG: 'lf',
+  PWK: 'lf',
   MTR: 'dn',
 };
 
@@ -96,7 +111,7 @@ function drawMap() {
     maxZoom: 18,
     maxBounds: [
       [-6.95, 105.75],
-      [-5.75, 107.5],
+      [-5.75, 107.85],
     ],
     maxBoundsViscosity: 0.8,
   }).setView([-6.2, 106.835], tight ? 12 : 13);
@@ -201,7 +216,7 @@ $('mpf').addEventListener('click', (e) => {
       x.setAttribute('aria-pressed', MPF.has(x.dataset.l));
     });
   for (const { line, el } of MLN) el.setStyle({ opacity: MPF.has(line) ? 0.9 : 0.15 });
-  // Lin yang dipilih di luar layar (mis. Lin Merak): peta digeser agar seluruh jalurnya terlihat.
+  // Lin yang dipilih di luar layar (mis. Lin Merak dan Lin Walahar): peta digeser agar seluruh jalurnya terlihat.
   const el = MLN.filter((x) => MPF.has(x.line)).map((x) => x.el);
   if (el.length && !el.some((x) => MAP.getBounds().intersects(x.getBounds())))
     MAP.fitBounds(window.L.featureGroup(el).getBounds(), { padding: [24, 24] });

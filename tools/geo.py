@@ -2,7 +2,7 @@
 """Membuat src/data/geo.json: koordinat stasiun dan jalur rel dari OpenStreetMap (lisensi ODbL).
 
 Pakai: python3 -I tools/geo.py <stasiun.json> <rel.json> src/data/jadwal.json src/data/geo.json
-Kedua berkas pertama adalah hasil Overpass (https://overpass-turbo.eu), kotak -6.75,106.1,-6.05,107.25:
+Kedua berkas pertama adalah hasil Overpass (https://overpass-turbo.eu), kotak -6.75,105.95,-5.9,107.55:
   stasiun: [out:json];(node[railway~"^(station|halt)$"]({{bbox}});way[railway=station]({{bbox}}););out center tags;
   rel    : [out:json];way[railway=rail][!service]({{bbox}});out geom tags;
 """

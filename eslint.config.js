@@ -109,6 +109,7 @@ const core = [
   'dist',
   'fare',
   'tripFare',
+  'HAULED',
   'rp',
   'direct',
   'markSlower',
