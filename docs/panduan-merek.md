@@ -1,11 +1,12 @@
-# Panduan Merek: Jadwal KRL Jabodetabek
+# Panduan Merek: Jadwal Commuter Line Jabodetabek
 
 ## Nama dan janji
 
-- Nama lengkap: **Jadwal KRL Jabodetabek**. Nama pendek (di bawah ikon ponsel): **Jadwal KRL**.
+- Nama lengkap: **Jadwal Commuter Line Jabodetabek**. Nama pendek (di bawah ikon ponsel): **Jadwal KRL**.
 - Janji: "Cari KRL berikutnya, lengkap dengan tempat pindahnya."
 - Keterangan wajib di Bantuan dan pratinjau tautan: "Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter."
-- Jangan memakai logo KAI atau KAI Commuter, dan jangan menamai aplikasi "Commuter Line".
+- Jangan memakai logo KAI atau KAI Commuter. Karena nama aplikasi memuat "Commuter Line" (keputusan pemilik,
+  28 Desember 2026), keterangan "Aplikasi tidak resmi" wajib tetap terlihat.
 
 ## Gaya bahasa
 
@@ -43,6 +44,10 @@ langsung, token mati, dan pasangan warna yang kontrasnya kurang.
 | `--ungu`          | `#6a4cc7`             | Lencana "Paling dekat" dengan jam tiba                        |
 
 Satu makna satu warna: pemberitahuan Penting berwarna `--warn` di spanduk maupun di daftarnya.
+
+Pengumuman bertema: isi `"theme": "bts"` di `pemberitahuan.json` untuk warna ungu konser BTS
+(`--bts-1` `#b37eb5`, `--bts-2` `#a27eac`, `--bts-3` `#9b6c9a`, `--bts-4` `#87588e`, `--bts-5` `#5f2568`). Teks hanya
+memakai atau berada di atas `--bts-4` dan `--bts-5`; tiga warna yang lebih muda untuk hiasan.
 
 Warna lin hanya untuk informasi lin, bukan hiasan atau status: Bogor `#E21F26`, Cikarang `#27AAE1`,
 Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`. Sebagian terlalu terang untuk

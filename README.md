@@ -1,4 +1,4 @@
-# Jadwal KRL Jabodetabek
+# Jadwal Commuter Line Jabodetabek
 
 > Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter.
 
@@ -103,7 +103,7 @@ Cara memperbarui (tidak ada menu pengelola; semua lewat deploy berkas):
 
 Isi (`body`): tiap baris menjadi paragraf; baris berawalan `- ` menjadi daftar. Untuk acara dengan KLB, isi
 `"event"` dengan nama acara di `jadwal.json` (mis. `"KLB Konser BTS"`): tanggal dan jam KA ditampilkan
-otomatis, jadi tidak perlu diketik ulang.
+otomatis, jadi tidak perlu diketik ulang. `"theme": "bts"` memberi warna ungu konser BTS.
 
 Contoh satu butir di dalam `items`:
 

@@ -34,6 +34,8 @@ test('validasi menolak isian berbahaya atau salah', () => {
   assert.throws(() => validateNotice({ ...ok, from: '2026-12-10', until: '2026-12-01' }, LK));
   assert.throws(() => validateNotice({ ...ok, from: '10/12/2026' }, LK));
   assert.throws(() => validateNotice({ ...ok, event: 'Tidak Ada' }, LK, ['KLB']), /acara/);
+  assert.throws(() => validateNotice({ ...ok, theme: 'lain' }, LK), /tema/);
+  assert.equal(validateNotice({ ...ok, theme: 'bts' }, LK).theme, 'bts');
   assert.throws(() => validateNotices({ items: [ok, ok] }, LK), /ganda/);
   assert.throws(() => validateNotices({ items: {} }, LK));
   // Markup tetap teks biasa (ditampilkan lewat esc), tidak ditolak.

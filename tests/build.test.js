@@ -91,9 +91,9 @@ test('pemberitahuan.json ikut ke dist dengan nama tetap dan tidak di-cache lama'
 test('identitas: satu nama, warna manifest sama dengan aplikasi, dan pratinjau tautan lengkap', () => {
   const m = JSON.parse(readFileSync(dist('manifest.webmanifest'), 'utf8'));
   const css = readFileSync(new URL('../src/css/base.css', import.meta.url), 'utf8');
-  assert.equal(m.name, 'Jadwal KRL Jabodetabek');
+  assert.equal(m.name, 'Jadwal Commuter Line Jabodetabek');
   assert.ok(html.includes(`<title>${m.name}`) && html.includes(`og:title" content="${m.name}"`));
-  assert.ok(!html.includes('Jadwal Commuter Line'));
+  assert.ok(!html.includes('Jadwal KRL Jabodetabek'));
   assert.ok(
     css.includes(`--pri: ${m.theme_color};`) && css.includes(`--bg: ${m.background_color};`),
   );
@@ -176,7 +176,7 @@ test('kontras token: teks minimal 4,5:1, batas kolom dan garis fokus minimal 3:1
     [4.5, 'tx', ['card', 'bg', 'soft', 'yel']],
     [4.5, 'mu', ['card', 'bg', 'soft']],
     [4.5, 'hl', ['card', 'bg', 'soft']],
-    [4.5, 'on', ['pri', 'hd1', 'hd2', 'ok', 'warn', 'bad', 'ungu']],
+    [4.5, 'on', ['pri', 'hd1', 'hd2', 'ok', 'warn', 'bad', 'ungu', 'bts-4', 'bts-5']],
     [3, 'bdk', ['card', 'bg']],
   ])
     for (const b of on)

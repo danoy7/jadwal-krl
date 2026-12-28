@@ -363,7 +363,7 @@ function showSummary(a, b) {
 // Bagikan tautan rute: lembar berbagi di ponsel, atau salin ke papan klip.
 async function share() {
   const url = location.href;
-  const title = `Jadwal KRL ${N[ca()]} → ${N[cb()]}`;
+  const title = `Jadwal Commuter Line ${N[ca()]} → ${N[cb()]}`;
   if (navigator.share) {
     try {
       await navigator.share({ title, text: title, url });

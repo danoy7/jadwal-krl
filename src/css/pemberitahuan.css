@@ -333,3 +333,46 @@
   font-weight: 700;
   color: var(--tx);
 }
+
+/* ===== Tema konser BTS: lima ungu berurutan sebagai pita, ungu tua untuk teks ===== */
+.tm-bts {
+  --nc: var(--bts-5);
+  --pita: linear-gradient(
+    90deg,
+    var(--bts-1) 0 20%,
+    var(--bts-2) 20% 40%,
+    var(--bts-3) 40% 60%,
+    var(--bts-4) 60% 80%,
+    var(--bts-5) 80%
+  );
+}
+.nbn.tm-bts {
+  background-image: var(--pita), linear-gradient(110deg, var(--bts-5), var(--bts-4));
+  background-position: bottom, center;
+  background-repeat: no-repeat;
+  background-size:
+    100% 6px,
+    100% 100%;
+  padding-bottom: 16px;
+}
+.nbn.lama.tm-bts {
+  background-image: linear-gradient(110deg, var(--bts-5), var(--bts-4));
+  background-size: 100% 100%;
+  padding-bottom: 4px;
+}
+.nt.tm-bts {
+  background-image: var(--pita);
+  background-repeat: no-repeat;
+  background-size: 100% 6px;
+  padding-top: 20px;
+}
+.tm-bts h3,
+.tm-bts .ntj {
+  color: var(--bts-5);
+}
+.tm-bts .ntl {
+  background: color-mix(in srgb, var(--bts-1) 14%, var(--card));
+}
+.tm-bts .ntl li {
+  border-color: color-mix(in srgb, var(--bts-2) 38%, var(--card));
+}

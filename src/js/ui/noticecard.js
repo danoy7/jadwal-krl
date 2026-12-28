@@ -2,6 +2,7 @@
 const NLV_IC = { info: 'i', penting: '!', gangguan: '⚠' };
 
 const nLines = (n) => n.lines.map((k) => ico(k, 'xs')).join('');
+const nTheme = (n) => (n.theme ? ' tm-' + n.theme : '');
 const nEvent = (n) => EV.find((e) => e.name == n.event);
 const nWhen = (n) =>
   nEvent(n)
@@ -46,5 +47,5 @@ const nPart = (x) =>
 function nCard(n) {
   const [first, ...rest] = bodyParts(n.body).map(nPart);
   const trips = nTrips(n);
-  return `<article class="nt lv-${n.level}"><div class="nth"><span class="nlv"><i aria-hidden="true">${NLV_IC[n.level]}</i>${esc(LEVELS[n.level])}</span>${trips ? '' : `<span class="ics">${nLines(n)}</span>`}</div><h3>${esc(n.title)}</h3>${nWhen(n) ? `<p class="nwh">${IC.cal}${esc(nWhen(n))}</p>` : ''}${first || ''}${trips ? `<p class="ntk">Jam berangkat dari stasiun awal</p>${trips}` : ''}${rest.join('')}</article>`;
+  return `<article class="nt lv-${n.level}${nTheme(n)}"><div class="nth"><span class="nlv"><i aria-hidden="true">${NLV_IC[n.level]}</i>${esc(LEVELS[n.level])}</span>${trips ? '' : `<span class="ics">${nLines(n)}</span>`}</div><h3>${esc(n.title)}</h3>${nWhen(n) ? `<p class="nwh">${IC.cal}${esc(nWhen(n))}</p>` : ''}${first || ''}${trips ? `<p class="ntk">Jam berangkat dari stasiun awal</p>${trips}` : ''}${rest.join('')}</article>`;
 }

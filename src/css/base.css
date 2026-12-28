@@ -18,6 +18,12 @@
   --warn: #9c4f00; /* penting, KA terakhir, tidak berhenti */
   --bad: #d23434; /* gangguan, salah, hapus */
   --ungu: #6a4cc7; /* paling dekat dengan jam tiba */
+  /* tema pengumuman konser BTS; teks hanya di atas 4 dan 5, sisanya hiasan */
+  --bts-1: #b37eb5;
+  --bts-2: #a27eac;
+  --bts-3: #9b6c9a;
+  --bts-4: #87588e;
+  --bts-5: #5f2568;
 
   /* ---- 2. Menurut fungsi: diturunkan dari warna dasar ---- */
   --on: #fff; /* teks dan ikon di atas warna penuh */
@@ -391,7 +397,12 @@ input[type='time'] {
   color: var(--mu);
   margin-top: 6px;
 }
-@media (max-width: 380px) {
+/* Ponsel: judul dua baris, jadi hurufnya sedikit lebih kecil dan kepala dirapatkan */
+@media (max-width: 480px) {
+  .hd {
+    padding-top: calc(10px + env(safe-area-inset-top));
+    padding-bottom: 10px;
+  }
   .hi b {
     font-size: min(var(--f-xl), 8vw);
   }

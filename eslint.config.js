@@ -131,6 +131,7 @@ const core = [
   'headway',
   'lineHeadway',
   'LEVELS',
+  'THEMES',
   'noticeReq',
   'norm',
   'matchName',

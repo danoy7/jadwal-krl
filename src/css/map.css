@@ -66,8 +66,8 @@
 }
 #mpbox {
   /* seluruh bingkai beserta keterangannya muat di antara kepala halaman dan menu bawah */
-  height: clamp(260px, calc(100vh - 296px - var(--mnh)), 640px);
-  height: clamp(260px, calc(100dvh - 296px - var(--mnh)), 640px);
+  height: clamp(260px, calc(100vh - 308px - var(--mnh)), 640px);
+  height: clamp(260px, calc(100dvh - 308px - var(--mnh)), 640px);
   background: var(--soft);
   font: inherit;
 }

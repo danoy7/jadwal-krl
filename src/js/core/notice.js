@@ -7,6 +7,7 @@ export const LEVELS = {
   penting: 'Penting',
   gangguan: 'Gangguan',
 };
+export const THEMES = ['bts']; // warna khusus acara; lihat .tm-* di css/pemberitahuan.css
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^[a-z0-9-]{1,40}$/;
 // Tanpa karakter kendali selain baris baru.
@@ -30,6 +31,7 @@ export function validateNotice(n, lines = [], events = []) {
   if (!Array.isArray(ln) || ln.some((k) => !lines.includes(k))) bad('lintas ' + n.id);
   for (const k of ['from', 'until']) if (n[k] && !DATE.test(n[k])) bad(k + ' ' + n.id);
   if (n.event && !events.includes(n.event)) bad('acara ' + n.id);
+  if (n.theme && !THEMES.includes(n.theme)) bad('tema ' + n.id);
   if (n.from && n.until && n.until < n.from) bad('rentang tanggal ' + n.id);
   return {
     id: n.id,
@@ -38,6 +40,7 @@ export function validateNotice(n, lines = [], events = []) {
     body: (n.body || '').trim(),
     lines: ln,
     event: n.event || '',
+    theme: n.theme || '',
     from: n.from || '',
     until: n.until || '',
   };
