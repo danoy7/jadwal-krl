@@ -374,7 +374,7 @@ details.pre > summary {
 /* Ponsel: nama asal dan tujuan sebisanya satu baris agar sejajar */
 @media (max-width: 400px) {
   .route .sel b {
-    font-size: var(--f-lg);
+    font-size: min(var(--f-lg), 7vw);
   }
 }
 @media (max-width: 350px) {

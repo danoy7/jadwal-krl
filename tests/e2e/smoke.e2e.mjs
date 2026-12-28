@@ -813,6 +813,21 @@ await check('huruf browser 200%: tidak ada gulir mendatar atau tombol terpotong'
     if (m == 'vl') await q.click('#lns details.lnc > summary');
     assert.deepEqual(await bad(), [], m);
   }
+  // Huruf bawaan sebagian ponsel dan Linux lebih lebar daripada di Mac. Lebarnya disamakan di semua
+  // komputer dengan jarak antarhuruf: 0,56 em per huruf, selebar Verdana.
+  await q.evaluate(() => {
+    const g = document.createElement('canvas').getContext('2d');
+    const text = 'Jadwal KRL Jabodetabek Rangkasbitung';
+    g.font = '100px ' + getComputedStyle(document.body).fontFamily;
+    const add = Math.max(0, 0.56 - g.measureText(text).width / 100 / text.length);
+    const css = document.createElement('style');
+    css.textContent = `body * { letter-spacing: ${add}em !important }`;
+    document.head.append(css);
+  });
+  for (const m of ['vl', 'vs']) {
+    await q.click(`#mn [data-m="${m}"]`);
+    assert.deepEqual(await bad(), [], 'huruf lebar: ' + m);
+  }
   await big.close();
 });
 

@@ -154,7 +154,9 @@ select {
   min-width: 0;
 }
 .hi b {
-  font-size: var(--f-2xl);
+  /* setelan huruf besar atau huruf bawaan yang lebar: judul tidak melebihi layar */
+  font-size: min(var(--f-2xl), 9vw);
+  overflow-wrap: anywhere;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -309,10 +311,11 @@ main.booting > :not(#boot) {
   margin-bottom: 4px;
 }
 .sel b {
-  font-size: var(--f-xl);
+  font-size: min(var(--f-xl), 8vw);
   font-weight: 500;
   padding: 4px 0;
   overflow: hidden;
+  overflow-wrap: anywhere;
   text-overflow: ellipsis;
   white-space: normal;
   line-height: 1.2;
@@ -390,7 +393,7 @@ input[type='time'] {
 }
 @media (max-width: 380px) {
   .hi b {
-    font-size: var(--f-xl);
+    font-size: min(var(--f-xl), 8vw);
   }
   .hi i {
     font-size: var(--f-sm);

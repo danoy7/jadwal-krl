@@ -33,6 +33,17 @@ test('login benar: diteruskan ke halaman statis', async () => {
   assert.equal(await middleware(req(basic('admin', env.ADMIN_PASSWORD)), env), undefined);
 });
 
+test('sandi harus sama persis: awalan, tambahan, huruf besar, dan karakter nol ditolak', async () => {
+  const p = env.ADMIN_PASSWORD;
+  for (const x of [p.slice(0, -1), p + 'x', p + '\0', p.toUpperCase(), ' ' + p, ''])
+    assert.equal((await middleware(req(basic('admin', x)), env)).status, 401, JSON.stringify(x));
+  const e = { ADMIN_USER: 'pengelola', ADMIN_PASSWORD: 'sandi-é-panjang-ü' };
+  assert.equal(await middleware(req(basic(e.ADMIN_USER, e.ADMIN_PASSWORD)), e), undefined);
+  // Sandi di Vercel yang melebihi batas kiriman tidak boleh cocok dengan potongannya
+  const long = { ADMIN_USER: 'admin', ADMIN_PASSWORD: 'a'.repeat(1100) };
+  assert.equal((await middleware(req(basic('admin', 'a'.repeat(700))), long)).status, 401);
+});
+
 test('pengurai Basic menolak bentuk aneh', () => {
   assert.equal(parseBasic(''), null);
   assert.equal(parseBasic('Basic !!!'), null);

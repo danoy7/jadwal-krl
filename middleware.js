@@ -4,16 +4,24 @@
 //   ADMIN_PASSWORD  sandi, minimal 12 karakter
 // Bila belum diatur, halaman pengelola tertutup (503), bukan terbuka. Hanya jalur /pengelola yang
 // melewati middleware ini; aplikasi penumpang tetap statis dan dilayani langsung oleh CDN.
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 
 export const config = { matcher: ['/pengelola', '/pengelola/:path*'] };
 
 const MIN_PASSWORD = 12;
 const FAIL_DELAY_MS = 600; // memperlambat tebak-tebakan sandi
 
-// Pembandingan waktu-konstan: hash dulu agar panjang berbeda tidak membocorkan informasi.
-const digest = (s) => createHash('sha256').update(String(s), 'utf8').digest();
-const same = (a, b) => timingSafeEqual(digest(a), digest(b));
+// Pembandingan waktu-konstan: kedua teks disalin ke ruang berukuran sama, didahului panjangnya, agar
+// lama pembandingan tidak membocorkan panjang atau isi. Tidak perlu hash karena tidak ada yang disimpan.
+// Kiriman pengguna selalu lebih pendek dari ROOM (dibatasi parseBasic), jadi tidak pernah terpotong.
+const ROOM = 1024;
+const fixed = (s) => {
+  const b = Buffer.alloc(ROOM + 4);
+  b.writeUInt32BE(Buffer.byteLength(s, 'utf8'), 0);
+  b.write(s, 4, ROOM, 'utf8');
+  return b;
+};
+const same = (a, b) => timingSafeEqual(fixed(a), fixed(b));
 
 const plain = (status, text, extra = {}) =>
   new Response(text, {

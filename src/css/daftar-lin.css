@@ -11,6 +11,7 @@
 .ovh b,
 .lnc header b {
   display: block;
+  overflow-wrap: anywhere;
   font-size: var(--f-lg);
 }
 .ovh small,

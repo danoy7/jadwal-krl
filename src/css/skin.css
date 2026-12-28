@@ -130,6 +130,8 @@
   border-radius: var(--r-p);
   color: var(--mu);
   font-size: min(var(--f-xs), 3.4vw);
+  line-height: 1.2;
+  white-space: normal; /* turun baris hanya bila huruf ponsel terlalu lebar */
   font-weight: 600;
   box-shadow: none;
   background: transparent;
@@ -203,6 +205,7 @@
 }
 #tmk button {
   padding-inline: 4px;
+  font-size: min(var(--f-md), 4.6vw);
 }
 #tmk {
   grid-column: 1 / -1;
