@@ -1,81 +1,134 @@
-// Parsing Gapeka menjadi daftar perjalanan (T) dan rangkaian Full Racket (TC).
-import { N, PRE, SN, SQ, VM, VP, EX, BF, ROWS } from './data.js';
-import { mn } from './time.js';
+// Parsing Gapeka menjadi daftar perjalanan (T), perjalanan lanjutan tanpa pindah kereta (TC),
+// dan turunan jaringan: lintas yang singgah di tiap stasiun dan daftar stasiun terurut A-Z.
+import { N, PAT, LK, FR, THR, WD, EV, ROWS } from './data.js';
+import { mn, opMin } from './time.js';
 
-// Baris: "<no KA> <jenis M|P|N|Q> <stasiun awal> <jam...>"; "Ls" = KA tidak berhenti.
-export const parseTrips = (rows) =>
-  rows
-    .map((l) => l.trim())
-    .filter((l) => /^\S+\s+[MPNQ]\s/.test(l))
-    .map((l) => {
-      const p = l.split(/\s+/);
-      const seq = {
-        M: [...PRE, ...VM, 'KPB', 'JAKK'],
-        P: [...PRE, ...VP, 'KPB', 'JAKK'],
-        N: SN,
-        Q: SQ,
-      }[p[1]];
-      const i = seq.indexOf(p[2]);
-      let pv = -1;
-      return {
-        no: p[0],
-        ty: p[1],
-        via: 'MN'.includes(p[1]) ? 'via Manggarai' : 'via Pasar Senen',
-        st: p.slice(3).map((x, k) => {
-          if (x == 'Ls') return [seq[i + k], null];
-          let m = mn(x);
-          if (m < pv) m += 1440;
-          pv = m;
-          return [seq[i + k], m];
-        }),
-      };
-    });
+// Baris: "<no KA> <pola> <stasiun awal> <jam HHMM atau Ls ...>"; "Ls" = KA tidak berhenti.
+// Jam yang lebih kecil dari jam sebelumnya berarti lewat tengah malam (+1440). KA yang berangkat
+// sebelum pukul 03.00 juga milik hari operasi sebelumnya.
+export const parseTrips = (rows, pat = PAT) =>
+  rows.map((l) => {
+    const p = l.trim().split(/\s+/);
+    const P = pat[p[1]];
+    const i = P.st.indexOf(p[2]);
+    let pv = -1;
+    return {
+      no: p[0],
+      pat: p[1],
+      line: P.line,
+      dir: P.dir,
+      wd: WD.includes(p[0]),
+      fr: FR.includes(p[0]),
+      ev: EV.find((e) => e.trains.includes(p[0])) || null,
+      st: p.slice(3).map((x, k) => {
+        if (x == 'Ls') return [P.st[i + k], null];
+        let m = mn(x);
+        if (pv < 0) m = opMin(m);
+        else if (m < pv) m += 1440;
+        pv = m;
+        return [P.st[i + k], m];
+      }),
+    };
+  });
 
 export const T = parseTrips(ROWS);
 
-// Penumpang boleh naik di stasiun ini? KA tertentu baru melayani penumpang mulai stasiun tertentu.
-export const canBoard = (t, code) => {
-  const first = BF[t.no];
-  if (!first) return true;
-  return t.st.findIndex((s) => s[0] == code) >= t.st.findIndex((s) => s[0] == first);
-};
-
-export const dst = (t) => (t.ty == 'C' ? 'Kampung Bandan' : N[t.st[t.st.length - 1][0]]);
-
-export const partner = (t) => {
-  if (!/^(55|60)/.test(t.no) || ['6089', '6091', '6093'].includes(t.no)) return null;
-  const m = /^(\d{4})([A-Z]?)$/.exec(t.no);
-  if (!m) return null;
-  const n = +m[1];
-  if (EX[t.no]) return String(EX[t.no]);
-  // Nomor ganjil berpasangan dengan nomor berikutnya, akhiran huruf ikut (6057A dengan 6058A).
-  return n % 2 ? String(n + 1) + m[2] : null;
-};
-
-export const buildCombined = (trips) => {
+// Perjalanan gabungan: KA A tiba di stasiun akhir lalu rangkaian yang sama berangkat lagi
+// sebagai KA B (Full Racket di Kampung Bandan, atau Duri untuk lanjutan Tangerang).
+// Stasiun sambungan muncul dua kali: tiba (KA A) dan berangkat (KA B, ditandai 'dep').
+export function buildCombined(trips) {
+  const by = new Map(trips.map((t) => [t.no, t]));
   const out = [];
-  trips.forEach((t) => {
-    const k = t.ty == 'P' && /^60/.test(t.no) ? 'P' : t.ty == 'M' && /^55/.test(t.no) ? 'M' : '';
-    if (!k) return;
-    const pr = partner(t);
-    const u = trips.find((x) => x.no == pr && x.ty == (k == 'P' ? 'N' : 'Q'));
-    if (!u) return;
+  for (const [a, b] of Object.entries(THR)) {
+    const A = by.get(a);
+    const B = by.get(b);
+    if (!A || !B) continue;
     out.push({
-      k,
-      no: t.no + ' → ' + u.no,
-      ty: 'C',
-      via: 'via Pasar Senen',
-      rl: N[t.st[0][0]] + ' → Kampung Bandan → ' + N[u.st[u.st.length - 1][0]],
-      note:
-        'Tetap di kereta · lanjut KA ' +
-        u.no +
-        ' di Kampung Bandan · jeda ' +
-        (u.st[0][1] - t.st[t.st.length - 1][1]) +
-        ' menit',
-      st: [...t.st, [...u.st[0], 'dep'], ...u.st.slice(1)],
+      no: a + ' → ' + b,
+      legs: [A, B],
+      cut: A.st.length,
+      line: A.line,
+      dir: A.dir,
+      wd: A.wd || B.wd,
+      fr: A.fr || B.fr,
+      st: [...A.st, [...B.st[0], 'dep'], ...B.st.slice(1)],
     });
-  });
+  }
   return out;
-};
+}
 
 export const TC = buildCombined(T);
+
+// Saring KA menurut jenis hari: 'K' hari kerja, 'L' Sabtu/Minggu/libur (tanpa KA batal).
+// KLB hanya ikut bila `date` (tanggal hari operasi, YYYY-MM-DD) termasuk tanggal operasinya.
+export const forDay = (trips, day, date = '') =>
+  trips.filter((t) => (day != 'L' || !t.wd) && (!t.ev || t.ev.dates.includes(date)));
+
+export const last = (t) => t.st[t.st.length - 1];
+export const dst = (t) => N[last(t)[0]];
+
+// Lintas yang benar-benar berhenti di tiap stasiun (stasiun yang hanya dilintasi tidak dihitung).
+export const STL = (() => {
+  const m = {};
+  for (const t of T)
+    for (const [c, x] of t.st) if (x != null) (m[c] = m[c] || new Set()).add(t.line);
+  const o = {};
+  for (const c of Object.keys(m)) o[c] = LK.filter((k) => m[c].has(k));
+  return o;
+})();
+
+// Semua stasiun yang dilayani, urut A-Z (Gambir tidak termasuk karena selalu Ls).
+export const ALFA = Object.keys(STL).sort((x, y) => N[x].localeCompare(N[y], 'id'));
+
+// Stasiun perpindahan antar-lintas Commuter Line.
+export const HUBS = ALFA.filter((c) => STL[c].length > 1);
+
+// Urutan stasiun satu lintas (gabungan semua pola arah pertama; cabang disisipkan sebelum
+// stasiun pertemuannya), mis. Bogor: Nambo, Cibinong, Pondok Rajeg, Bogor, ..., Citayam, ...
+export function lineStations(k, pat = PAT) {
+  const ps = Object.values(pat).filter((p) => p.line == k);
+  const d = ps[0].dir;
+  const same = ps.filter((p) => p.dir == d).sort((x, y) => y.st.length - x.st.length);
+  const out = [...same[0].st];
+  for (const p of same.slice(1)) {
+    const miss = [];
+    for (const c of p.st) {
+      if (out.includes(c)) {
+        if (miss.length) out.splice(out.indexOf(c), 0, ...miss);
+        miss.length = 0;
+      } else miss.push(c);
+    }
+    out.push(...miss);
+  }
+  return out.filter((c) => STL[c]);
+}
+
+// Bagian lintas untuk ditampilkan: rute utama (pola dengan KA terbanyak) lalu cabang-cabangnya.
+// Cabang menyertakan stasiun pertemuan di ujungnya (ditandai j) agar jelas bergabung di mana.
+export function lineSections(k, pat = PAT, trips = T) {
+  const ps = Object.entries(pat).filter(([, p]) => p.line == k);
+  const d = ps[0][1].dir;
+  const cnt = (id) => trips.filter((t) => t.pat == id).length;
+  const same = ps.filter(([, p]) => p.dir == d).sort((x, y) => cnt(y[0]) - cnt(x[0]));
+  const seen = new Set(same[0][1].st);
+  const out = [{ main: true, st: same[0][1].st.map((c) => [c, false]) }];
+  for (const [, p] of same.slice(1)) {
+    const s = p.st;
+    let i = 0;
+    while (i < s.length) {
+      if (seen.has(s[i])) {
+        i++;
+        continue;
+      }
+      let j = i;
+      while (j < s.length && !seen.has(s[j])) j++;
+      const part = s.slice(i, j).map((c) => [c, false]);
+      if (i > 0) part.unshift([s[i - 1], true]);
+      if (j < s.length) part.push([s[j], true]);
+      part.forEach(([c]) => seen.add(c));
+      out.push({ main: false, st: part });
+      i = j;
+    }
+  }
+  return out.map((x) => ({ ...x, st: x.st.filter(([c]) => STL[c]) }));
+}

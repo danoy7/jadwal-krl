@@ -1,0 +1,125 @@
+/* ===== Layar lebar (laptop, tablet mendatar): menu dan isinya di kiri, peta tetap di kanan =====
+   Batas lebar harus sama dengan WIDE di js/ui/util.js. */
+@media (min-width: 1000px) {
+  :root {
+    --hh: min(4.875rem, 128px); /* tinggi kepala */
+    --nv: 96px; /* lebar menu */
+    --pn: 440px; /* lebar panel isi */
+  }
+  body {
+    overflow: hidden;
+  }
+  .hd {
+    height: var(--hh);
+    /* logo sejajar dengan tepi kiri kartu di panel isi */
+    padding: 12px 24px 12px calc(var(--nv) + 16px);
+  }
+  .hw {
+    max-width: none;
+  }
+  .hd .stripe {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    margin: 0;
+  }
+  #mn {
+    top: var(--hh);
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: var(--nv);
+    margin: 0;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 14px 8px;
+    border: 0;
+    border-right: 1px solid var(--bd);
+    border-radius: 0;
+    background: var(--card);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  #mn::before {
+    display: none;
+  }
+  #mn .on {
+    background: var(--pilih);
+  }
+  #mn button {
+    flex: none;
+    width: 100%;
+    min-height: 64px;
+    border-radius: var(--r-m);
+    font-size: min(var(--f-xs), 13px);
+  }
+  /* Peta selalu tampil, jadi menunya tidak perlu */
+  #mn [data-m='vp'],
+  #vp > .lnk {
+    display: none;
+  }
+  main {
+    position: fixed;
+    top: var(--hh);
+    bottom: 0;
+    left: var(--nv);
+    width: var(--pn);
+    max-width: none;
+    margin: 0;
+    padding: 16px 16px 28px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  #vp {
+    position: fixed;
+    top: var(--hh);
+    right: 0;
+    bottom: 0;
+    left: calc(var(--nv) + var(--pn));
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--bd);
+    background: var(--card);
+  }
+  #vp #mpf {
+    flex: none;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 10px 14px 0;
+  }
+  .mpw {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    border-radius: 0;
+  }
+  .mpx {
+    flex: 1;
+    min-height: 0;
+  }
+  #mpbox {
+    height: 100%;
+  }
+  #go {
+    bottom: 0;
+  }
+  .mpi {
+    bottom: 16px;
+    left: 16px;
+  }
+  /* Segitiga berdenyut pada KA yang sedang melaju */
+  .mt:not(.at) .ar {
+    animation: ar 1.6s ease-in-out infinite;
+  }
+}
+@keyframes ar {
+  50% {
+    opacity: var(--o-mati);
+  }
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { build } from '../scripts/build.js';
 import { CSP, SECURITY, cspHeader } from '../scripts/headers.js';
@@ -27,6 +27,8 @@ test('CSP: ketat, tanpa eval, inline hanya untuk gaya', () => {
   assert.match(h, /object-src 'none'/);
   assert.match(h, /base-uri 'none'/);
   assert.match(h, /connect-src 'self'/);
+  // Satu-satunya sumber luar: gambar ubin OpenStreetMap.
+  assert.deepEqual(h.match(/https?:[^ ;]+/g), ['https://tile.openstreetmap.org']);
   for (const [k, v] of Object.entries(CSP)) {
     if (k !== 'style-src') assert.ok(!v.includes("'unsafe-inline'"), k);
     assert.ok(!v.includes('*'), k);
@@ -61,12 +63,44 @@ test('kode aplikasi tidak memakai eval, new Function, document.write', () => {
   assert.ok(!/document\.write\s*\(/.test(js));
 });
 
-test('vercel.json di akar proyek: build, folder keluaran, dan header sinkron', async () => {
-  const { readFileSync } = await import('node:fs');
-  const { vercelJson } = await import('../scripts/headers.js');
+test('CSP & header tambahan: tanpa on*=, tanpa frame/plugin, upgrade ke HTTPS, HSTS', () => {
+  const h = cspHeader();
+  assert.match(h, /script-src-attr 'none'/);
+  assert.match(h, /frame-src 'none'/);
+  assert.match(h, /upgrade-insecure-requests/);
+  assert.match(SECURITY['Strict-Transport-Security'], /max-age=31536000/);
+  assert.equal(SECURITY['X-Frame-Options'], 'DENY');
+  assert.match(SECURITY['Permissions-Policy'], /camera=\(\).*geolocation=\(\)/);
+});
+
+test('security.txt (RFC 9116) tersedia dengan Contact dan Expires', () => {
+  const t = dist('.well-known/security.txt');
+  assert.match(t, /^Contact: https:\/\//m);
+  const exp = /^Expires: (.+)$/m.exec(t);
+  assert.ok(exp && new Date(exp[1]) > new Date());
+});
+
+test('tidak ada server, basis data, atau kueri SQL di aplikasi (SQL injection tidak berlaku)', () => {
+  const js = dist(r.name.js);
+  assert.ok(!/\b(SELECT|INSERT|UPDATE|DELETE)\s+(\*|INTO|FROM)\b/i.test(js));
+  // Semua permintaan jaringan hanya ke berkas statis milik sendiri.
+  const urls = [...js.matchAll(/fetch\(\s*["'`]([^"'`]+)/g)].map((m) => m[1]);
+  for (const u of urls) assert.ok(!/^https?:/i.test(u), u);
+  const vj = JSON.parse(dist('vercel.json'));
+  assert.ok(!vj.rewrites && !vj.functions, 'tidak ada fungsi server');
+  // Tidak ada kode server sama sekali: menu pengelola beserta middleware.js sudah dihapus.
+  for (const f of ['../middleware.js', '../dist/pengelola', '../src/pengelola.html'])
+    assert.ok(!existsSync(new URL(f, import.meta.url)), f);
+});
+
+test('vercel.json di akar repo sinkron dengan scripts/headers.js dan tanpa fungsi server', async () => {
+  const { rootVercelJson } = await import('../scripts/headers.js');
   const root = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
-  assert.equal(root, vercelJson(true));
-  const j = JSON.parse(root);
-  assert.equal(j.outputDirectory, 'dist');
-  assert.equal(j.buildCommand, 'npm run build');
+  assert.equal(root, rootVercelJson(), 'jalankan npm run build lalu commit vercel.json');
+  const vj = JSON.parse(root);
+  assert.equal(vj.outputDirectory, 'dist');
+  assert.equal(vj.buildCommand, 'npm run build');
+  assert.ok(!vj.rewrites && !vj.functions && !vj.redirects);
+  const keys = vj.headers[0].headers.map((x) => x.key);
+  for (const k of Object.keys(SECURITY)) assert.ok(keys.includes(k), k);
 });

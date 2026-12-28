@@ -1,0 +1,52 @@
+/* Layar sempit (atau panel kiri di laptop) dengan setelan huruf browser yang besar (mis. 375 px pada 200%): susunan
+   berkolom dipecah menjadi baris. Pada ukuran huruf bawaan aturan ini tidak pernah berlaku. */
+@media (max-width: 19rem), (min-width: 1000px) and (max-width: 55rem) {
+  .seg button {
+    overflow-wrap: anywhere;
+  }
+  .fbh b {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  /* Papan stasiun: jam dan status di baris pertama, tujuan di bawahnya */
+  .fbg {
+    display: none;
+  }
+  .fr1,
+  .tb > div,
+  .tr > summary {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .fr1 .dn,
+  .tb .dn {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .fr1 .stt {
+    grid-area: 1 / 2;
+  }
+  .tb > div > *:nth-child(3),
+  .tr > summary > *:nth-child(3) {
+    grid-area: 1 / 2;
+  }
+  /* Daftar Lin: nama lin satu baris penuh, lalu batang dan angkanya */
+  button.ovr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ovn {
+    grid-column: 1 / -1;
+  }
+  .hsel,
+  .hw4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hw4 > div + div {
+    border-left: 0;
+  }
+  .rel li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rel .rn {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+}

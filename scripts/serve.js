@@ -15,14 +15,17 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
   '.webmanifest': 'application/manifest+json',
 };
 
+// Server uji lokal. Meniru Vercel: header dari headers.js.
 export function startServer({ dir = join(root, 'dist'), port = 0, gzip = true } = {}) {
   const stats = {}; // jalur -> { n: jumlah permintaan, bytes: byte yang dikirim }
   const server = createServer((req, res) => {
     let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (path.endsWith('/')) path += 'index.html';
+    else if (!extname(path) && existsSync(join(dir, path, 'index.html'))) path += '/index.html';
     const file = normalize(join(dir, path));
     if (!file.startsWith(dir) || !existsSync(file) || !statSync(file).isFile()) {
       res.writeHead(404).end('tidak ditemukan');

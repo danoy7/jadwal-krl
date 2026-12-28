@@ -1,0 +1,164 @@
+// ===== Utilitas bersama lapisan tampilan =====
+const $ = (id) => document.getElementById(id);
+const LS = {
+  get(k, d) {
+    try {
+      const v = localStorage.getItem('jkrl_' + k);
+      return v ? JSON.parse(v) : d;
+    } catch (e) {
+      return d;
+    }
+  },
+  set(k, v) {
+    try {
+      localStorage.setItem('jkrl_' + k, JSON.stringify(v));
+    } catch (e) {}
+  },
+};
+// Fitur "Simpan rute" sudah dihapus: bersihkan sisa data lamanya dari perangkat.
+try {
+  localStorage.removeItem('jkrl_fav');
+} catch (e) {}
+
+// Layar lebar: menu di kiri dan peta selalu tampil di kanan (css/wide.css). Yang bergulir adalah
+// <main>, bukan halaman.
+const WIDE = matchMedia('(min-width: 1000px)');
+const scroller = () => (WIDE.matches ? document.querySelector('main') : document.scrollingElement);
+
+// Riwayat browser: tiap pindah menu dan pemilih stasiun mendapat satu entri, sehingga tombol Kembali
+// di ponsel bekerja seperti yang diharapkan. Bingkai tertentu menolak riwayat; aplikasi tetap jalan.
+let VIEW = 'vc'; // menu yang sedang tampil
+let HOK = true; // riwayat bisa dipakai
+function histPush(extra) {
+  try {
+    history.pushState({ v: VIEW, ...extra }, '');
+  } catch (e) {
+    HOK = false;
+  }
+  return HOK;
+}
+
+// Jenis hari aktif ('K' hari kerja, 'L' Sabtu/Minggu/libur) dan data turunannya.
+let DAY = dayType();
+let DAYAUTO = true; // jenis hari mengikuti tanggal (belum diganti pengguna)
+let VDATE = ''; // tanggal yang dipilih pengguna; '' = hari ini
+const viewDate = () => VDATE || opDate();
+const autoDay = () => typeOf(viewDate());
+// Jadwal yang dilihat benar-benar berlaku hari ini: baru hitung mundur dan posisi KA bermakna.
+const isToday = () => !VDATE && DAY == dayType();
+// KLB hanya tampil bila jenis harinya sesuai dengan tanggal yang dilihat.
+const evDate = () => (DAY == autoDay() ? viewDate() : '');
+// Papan keberangkatan dan peta selalu tentang saat ini, walau pencarian memakai tanggal lain.
+const nowTrips = () => (VDATE ? forDay(T, dayType(), opDate()) : TK);
+let TK = forDay(T, DAY, evDate());
+let TCK = forDay(TC, DAY, evDate());
+let NET = network([...TK, ...TCK]);
+const DAYCB = [];
+function setDay(d) {
+  DAY = d;
+  DAYAUTO = d == autoDay();
+  TK = forDay(T, d, evDate());
+  TCK = forDay(TC, d, evDate());
+  NET = network([...TK, ...TCK]);
+  DAYCB.forEach((f) => f());
+}
+function setDate(iso) {
+  VDATE = isIso(iso) && iso > opDate() ? iso : '';
+  setDay(autoDay());
+}
+// Dini hari sebelum pukul 03.00 masih jadwal malam sebelumnya, jadi sebutannya ikut bergeser.
+const dayNames = () => (nowMin() < DAY_CUT ? ['Malam Ini', 'Hari Ini'] : ['Hari Ini', 'Besok']);
+const dateTxt = (iso) => `${weekday(iso)}, ${fdate(iso)}`;
+const dateShort = (iso) => dateTxt(iso).replace(/ \d{4}$/, '');
+
+// Kode stasiun yang sah (milik sendiri, bukan warisan prototipe seperti "__proto__").
+const isSt = (c) => typeof c === 'string' && Object.hasOwn(STL, c);
+const lc = (k) => LINES[k].color;
+// Ikon layanan: lingkaran bercincin warna dengan huruf (B, C, R, T, TP, A, M, S, BK, CB).
+const icoRaw = (txt, color, title, cls = '') =>
+  `<span class="ic${txt.length > 1 ? ' w2' : ''}${cls ? ' ' + cls : ''}" style="--c:${color}" title="${esc(title)}" aria-label="${esc(title)}">${esc(txt)}</span>`;
+const ico = (k, cls) => icoRaw(LINES[k].icon, lc(k), LINES[k].name, cls);
+const modeIco = (m, cls) => icoRaw(m, LNM[m][0], LNM[m][1] + ' (' + LNM[m][2] + ')', cls);
+// Label lintas: ikon + nama pendek.
+const pill = (k, full) =>
+  `<span class="lp">${ico(k)}<span>${esc(full ? LINES[k].name : LINES[k].short)}</span></span>`;
+// Ikon lintas KRL yang singgah di stasiun.
+// Lin yang ditampilkan sebagai ikon di stasiun (tanpa yang disembunyikan di transit.json).
+const stl = (c) => (STL[c] || []).filter((k) => !(HIDEL[c] || []).includes(k));
+const dots = (c) =>
+  stl(c)
+    .map((k) => ico(k, 'sm'))
+    .join('');
+// Ikon layanan lain (MRT, LRT, KA Bandara).
+const modes = (c) => (TRN[c] || []).map((m) => modeIco(m, 'sm')).join('');
+// Lintas KRL lain di stasiun c (penanda tempat pindah), selain lintas `own`.
+const otherLines = (c, own) =>
+  stl(c)
+    .filter((k) => k != own)
+    .map((k) => ico(k, 'xs'))
+    .join('');
+// Layanan lain di stasiun c, dengan nama yang terbaca (bukan hanya ikon huruf):
+// "Terhubung (C) Lin Cikarang (A) KA Bandara". Ini info stasiun, bukan perintah pindah; perintahnya
+// hanya dari goChip, untuk KA berikutnya pada rute. Nama moda dipendekkan, mis. "MRT Jakarta".
+const modeChips = (c) => {
+  const seen = new Set();
+  return (TRN[c] || [])
+    .map((m) => {
+      const nm = LNM[m][1].replace(/ Lin .*$/, '');
+      if (seen.has(nm)) return '';
+      seen.add(nm);
+      return `<span class="xc">${modeIco(m, 'xs')}${esc(nm)}</span>`;
+    })
+    .join('');
+};
+const xferChips = (c, own) => {
+  const out =
+    stl(c)
+      .filter((k) => k != own)
+      .map((k) => `<span class="xc">${ico(k, 'xs')}Lin ${esc(LINES[k].short)}</span>`)
+      .join('') + modeChips(c);
+  return out ? `<span class="xl">Terhubung</span>${out}` : '';
+};
+// Turun untuk pindah: hanya KA berikutnya pada rute ini.
+const goChip = (t) =>
+  `<span class="xl">Pindah ke</span><span class="xc">${ico(t.line, 'xs')}Lin ${esc(LINES[t.line].short)} · KA ${esc(t.no)}</span>`;
+// Kode stasiun peta resmi, mis. "B9 · C13".
+const scode = (c) => {
+  const m = MCODE[c] || {};
+  return stl(c)
+    .map((k) => m[k])
+    .filter(Boolean)
+    .join(' · ');
+};
+const tnum = (m) => `<b class="tn">${fm(m)}</b>`;
+const trainDst = (t) => (t.legs ? N[t.legs[1].st[t.legs[1].st.length - 1][0]] : dst(t));
+const legLines = (t) => (t.legs ? [...new Set(t.legs.map((x) => x.line))] : [t.line]);
+const tags = (t) => {
+  const c = [];
+  if (t.legs) c.push('Tetap di Kereta');
+  // KA lanjutan (fr tanpa pasangan) tidak diberi label: bagi penumpang, itu KA biasa.
+  if (t.wd) c.push('Hanya Hari Kerja');
+  if (t.ev) c.push(t.ev.name);
+  (t.legs ? t.legs.map((x) => x.no) : [t.no]).forEach((n) => NT[n] && c.push(NT[n]));
+  return c.length ? `<div class="tg">${c.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
+};
+
+// Teks kaki setiap tampilan.
+document
+  .querySelectorAll('[data-foot]')
+  .forEach(
+    (e) =>
+      (e.innerHTML = `<p>Jadwal Gapeka 2026${EFF ? `, berlaku sejak ${esc(EFF)}` : ''}. Gangguan dan keterlambatan hari ini tidak tampil di sini; periksa di <a href="https://www.kci.id/" target="_blank" rel="noopener">kci.id</a> atau akun @commuterline. Aplikasi tidak resmi.</p>`),
+  );
+document
+  .querySelectorAll('[data-upd]')
+  .forEach(
+    (e) => (e.textContent = (EFF ? 'berlaku sejak ' + EFF + ', ' : '') + 'versi berkas ' + INFO),
+  );
+$('stripe').innerHTML = LK.map((k) => `<i style="--c:${lc(k)}"></i>`).join('');
+// Daftar ikon layanan di Bantuan.
+$('hl').innerHTML =
+  LK.map((k) => `<span class="i">${ico(k, 'sm')}${esc(LINES[k].name)}</span>`).join('') +
+  Object.keys(LNM)
+    .map((m) => `<span class="i">${modeIco(m, 'sm')}${esc(LNM[m][1])}</span>`)
+    .join('');
