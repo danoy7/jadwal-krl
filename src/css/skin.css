@@ -25,29 +25,6 @@
   margin-top: 0;
 }
 
-/* Saring lin di pemilih stasiun: kisi rapi 2 kolom, rata kiri */
-@media (min-width: 560px) {
-  #pkf {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-#pkf button {
-  justify-content: flex-start;
-  gap: 6px;
-  padding: 8px 10px;
-  min-width: 0;
-  font-size: var(--f-md);
-  white-space: nowrap;
-}
-@media (max-width: 359px) {
-  #pkf button {
-    padding: 8px 6px;
-  }
-}
-#pkf button .ic {
-  flex: none;
-}
-
 /* Perjalanan yang kalah (berangkat lebih awal tapi tidak tiba lebih cepat): tetap tampil, diredupkan */
 .r.hid {
   --lc: var(--bd) !important;
@@ -63,6 +40,23 @@
   font-size: var(--f-md);
   line-height: 1.35;
   color: var(--tx);
+}
+/* Saran keberangkatan di atas kartu: seluruh barisnya tombol */
+.sar {
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  margin-bottom: 8px;
+  border: 0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sar span {
+  flex: 1;
+}
+.sar .chv {
+  transform: rotate(-45deg);
 }
 .hidn b {
   color: var(--hl);
@@ -131,7 +125,7 @@
   padding: 4px 2px;
   border-radius: var(--r-p);
   color: var(--mu);
-  font-size: min(var(--f-xs), 3.4vw);
+  font-size: min(var(--f-xs), max(12px, 3.4vw));
   line-height: 1.2;
   white-space: normal; /* turun baris hanya bila huruf ponsel terlalu lebar */
   font-weight: 500;
@@ -476,7 +470,7 @@ li.more .si {
 }
 .sti .kd.satu {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
 }
 .sti .kd b {
@@ -601,13 +595,15 @@ li.more .si {
 /* ===== Peta ===== */
 
 /* Saring lin: satu baris yang bisa digeser, agar peta mendapat tempat lebih */
-#mpf {
+#mpf,
+#pkf {
   display: flex;
   flex-wrap: wrap;
   padding: 4px 0;
   border-bottom: 1px solid var(--bd);
 }
-#mpf button {
+#mpf button,
+#pkf button {
   flex: 1 0 24px;
   display: grid;
   place-items: center;
@@ -626,15 +622,97 @@ li.more .si {
 #mpf button:first-child {
   display: none;
 }
-#mpf button.on {
+#mpf button.on,
+#pkf button.on {
   background: var(--pilih);
   color: var(--hl);
 }
-#mpf.sebagian button:not(.on) .ic {
+/* Nama lin ditampilkan: tiap pilihan mendapat kolom sendiri */
+.nl {
+  display: none;
+}
+#mpf.nama,
+#pkf.nama {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  padding: 4px 6px;
+}
+#mpf.nama button,
+#pkf.nama button {
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 8px;
+  padding: 0 8px;
+}
+.nama .nl {
+  display: block;
+}
+.nlb[aria-expanded='true'] .chv {
+  transform: rotate(-135deg);
+}
+.mkey .nlb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: -14px 0 -14px auto; /* bidang sentuh 44 px tanpa menambah tinggi baris */
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--hl);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+#mpf.sebagian button:not(.on) .ic,
+#pkf.sebagian button:not(.on) .ic {
   opacity: var(--o-mati);
 }
 
+/* Tombol kecil: stasiun terdekat, dan kembali ke semua lin */
+#pka {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+}
+#pka button,
+#mpa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-p);
+  background: var(--soft);
+  color: var(--hl);
+  font-size: var(--f-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+#mpa {
+  position: absolute;
+  z-index: var(--z-info);
+  top: 10px;
+  left: 10px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+#pka[hidden],
+#pka button[hidden],
+#mpa[hidden] {
+  display: none;
+}
+
 /* Bilah atas peta: jumlah KA + keterangan perkiraan */
+.mpbar {
+  gap: 10px;
+}
+.mpc {
+  min-width: 0;
+  white-space: normal;
+}
 .mpc b {
   color: var(--tx);
   font-weight: 700;
@@ -657,7 +735,7 @@ li.more .si {
 .mkey > span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 .mkey svg {
   width: 20px;
@@ -676,6 +754,12 @@ li.more .si {
 #dts,
 #dtl {
   margin-bottom: 10px;
+}
+#dt {
+  margin-top: 4px;
+}
+#dte {
+  scroll-margin-bottom: calc(var(--mnh) + 10px);
 }
 #dts {
   display: grid;

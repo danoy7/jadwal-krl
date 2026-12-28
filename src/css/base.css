@@ -210,7 +210,7 @@ select {
 }
 .hw {
   position: relative;
-  max-width: 640px;
+  max-width: 608px; /* sama dengan lebar isi <main>, supaya judul sejajar dengan kartu */
   margin: 0 auto;
   min-height: 46px;
   display: flex;
@@ -257,6 +257,18 @@ main {
 }
 main.booting > :not(#boot) {
   display: none !important;
+}
+/* Sinyal lemah sampai berkas aplikasinya pun belum tiba: petunjuk ini tidak memerlukan skrip */
+#boot:not(.bootErr)::after {
+  content: 'Koneksi lambat? Muat ulang halaman ini jika terlalu lama.';
+  display: block;
+  visibility: hidden;
+  animation: lambat 1ms 10s forwards;
+}
+@keyframes lambat {
+  to {
+    visibility: visible;
+  }
 }
 .bootErr {
   background: var(--card);
@@ -307,14 +319,6 @@ main.booting > :not(#boot) {
   color: var(--on);
   font-weight: 600;
   box-shadow: none;
-}
-.seg.wrap {
-  flex-wrap: wrap;
-}
-.seg.wrap button {
-  flex: 1 1 auto;
-  padding: 8px 10px;
-  font-size: var(--f-md);
 }
 .seg.sm {
   margin: 0;
@@ -420,7 +424,9 @@ input {
   width: 100%;
   font-size: var(--f-lg); /* di bawah 16px, iPhone memperbesar halaman saat kolom disentuh */
 }
-input[type='time'] {
+/* Tanpa appearance: none, kolom tanggal di iPhone lebih lebar daripada kartunya */
+input[type='time'],
+input[type='date'] {
   min-width: 0;
   max-width: 100%;
   -webkit-appearance: none;
@@ -446,6 +452,12 @@ input[type='time'] {
   font-size: var(--f-xs);
   color: var(--mu);
   margin-top: 6px;
+}
+.dayn:empty {
+  margin: 0;
+}
+input::-webkit-date-and-time-value {
+  text-align: left;
 }
 /* Ponsel: huruf judul sedikit lebih kecil dan kepala dirapatkan */
 @media (max-width: 480px) {
@@ -571,8 +583,7 @@ input[type='time'] {
   gap: 6px 14px;
   margin-top: 4px !important;
 }
-.lgd .i,
-.lgd2 .i {
+.lgd .i {
   display: inline-flex;
   align-items: center;
   gap: 6px;

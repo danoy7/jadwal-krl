@@ -3,7 +3,7 @@
 @media (min-width: 1000px) {
   :root {
     --hh: min(4.875rem, 128px); /* tinggi kepala */
-    --nv: 96px; /* lebar menu */
+    --nv: 104px; /* lebar menu */
     --pn: 440px; /* lebar panel isi */
   }
   body {
@@ -51,12 +51,13 @@
   #mn button {
     flex: none;
     width: 100%;
-    min-height: 64px;
+    min-height: 66px; /* cukup untuk dua baris, jadi tingginya tetap sama */
     border-radius: var(--r-m);
     font-size: min(var(--f-xs), 13px);
   }
   /* Peta selalu tampil, jadi menunya tidak perlu */
   #mn [data-m='vp'],
+  #mpa,
   #vp > .lnk {
     display: none;
   }

@@ -28,11 +28,25 @@ VW.forEach((v) =>
   }),
 );
 
+// Bantuan dan Pemberitahuan dibuka dari sebuah tombol: fokusnya pindah ke judul halaman, lalu kembali ke
+// tombol itu saat ditutup, sehingga pengguna papan ketik dan pembaca layar tidak kehilangan tempat.
+const isSub = (v) => v == 'vn' || v == 'vh';
+let OPENER = null;
+document.querySelectorAll('#vn .vt, #vh .vt').forEach((x) => (x.tabIndex = -1));
+function moveFocus(m, from, byBack) {
+  if (isSub(m)) $(m).querySelector('.vt').focus({ preventScroll: true });
+  else if (isSub(from) && byBack)
+    (OPENER?.isConnected ? OPENER : $('nban').querySelector('.nbn'))?.focus({
+      preventScroll: true,
+    });
+}
+
 // byBack: dipanggil oleh tombol Kembali, jadi tidak menambah riwayat. still: tanpa animasi.
 function showV(m, byBack, still) {
   if (m == 'vp' && WIDE.matches) m = 'vc'; // peta sudah tampil di kanan
   const from = VIEW;
   const box = $(from).getBoundingClientRect();
+  if (isSub(m) && !isSub(from) && !byBack) OPENER = document.activeElement;
   if (m != VIEW) {
     SCR[VIEW] = scroller().scrollTop;
     VIEW = m;
@@ -57,9 +71,13 @@ function showV(m, byBack, still) {
   if (m == 'vl') lintas();
   if (m == 'vn') nSeenAll();
   scroller().scrollTo({ top: (byBack && SCR[m]) || 0 });
-  if (m != from && !still) slide(from, m, box);
+  if (m == from || still) return;
+  moveFocus(m, from, byBack);
+  slide(from, m, box);
 }
-document.querySelectorAll('[data-go]').forEach((x) => (x.onclick = () => showV(x.dataset.go)));
+document
+  .querySelectorAll('[data-go]')
+  .forEach((x) => (x.onclick = () => (x.focus({ preventScroll: true }), showV(x.dataset.go))));
 document.querySelectorAll('#mn button').forEach((x) => (x.onclick = () => showV(x.dataset.m)));
 
 document
@@ -70,6 +88,15 @@ document
 // tanggal, tetapi bisa diubah, mis. bila cuti bersama ternyata memakai jadwal libur.
 const DMAX = Object.keys(HOLIDAYS).sort().pop().slice(0, 4) + '-12-31'; // libur sesudahnya belum diketahui
 let DLAIN = false; // kolom tanggal sedang dibuka
+// Pemilih tanggal di iPhone tetap menawarkan tanggal di luar batas. Alasan tanggalnya tidak dipakai
+// disebut tepat di bawah kolomnya.
+$('dtl').insertAdjacentHTML('afterend', '<span class="dayn" id="dte" role="status"></span>');
+$('dt').setAttribute('aria-describedby', 'dte');
+function dateErr(t) {
+  if ($('dte').textContent != t) $('dte').textContent = t;
+  $('dte').classList.toggle('warn', !!t);
+  $('dt').toggleAttribute('aria-invalid', !!t);
+}
 const dayUi = () => {
   document
     .querySelectorAll('#day button')
@@ -84,12 +111,14 @@ const dayUi = () => {
     if (names[n]) b.textContent = names[n];
   });
   $('dtl').hidden = !lain;
+  dateErr('');
   $('dt').min = opDate();
   $('dt').max = DMAX;
+  $('dt').defaultValue = opDate(); // tujuan tombol "Reset" di pemilih tanggal iPhone
   if (document.activeElement != $('dt')) $('dt').value = v;
   const auto = autoDay();
   const why = reasonOf(v);
-  const nm = (d) => (d == 'L' ? '"Sabtu, Minggu, dan Libur"' : '"Hari Kerja"');
+  const nm = (d) => (d == 'L' ? '“Sabtu, Minggu, dan Libur”' : '“Hari Kerja”');
   const hari = VDATE ? dateShort(v) : 'hari ini';
   const dn = $('dayn');
   dn.classList.toggle('warn', DAY != auto);
@@ -102,7 +131,7 @@ const dayUi = () => {
         )} memakai jadwal ${nm(auto)}. <button type="button" id="dayr">Kembali ke Jadwal Otomatis</button>`;
   // Dilipat selama jadwal hari ini; terbuka sendiri bila yang dipilih bukan itu.
   $('dyl').textContent = `${dateShort(v)} · ${DAY == 'L' ? 'Akhir Pekan/Libur' : 'Hari Kerja'}`;
-  if (!isToday()) $('dyd').open = true;
+  if (!isToday() && !GESER) $('dyd').open = true;
   const r = $('dayr');
   if (r) r.onclick = () => setDay(auto);
 };
@@ -115,6 +144,11 @@ document.querySelectorAll('#day button').forEach(
 );
 // Memilih tanggal lain: "Sekarang" tidak berlaku lagi, jadi beralih ke Pilih Jam.
 function pickDate(iso) {
+  // Dini hari, "Malam Ini" tidak cocok dengan waktu pagi: kembali ke Sekarang.
+  if (!iso && forMorning()) {
+    setMode('n');
+    return refresh();
+  }
   setDate(iso);
   if (VDATE && AUTO && !t3.value) {
     AUTO = false;
@@ -133,12 +167,21 @@ $('dts').onclick = (e) => {
 };
 $('dt').addEventListener('change', () => {
   const v = $('dt').value;
-  if (isIso(v) && v <= DMAX) pickDate(v);
+  if (!isIso(v) || v < '1000') return; // belum selesai diketik
+  if (v >= opDate() && v <= DMAX) return pickDate(v);
+  const why =
+    v > DMAX
+      ? `Tanggal paling jauh yang bisa dipilih adalah ${fdate(DMAX)}.`
+      : `Tanggal ${fdate(v)} sudah lewat. Pilih hari ini atau sesudahnya.`;
+  dateErr(`${why} Jadwal tetap untuk ${dateTxt(viewDate())}.`);
 });
-$('dt').addEventListener('blur', () => ($('dt').value = viewDate()));
+$('dt').addEventListener('blur', () => {
+  $('dt').value = viewDate();
+  if ($('dte').textContent) $('dte').scrollIntoView({ block: 'nearest' }); // tidak tertutup menu bawah
+});
 DAYCB.push(() => {
   dayUi();
-  if (LZ) go();
+  refresh();
   $('pbd')._sig = null;
   ppr();
   mapUpd();
@@ -154,6 +197,8 @@ function dayCheck() {
   if (dayNames()[0] != ONAME) {
     ONAME = dayNames()[0];
     dayUi();
+    ppr();
+    if (!$('vl').hidden) lintas();
   }
   if (nSig() != NSIG) nRender(); // ada pengumuman yang mulai atau habis masa tampilnya
   if (opDate() == ODATE) return;
@@ -209,7 +254,7 @@ syncNow();
 if (RT0) {
   go();
   foldForm(!!$('o').querySelector('.r'));
-} else $('s').textContent = 'Pilih stasiun asal dan tujuan, lalu tekan Lihat Jadwal.';
+} else awUi();
 
 // Tombol Kembali/Maju, dan alamat #r= yang diganti saat aplikasi terbuka.
 // Halaman yang dimuat ulang kembali ke menu yang tadi dibuka (tersimpan di entri riwayat).

@@ -42,14 +42,15 @@ function histPush(extra) {
 let DAY = dayType();
 let DAYAUTO = true; // jenis hari mengikuti tanggal (belum diganti pengguna)
 let VDATE = ''; // tanggal yang dipilih pengguna; '' = hari ini
+let GESER = false; // VDATE digeser sendiri oleh dawnDate, bukan dipilih pengguna
 const viewDate = () => VDATE || opDate();
 const autoDay = () => typeOf(viewDate());
 // Jadwal yang dilihat benar-benar berlaku hari ini: baru hitung mundur dan posisi KA bermakna.
 const isToday = () => !VDATE && DAY == dayType();
 // KLB hanya tampil bila jenis harinya sesuai dengan tanggal yang dilihat.
 const evDate = () => (DAY == autoDay() ? viewDate() : '');
-// Papan keberangkatan dan peta selalu tentang saat ini, walau pencarian memakai tanggal lain.
-const nowTrips = () => (VDATE ? forDay(T, dayType(), opDate()) : TK);
+// Papan keberangkatan dan peta selalu tentang saat ini, walau pencarian memakai tanggal atau jenis hari lain.
+const nowTrips = () => (isToday() ? TK : forDay(T, dayType(), opDate()));
 let TK = forDay(T, DAY, evDate());
 let TCK = forDay(TC, DAY, evDate());
 // Lin bertiket khusus (KA Bandara) hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu;
@@ -62,19 +63,6 @@ function directOf(a, b, t, tc) {
   const z = direct(a, b, t.filter(ok), tc.filter(ok));
   return z.length ? z : direct(a, b, t, tc);
 }
-// Ada rute dengan pindah KA pada hari itu.
-const SWAPS = new Map();
-function hasSwap(a, b) {
-  const k = a + b;
-  if (!SWAPS.has(k))
-    SWAPS.set(
-      k,
-      journeys(netOf(a, b), a, b, 0, 3000, { keepDominated: true, ...legsFor(a, b) }).some(
-        (j) => j.legs.length > 1,
-      ),
-    );
-  return SWAPS.get(k);
-}
 const NETS = new Map(); // jaringan pencarian per susunan lin, dibuat saat diperlukan
 function netOf(a, b, av = detour(a, b)) {
   const ok = useful(a, b);
@@ -83,9 +71,19 @@ function netOf(a, b, av = detour(a, b)) {
   return NETS.get(key);
 }
 // Dari ujung Lin Merak, Lin Walahar, dan Lin Bandara sebagian stasiun butuh lebih dari 3 KA. Terbanyak 5: ke JIS,
-// yang hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu.
-const legsFor = (a, b) =>
-  [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].extra) ? { legs: 5 } : {};
+// yang hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu. Ke sana dari Lin Tangerang
+// dan Lin Rangkasbitung pun perlu 4 KA, jadi batasnya juga dinaikkan bila dengan 3 KA tidak ada rute.
+const FARS = new Map();
+function legsFor(a, b) {
+  const k = a + b;
+  if (!FARS.has(k))
+    FARS.set(
+      k,
+      [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].extra) ||
+        !lastJourney(netOf(a, b), a, b),
+    );
+  return FARS.get(k) ? { legs: 5 } : {};
+}
 // KA sesudah semua pilihan lain habis, untuk rute yang menghindari salah satu cabang.
 const LAST = new Map();
 function lateOf(a, b, Z) {
@@ -93,6 +91,18 @@ function lateOf(a, b, Z) {
   const k = a + b;
   if (!LAST.has(k)) LAST.set(k, lastResort(netOf(a, b), netOf(a, b, new Set()), a, b, Z));
   return LAST.get(k);
+}
+// Perjalanan terakhir hari itu, KA langsung atau dengan pindah KA: { x: berangkat, y: tiba, n: jumlah KA }.
+const ENDS = new Map();
+function endOf(a, b, direct1) {
+  const k = a + b;
+  if (!ENDS.has(k)) {
+    const z = direct1[direct1.length - 1];
+    const j = lastJourney(netOf(a, b), a, b, legsFor(a, b));
+    const last = j && (!z || j.dep > z.x) ? { x: j.dep, y: j.arr, n: j.legs.length } : null;
+    ENDS.set(k, last || (z ? { x: z.x, y: z.y, n: 1 } : null));
+  }
+  return ENDS.get(k);
 }
 const DAYCB = [];
 function setDay(d) {
@@ -102,29 +112,44 @@ function setDay(d) {
   TCK = forDay(TC, d, evDate());
   NETS.clear();
   LAST.clear();
-  SWAPS.clear();
+  ENDS.clear();
+  FARS.clear();
   DAYCB.forEach((f) => f());
 }
-function setDate(iso) {
+function setDate(iso, geser = false) {
+  GESER = geser;
   VDATE = isIso(iso) && iso > opDate() ? iso : '';
   setDay(autoDay());
 }
 // Dini hari sebelum pukul 03.00 masih jadwal malam sebelumnya, jadi sebutannya ikut bergeser.
 const dayNames = () => (nowMin() < DAY_CUT ? ['Malam Ini', 'Hari Ini'] : ['Hari Ini', 'Besok']);
+// Dini hari, jadwal seharian yang dicari orang adalah jadwal hari yang akan dimulai, bukan hari operasi
+// semalam yang hampir habis. '' pada jam lain, atau bila tanggal atau jenis harinya dipilih sendiri.
+const dawnDay = () => (!VDATE && DAYAUTO && nowMin() < DAY_CUT ? addDays(opDate(), 1) : '');
 const dateTxt = (iso) => `${weekday(iso)}, ${fdate(iso)}`;
 const dateShort = (iso) => dateTxt(iso).replace(/ \d{4}$/, '');
 
 // Kode stasiun yang sah (milik sendiri, bukan warisan prototipe seperti "__proto__").
-const isSt = (c) => typeof c === 'string' && Object.hasOwn(STL, c);
+const isSt = (c) => typeof c === 'string' && own(STL, c);
 const lc = (k) => LINES[k].color;
 // Ikon layanan: lingkaran bercincin warna dengan huruf (B, C, R, T, TP, A, M, S, BK, CB).
 const icoRaw = (txt, color, title, cls = '') =>
   `<span class="ic${txt.length > 1 ? ' w2' : ''}${cls ? ' ' + cls : ''}" style="--c:${color}" title="${esc(title)}" aria-label="${esc(title)}">${esc(txt)}</span>`;
 const ico = (k, cls) => icoRaw(LINES[k].icon, lc(k), LINES[k].name, cls);
 const modeIco = (m, cls) => icoRaw(m, LNM[m][0], LNM[m][1] + ' (' + LNM[m][2] + ')', cls);
-// Label lintas: ikon + nama pendek.
-const pill = (k, full) =>
-  `<span class="lp">${ico(k)}<span>${esc(full ? LINES[k].name : LINES[k].short)}</span></span>`;
+// Saringan lin di Peta dan pemilih stasiun: satu baris ikon. Namanya tampil setelah "Nama Lin" diketuk.
+const lineBtns = (d) =>
+  LK.map(
+    (k) =>
+      `<button type="button" data-${d}="${k}" title="${esc(LINES[k].name)}" aria-pressed="false">${ico(k)}<span class="nl" aria-hidden="true">${esc(LINES[k].short)}</span></button>`,
+  ).join('');
+const nameBtn = (id) =>
+  `<button id="${id}" class="nlb" type="button" aria-expanded="false">Nama Lin<i class="chv" aria-hidden="true"></i></button>`;
+function showNames(btn, row, on = !row.classList.contains('nama')) {
+  row.classList.toggle('nama', on);
+  btn.setAttribute('aria-expanded', on);
+  if (on) row.scrollIntoView({ block: 'nearest' });
+}
 // Ikon lintas KRL yang singgah di stasiun.
 // Lin yang ditampilkan sebagai ikon di stasiun (tanpa yang disembunyikan di transit.json).
 const stl = (c) => (STL[c] || []).filter((k) => !(HIDEL[c] || []).includes(k));
@@ -173,7 +198,6 @@ const scode = (c) => {
       .join(' · ') || c
   );
 };
-const tnum = (m) => `<b class="tn">${fm(m)}</b>`;
 const trainDst = (t) => (t.legs ? N[t.legs[1].st[t.legs[1].st.length - 1][0]] : dst(t));
 const legLines = (t) => (t.legs ? [...new Set(t.legs.map((x) => x.line))] : [t.line]);
 const tags = (t) => {

@@ -137,7 +137,7 @@ function tpTitle(pre, t) {
   const est = ' <small>· perkiraan menurut jadwal</small>';
   let html;
   if (t < pts[0][0]) {
-    html = `KA belum berangkat dari ${esc(tpName(L[0]))} <small>· berangkat pukul ${fm(pts[0][0])}, dalam ${dm(Math.ceil(pts[0][0] - t))}</small>`;
+    html = `KA belum berangkat dari ${esc(tpName(L[0]))} <small>· berangkat pukul ${fm(pts[0][0])}, ${dm(Math.ceil(pts[0][0] - t))} lagi</small>`;
   } else if (t >= pts[pts.length - 1][0]) {
     html = pt.dataset.base;
   } else {

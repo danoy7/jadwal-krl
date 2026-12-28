@@ -35,6 +35,7 @@ export const MODULES = [
   'js/core/headway.js',
   'js/core/notice.js',
   'js/core/cocok.js',
+  'js/core/jarak.js',
   'js/ui/util.js',
   'js/ui/picker.js',
   'js/ui/cari.js',
@@ -82,7 +83,7 @@ export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
   const prelude = `/* pemuat */\n`;
   const loader =
-    'installErrorBanner();\nprivateVisits();\nrequestNotices();\nlet jadwal;\ntry {\n  jadwal = await loadJadwal();\n} catch (e) {\n  showBootError(e);\n  return;\n}\n';
+    'installErrorBanner();\nprivateVisits();\nrequestNotices();\nlet jadwal;\nconst slow = bootSlow();\ntry {\n  jadwal = await loadJadwal();\n} catch (e) {\n  showBootError(e);\n  return;\n} finally {\n  clearTimeout(slow);\n}\n';
   const first = body.indexOf('/* js/core/data.js */');
   return (
     '(async () => {\n' +
@@ -187,6 +188,7 @@ export function build() {
   writeFileSync(join(out, 'data/pemberitahuan.json'), JSON.stringify(notices, null, 2) + '\n');
 
   const html = read('index.html')
+    .replace(/\n\s+/g, '\n') // indentasi hanya untuk sumbernya; tidak ikut dikirim
     .replace('{{CSS_URL}}', name.css)
     .replace('{{JS_URL}}', name.js)
     .replaceAll('{{SITE}}', siteUrl())

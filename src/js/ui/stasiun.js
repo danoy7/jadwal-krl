@@ -17,12 +17,26 @@ function showStation(c) {
 
 function stInfo() {
   const c = PS.dataset.c;
+  const link =
+    '<button type="button" class="lnk" id="dari">Cari Jadwal dari Stasiun Ini ›</button>';
   $('shi').innerHTML =
     (TRN[c]
       ? `<span><small>Terhubung</small><span class="sb tx">${modeChips(c)}</span></span>`
-      : '') +
-    `<span class="kd${TRN[c] ? '' : ' satu'}"><small>Kode Stasiun</small><b>${esc(scode(c))}</b></span>`;
+      : link) +
+    `<span class="kd${TRN[c] ? '' : ' satu'}"><small>Kode Stasiun</small><b>${esc(scode(c))}</b></span>` +
+    (TRN[c] ? link : '');
 }
+// Stasiun ini menjadi asal pencarian; langkah berikutnya tinggal memilih tujuan.
+$('shi').addEventListener('click', (e) => {
+  if (!e.target.closest('#dari')) return;
+  const c = PS.dataset.c;
+  setRoute(c, cb() == c ? ca() : cb());
+  showV('vc');
+  refresh();
+  foldForm(false);
+  B.focus({ preventScroll: true });
+  B.click();
+});
 
 function ppr() {
   if ($('vs').hidden) return;
@@ -31,8 +45,10 @@ function ppr() {
 }
 
 // Tujuan KA beserta lanjutannya: "Kampung Bandan → Bekasi" bila KA berganti nomor dan lanjut.
+// Kata terakhirnya (.uj) menyatu dengan panah buka/tutup, supaya panahnya tidak turun baris sendirian.
+const tip2 = (x) => esc(x).replace(/\S+$/, '<span class="uj">$&</span>');
 const dstHtml = (dst, thr) =>
-  `<b>${esc(dst)}</b>${thr ? `<i class="thx"> → ${esc(thr.dst)}</i>` : ''}`;
+  thr ? `<b>${esc(dst)}</b><i class="thx"> → ${tip2(thr.dst)}</i>` : `<b>${tip2(dst)}</b>`;
 const thrNote = (thr) =>
   thr ? `<span class="kb ol">Tetap di kereta · menjadi KA ${esc(thr.no)}</span>` : '';
 
@@ -95,14 +111,22 @@ function brd() {
   const nf = n + (nf0 - n0);
   const clk = fm(n0) + '.' + String(Math.floor(nf0 * 60) % 60).padStart(2, '0');
   const G = boardRows(o, n, nf, nowTrips());
-  const sig = DAY + JSON.stringify(G.map((g) => g.rows.map((r) => [r.no, r.st])));
+  const [kini] = dayNames();
+  const sig = DAY + kini + JSON.stringify(G.map((g) => g.rows.map((r) => [r.no, r.st])));
   if (bx._sig !== sig) {
     bx._sig = sig;
+    // Arah yang sudah habis: KA pertama pada hari operasi berikutnya, yang jenis harinya bisa berbeda.
+    const iso = addDays(opDate(), 1);
+    const nx = G.every((g) => g.rows.length) ? [] : groups(o, forDay(T, typeOf(iso), iso));
+    const first = (g) => {
+      const x = nx.find((y) => y.line == g.line && y.dir == g.dir);
+      return x ? ` KA pertama ${esc(dateShort(iso))}, pukul <b>${fm(x.list[0].m)}</b>.` : '';
+    };
     const html = G.length
       ? `<div class="pclk">Sekarang pukul <b class="fbc"></b></div>` +
         G.map(
           (g, q) =>
-            `<div class="fb" style="--lc:${lc(g.line)}"><div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm')}Lin ${esc(LINES[g.line].short)} · ke ${lab(g.lab)}</b></div>${q ? '' : '<div class="fbg"><span>Pukul</span><span>Tujuan · Waktu Tiba</span><span>Status</span></div>'}${
+            `<div class="fb" style="--lc:${lc(g.line)}"><div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm')}Lin ${esc(LINES[g.line].short)} · ke ${lab(g.lab)}</b></div>${q ? '' : '<div class="fbg"><span>Pukul</span><span>Tujuan · Waktu Tiba</span><span>Berangkat</span></div>'}${
               g.rows.length
                 ? g.rows
                     .map((r) => {
@@ -120,7 +144,7 @@ function brd() {
                       );
                     })
                     .join('')
-                : `<div class="fbs">Tidak ada KA lagi hari ini. KA pertama pukul <b>${fm(g.first)}</b>.</div>`
+                : `<div class="fbs">Tidak ada KA lagi ${kini.toLowerCase()}.${first(g)}</div>`
             }</div>`,
         ).join('')
       : `<div class="n">Tidak ada KA yang berangkat dari ${esc(N[o])}.</div>`;
@@ -134,7 +158,9 @@ function brd() {
 let PX = false; // tampilkan KA yang sudah lewat
 function daylist() {
   const o = PS.dataset.c;
-  const G = groups(o, TK);
+  const pagi = dawnDay();
+  const iso = pagi || (DAY == autoDay() ? VDATE : ''); // tanggal yang ditampilkan, bila bukan hari ini
+  const G = groups(o, pagi ? forDay(T, typeOf(pagi), pagi) : TK);
   if (!G.length) {
     $('pg').innerHTML = '';
     $('pn').textContent = 'Tidak ada KA yang berangkat dari ' + N[o] + '.';
@@ -161,24 +187,24 @@ function daylist() {
     )
     .join('');
   const g = G.find((x) => x.line + '|' + x.dir == PG);
-  const n = VDATE ? 0 : opMin(nowMin()); // tanggal lain: tidak ada yang sudah lewat
+  const n = VDATE || pagi ? 0 : opMin(nowMin()); // tanggal lain: tidak ada yang sudah lewat
   const nx = g.list.find((x) => x.m >= n);
   const nPast = nx ? g.list.indexOf(nx) : g.list.length;
   const hide = !PX && nx && nPast > 0;
   $('pn').innerHTML =
-    `${g.list.length} KA · ${VDATE && DAY == autoDay() ? esc(dateTxt(VDATE)) : DAY == 'L' ? 'Sabtu, Minggu, dan libur' : 'hari kerja'}.` +
+    `${g.list.length} KA · ${iso ? esc(dateTxt(iso)) : DAY == 'L' ? 'Sabtu, Minggu, dan libur' : 'hari kerja'}.` +
     (VDATE ? ' <button type="button" class="lnk" id="pnr">Lihat Jadwal Hari Ini</button>' : '') +
     (nx ? '' : ' <b>Tidak ada KA lagi hari ini.</b>');
   const hours = [...new Set(g.list.map((x) => fm(x.m).slice(0, 2)))];
   const rows = g.list
     .map((x, k) => {
       const past = x.m < n,
-        isn = !VDATE && x === nx;
+        isn = n > 0 && x === nx;
       if (hide && past) return '';
       const odd = x.e != g.main;
       const chips =
         (isn
-          ? `<span class="kb fast">Berikutnya · ${x.m - n ? 'dalam ' + dm(x.m - n) : 'sekarang'}</span>`
+          ? `<span class="kb fast">Berangkat ${x.m - n ? dm(x.m - n) + ' lagi' : 'sekarang'}</span>`
           : '') +
         (k == 0 ? '<span class="kb">KA Pertama</span>' : '') +
         (k == g.list.length - 1 ? '<span class="kb lo">KA Terakhir</span>' : '') +

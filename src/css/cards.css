@@ -52,9 +52,6 @@
   color: var(--hl);
   font-weight: 600;
 }
-.fsm.warn #fsmt small {
-  color: var(--warn);
-}
 .fsme {
   flex: none;
   padding: 6px 12px;
@@ -74,7 +71,8 @@
 
 /* ===== Kartu hasil =====
    Kolom jam dibuat tetap agar jam sejajar dari kartu ke kartu dan dengan judul kolomnya. */
-#o {
+#o,
+#aw {
   --kt: 4.375rem;
   container-type: inline-size;
 }
@@ -104,6 +102,30 @@
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* KA berikutnya di layar awal: kartu yang sama, diketuk untuk melihat semua hasil */
+#aw {
+  margin-top: 14px;
+}
+#aw h2 {
+  margin: 0 2px 8px;
+  font-size: var(--f-md);
+  color: var(--mu);
+}
+#aw p {
+  margin: 0 2px 10px;
+  color: var(--mu);
+}
+#aw .r {
+  display: block;
+  width: 100%;
+  color: var(--tx);
+  text-align: left;
+  cursor: pointer;
+}
+#aw .chv {
+  transform: rotate(-45deg);
 }
 
 /* Garis perjalanan dengan lama tempuh di tengahnya */
@@ -163,12 +185,26 @@
 .kix > span:not(.ic) {
   min-width: 0;
 }
-.kix > .ic + span {
+.kix > .ic + span:not(.ic) {
   flex: 1;
 }
 .kix b {
   color: var(--tx);
   font-weight: 600;
+}
+/* Lencana turun ke baris sendiri bila tidak muat di samping keterangan KA */
+.ki:has(.kb) {
+  flex-wrap: wrap;
+}
+.ki:has(.kb) .kix {
+  flex-basis: auto;
+}
+.kbs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 .ki .kb {
   flex: none;
@@ -210,9 +246,6 @@
 }
 .r .hidn {
   margin: 8px 0 0;
-}
-.r > .nila {
-  margin: 10px 0 12px;
 }
 
 /* Layar sangat sempit: ruang garis dipakai untuk lama perjalanan */
@@ -398,9 +431,26 @@ details.pre > summary {
   .route .sel b {
     font-size: var(--f-md);
   }
+  /* ikon lin di bawah nama stasiun, karena tidak muat di samping "Tujuan" */
+  .route .sel .ics {
+    grid-area: 3 / 1 / 4 / -1;
+    justify-self: start;
+    margin-bottom: 0;
+  }
+  #mn {
+    right: 6px;
+    left: 6px;
+  }
 }
 
 /* Panduan awal: satu baris dengan tombol tutup */
+/* dua tombol tidak muat sebaris dengan tulisannya */
+.tour:has(#basb:not([hidden])) {
+  flex-wrap: wrap;
+}
+.tour:has(#basb:not([hidden])) p {
+  flex-basis: 100%;
+}
 .tour p {
   flex: 1;
   margin: 0;
@@ -416,6 +466,11 @@ details.pre > summary {
   box-shadow:
     var(--lift-btn),
     0 0 0 8px var(--bg);
+}
+
+/* Kolom tanggal terbuka: tombolnya kembali ke tempatnya supaya tidak menutupi kolom itu */
+#form:has(#dtl:not([hidden])) #go {
+  position: static;
 }
 
 /* Hasil kosong: penjelasan dan tombol menuju jadwal yang ada */

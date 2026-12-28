@@ -11,6 +11,13 @@
   font-size: var(--f-xs);
   color: var(--mu);
 }
+/* Tanpa layanan lain, tautan ini sebaris dengan kode stasiun */
+.sti .lnk {
+  margin: -6px 0;
+}
+.sti .kd + .lnk {
+  flex-basis: 100%;
+}
 .sti b {
   font-weight: 600;
 }
@@ -76,8 +83,10 @@
   margin: 0 12px 12px;
 }
 /* Panah kecil sesudah nama tujuan: barisnya bisa dibuka */
-summary .dn > b:not(:has(+ .thx))::after,
-summary .dn > .thx::after {
+.uj {
+  white-space: nowrap;
+}
+summary .uj::after {
   content: '';
   display: inline-block;
   width: 7px;
@@ -87,8 +96,7 @@ summary .dn > .thx::after {
   border-bottom: 1.6px solid var(--mu);
   transform: rotate(45deg);
 }
-details[open] > summary .dn > b:not(:has(+ .thx))::after,
-details[open] > summary .dn > .thx::after {
+details[open] > summary .uj::after {
   margin-bottom: 0;
   transform: rotate(-135deg);
 }
