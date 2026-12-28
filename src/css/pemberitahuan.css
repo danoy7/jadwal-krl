@@ -185,6 +185,9 @@
   color: var(--mu);
 }
 
+.vt:focus {
+  outline: none; /* judul hanya tempat singgah fokus, bukan tombol */
+}
 .vt {
   margin: 4px 2px 10px;
   font-size: var(--f-lg);

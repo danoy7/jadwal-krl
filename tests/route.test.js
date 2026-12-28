@@ -10,6 +10,7 @@ import {
   waits,
   revisit,
   latest,
+  lastJourney,
   detour,
   lastResort,
   MIN_TRANSFER,
@@ -192,4 +193,15 @@ test('lastResort: KA memutar hanya sesudah semua pilihan lain habis', () => {
   assert.deepEqual(late('BKS', 'THB'), []);
   assert.deepEqual(late('POK', 'BKS'), []); // masih ada KA biasa sampai akhir
   assert.deepEqual(late('BKS', 'KMO'), []);
+});
+
+test('lastJourney: sama dengan perjalanan paling akhir dari daftar seharian', () => {
+  for (const [a, b] of ['BKS-MRI', 'CKR-DP', 'PI-MRI', 'BOO-TNG', 'KMO-BKS', 'RK-JAKK'].map((x) =>
+    x.split('-'),
+  )) {
+    const n = network([...K, ...KC], detour(a, b));
+    const j = lastJourney(n, a, b);
+    assert.equal(j.dep, journeys(n, a, b, 0, 1620).at(-1).dep, a + b);
+  }
+  assert.equal(lastJourney(net, 'BKS', 'XXX'), null);
 });

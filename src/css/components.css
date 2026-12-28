@@ -11,7 +11,7 @@
   background: var(--card);
   color: var(--tx); /* warna lin terlalu terang untuk huruf; cukup cincinnya */
   font:
-    700 calc(var(--s) * 0.56) / 1 system-ui,
+    700 max(calc(var(--s) * 0.56), 12px) / 1 system-ui,
     -apple-system,
     'Segoe UI',
     Roboto,
@@ -19,8 +19,13 @@
   letter-spacing: -0.03em;
   position: relative;
 }
+/* Kode dua huruf: kapsul, supaya hurufnya tetap terbaca */
 .ic.w2 {
-  font-size: calc(var(--s) * 0.45);
+  width: auto;
+  min-width: var(--s);
+  padding: 0 2px;
+  border-radius: var(--r-p);
+  font-size: max(calc(var(--s) * 0.5), 12px);
 }
 .ic.sm {
   --s: 22px;
@@ -487,14 +492,11 @@ details.pre .d {
   font-size: var(--f-lg);
   min-height: 44px;
 }
-#pkf[hidden] + #pkl {
+#pka[hidden] ~ #pkl {
   margin-top: 10px;
 }
 #pkf {
-  margin: 10px 0 6px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
+  margin: 6px -14px 0;
 }
 /* ponsel mendatar dengan papan ketik terbuka: hanya tersisa sekitar 200 px */
 @container pk (max-height: 300px) {
@@ -512,6 +514,7 @@ details.pre .d {
   margin: 0 -14px;
   padding: 0 14px calc(20px + env(safe-area-inset-bottom));
   overflow-y: auto;
+  overflow-anchor: none; /* baris lin yang dibuka tidak terdorong ke luar layar */
   overscroll-behavior: contain;
 }
 #pkl {
@@ -549,6 +552,13 @@ details.pre .d {
 #pkl li[aria-selected='true'] .nm b {
   color: var(--pri);
   font-weight: 700;
+}
+#pkl .pk0 {
+  display: block;
+  padding: 12px 16px;
+}
+.pk0 p {
+  margin: 0 0 12px;
 }
 #pkl .gh {
   padding: 12px 16px 6px;

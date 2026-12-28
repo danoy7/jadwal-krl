@@ -393,7 +393,7 @@ await check(
     await page.click('#tmk [data-k="a"]');
     await page.fill('#t3', '07:30');
     await page.click('#go');
-    assert.match(await page.textContent('#s'), /tiba sebelum pukul 07\.30/);
+    assert.match(await page.textContent('#s'), /^\d+ jadwal, dari yang tibanya paling dekat$/);
     assert.match(await page.textContent('#fsm'), /Tiba paling lambat pukul 07\.30/);
     await openForm();
     await page.click('#tmk [data-k="n"]');
@@ -524,7 +524,7 @@ await check(
       heads.some((h) => /Angke/.test(h)),
       'arah Cikarang menyebut Angke',
     );
-    assert.match(await p6.textContent('#pbd .stt:not(.sg):not(.go)'), /^dalam \d+ menit$/);
+    assert.match(await p6.textContent('#pbd .stt:not(.sg):not(.go)'), /^\d+ menit lagi$/);
     assert.match(await p6.textContent('#pbd'), /Kampung Bandan → (Bekasi|Cikarang)/);
     assert.doesNotMatch(await p6.textContent('#pbd'), /Tetap di kereta(?! · menjadi KA)/);
     await p6.click('#pm [data-pm="L"]');
@@ -569,7 +569,7 @@ await check('KA yang belum berangkat dari stasiun awal tidak ditandai sudah lewa
   assert.equal(await card.locator('.trn').count(), 0);
   assert.match(
     await card.locator('details.pre > summary').textContent(),
-    /^KA belum berangkat dari Jakarta Kota · berangkat pukul 16\.12, dalam 7 menit$/,
+    /^KA belum berangkat dari Jakarta Kota · berangkat pukul 16\.12, 7 menit lagi$/,
   );
   assert.equal(await card.locator('.trs').count(), 0);
   await p5.close();
@@ -608,7 +608,7 @@ await check(
     await p7.click('#go');
     assert.match(
       await p7.textContent('#s'),
-      /KA terakhir berangkat pukul 2\d\.\d\d\. KA pertama Sabtu, 26 Desember berangkat pukul 0\d\.\d\d/,
+      /KA terakhir sudah berangkat pukul 2\d\.\d\d\. KA pertama Sabtu, 26 Desember berangkat pukul 0\d\.\d\d/,
     );
     await p7.close();
   },
@@ -976,6 +976,14 @@ await check('pemilih stasiun menerima singkatan dan salah ketik', async () => {
   assert.equal(await p.locator('#pkl li[data-c]').count(), 1);
   await p.fill('#pkq', 'surabaya');
   assert.match(await p.textContent('#pkl'), /tidak ditemukan/);
+  await p.click('.pk0 button');
+  assert.equal(await p.inputValue('#pkq'), '');
+  assert.ok((await p.locator('#pkl li[data-c]').count()) > 80);
+  // Tidak ada di lin yang disaring: tunjukkan bahwa stasiunnya ada di lin lain
+  await p.click('#pkf [data-f="T"]');
+  await p.fill('#pkq', 'bogor');
+  assert.match(await p.textContent('#pkl'), /Tidak ada di Lin Tangerang\. Ada di lin lain/);
+  assert.equal(await p.locator('#pkl li[data-c]').first().getAttribute('data-c'), 'BOO');
   await p.context().close();
 });
 
@@ -983,7 +991,11 @@ await check('rute pindah KA hanya menyuruh pindah ke KA berikutnya', async () =>
   const p = await fresh('17:45:00');
   await p.goto(server.url + '#r=BKS-JAKK');
   await p.reload();
-  await p.click('#g [data-v="2"]');
+  assert.equal(await p.isVisible('#g'), false, 'KA langsung baru ada pukul 21.09');
+  assert.match(
+    await p.textContent('#s'),
+    /Tidak ada KA langsung pada waktu ini; berikutnya pukul 21\.09/,
+  );
   await p.locator('#o details.j > summary').first().click();
   const r = await p.evaluate(() => {
     const legs = [...document.querySelectorAll('#o details.j[open] .leg')];
@@ -1252,11 +1264,15 @@ await check('ponsel mendatar: ruang isi cukup dan tombol tidak menempel', async 
   const r = await p.evaluate(() => {
     const q = (s) => document.querySelector(s).getBoundingClientRect();
     return {
-      isi: q('#mn').top - q('.hd').bottom,
+      isi: innerHeight - q('.hd').bottom,
+      samping: q('main').left + 16 - q('#mn').right, // menu di sisi kiri, tidak menutupi isi
+      menu: [q('#mn').top, innerHeight - q('#mn').bottom],
       go: getComputedStyle(document.getElementById('go')).position,
     };
   });
-  assert.ok(r.isi >= 240, 'ruang isi ' + r.isi);
+  assert.ok(r.isi >= 300, 'ruang isi ' + r.isi);
+  assert.ok(r.samping >= 8, 'jarak menu ' + r.samping);
+  assert.ok(Math.min(...r.menu) >= 0, 'menu terpotong ' + r.menu);
   assert.equal(r.go, 'static');
   await p.context().close();
 });
@@ -1270,7 +1286,12 @@ await check(
     await p.waitForSelector('main:not(.booting)');
     assert.match(
       await p.textContent('#s'),
-      /KA terakhir berangkat pukul 23\.47\. KA pertama Selasa, 29 Desember berangkat pukul 04\.25/,
+      /KA terakhir sudah berangkat pukul 23\.47\. KA pertama Selasa, 29 Desember berangkat pukul 04\.25/,
+    );
+    assert.equal(
+      await p.locator('.nila button').count(),
+      1,
+      'KA terakhir sudah tidak bisa dinaiki',
     );
     await p.click('.nila .go');
     assert.match(await p.locator('#o .kjt').first().textContent(), /04\.25/);
@@ -1385,7 +1406,7 @@ await check('tanggal lain: KLB besok bisa dicari; papan dan peta tetap hari ini'
   assert.match(await p.textContent('#dyl'), /Jumat, 1 Januari · Akhir Pekan\/Libur/);
   assert.match(await p.textContent('#dayn'), /libur nasional Tahun Baru 2027/);
   await p.click('#mn [data-m="vs"]');
-  assert.match(await p.textContent('#pbd'), /dalam \d+ menit/);
+  assert.match(await p.textContent('#pbd'), /\d+ menit lagi/);
   assert.equal(await p.getAttribute('#ps', 'data-c'), 'DP', 'mengikuti asal pencarian');
   await p.click('#pm [data-pm="L"]');
   assert.match(await p.textContent('#pn'), /Jumat, 1 Januari 2027/);
@@ -1504,11 +1525,12 @@ await check(
     const p = await fresh('12:59:00', '2026-12-28');
     await p.goto(server.url + '#r=BKS-PWK');
     await p.waitForSelector('#o details.j');
-    const n = await p.locator('#o details.j').count();
-    assert.equal(await p.locator('#o details.j .hidn', { hasText: '18.20' }).count(), n);
+    assert.ok((await p.locator('#o details.j').count()) > 1);
+    assert.equal(await p.locator('#o .sar', { hasText: '18.20' }).count(), 1, 'cukup sekali');
+    assert.match(await p.innerText('#o .sar'), /18\.20 \(KA terakhir\)/);
+    assert.equal(await p.locator('#o details.j .hidn').count(), 0);
     assert.doesNotMatch(await p.textContent('#o'), /tersingkat/);
-    await p.locator('#o details.j > summary').first().click();
-    await p.locator('#o details.j[open] [data-at]').click();
+    await p.click('#o .sar');
     await p.locator('#o details.j .kjt', { hasText: '18.20' }).first().waitFor();
     assert.doesNotMatch(await p.locator('#o details.j').first().textContent(), /Bisa berangkat/);
     await p.context().close();
@@ -1547,6 +1569,384 @@ await check(
       await p.waitForSelector('#o > details.r');
       assert.equal(await p.isVisible('#g'), false, x);
     }
+    await p.context().close();
+  },
+);
+
+await check('layar awal: KA berikutnya tampil tanpa menekan Lihat Jadwal', async () => {
+  const p = await fresh('17:40:00', '2026-12-28');
+  const aw = p.locator('#aw .r');
+  assert.equal(await aw.count(), 3);
+  assert.match(await aw.first().textContent(), /17\.47.*18\.16.*Berangkat 7 menit lagi.*KA 5575/);
+  // Mengikuti pilihan stasiun, dan hilang bila waktunya bukan sekarang
+  await p.click('#b');
+  await p.locator('#pkl [data-c="JAKK"]').click();
+  assert.match(await aw.first().textContent(), /18\.44.*Manggarai.*Tunggu 5 menit/);
+  await p.click('#tmk [data-k="d"]');
+  assert.equal(await p.isVisible('#aw'), false);
+  await p.click('#tmk [data-k="n"]');
+  // Ketuk: semua hasil, dengan KA pertama yang sama
+  await aw.first().click();
+  assert.equal(await p.isVisible('#aw'), false);
+  assert.match(await p.locator('#o > details.r').first().textContent(), /17\.47.*18\.44/);
+  await p.click('#fsm');
+  assert.equal(await p.isVisible('#aw'), false, 'hasil sudah tampil di bawah formulir');
+  await p.context().close();
+  // Sama dengan hasil pencarian untuk rute memutar, KA Bandara, dan larut malam; kosong bila tidak ada
+  for (const [t, a, b, n] of [
+    ['18:34:00', 'SUDB', 'BOO', 3],
+    ['09:39:00', 'CKR', 'THB', 2],
+    ['23:10:00', 'MRI', 'KPB', 1],
+    ['01:30:00', 'BKS', 'MRI', 0],
+  ]) {
+    const q = await fresh(t, '2026-12-28');
+    await q.evaluate((r) => localStorage.setItem('jkrl_last', JSON.stringify(r)), { a, b });
+    await q.reload();
+    await q.waitForSelector('main:not(.booting)');
+    const awal = await q.locator('#aw .kjt').allTextContents();
+    assert.equal(awal.length, n * 2, a + b);
+    if (!n) {
+      assert.match(await q.textContent('#aw'), /KA pertama Senin, 28 Desember .* 04\.25/);
+      await q.locator('#aw button', { hasText: 'KA Pertama 04.25' }).click();
+      assert.match(await q.textContent('#fsmt'), /Hari Ini, 28 Desember · 04\.25–05\.25/);
+      assert.match(await q.locator('#o .kjt').first().textContent(), /04\.25/);
+    } else {
+      await q.click('#go');
+      const hasil = await q.locator('#o > .r:not(.hid) .kjt').allTextContents();
+      assert.deepEqual(awal, hasil.slice(0, n * 2), a + b);
+    }
+    await q.context().close();
+  }
+});
+
+await check('stasiun terdekat, dan kembali ke semua lin dari saringan', async () => {
+  const lokasi = { latitude: -6.195, longitude: 106.823 };
+  const p = await fresh('07:20:00', undefined, {
+    permissions: ['geolocation'],
+    geolocation: lokasi,
+  });
+  await p.click('#a');
+  assert.equal(await p.locator('#pkf button').count(), 8);
+  await p.click('#pkf [data-f="T"]');
+  assert.equal(await p.locator('#pkl li[data-c]').count(), 11);
+  await p.click('#pku');
+  assert.ok((await p.locator('#pkl li[data-c]').count()) > 80);
+  assert.equal(await p.isVisible('#pku'), false);
+  await p.click('#pkn');
+  const dekat = p.locator('#pkl li[data-c]').first();
+  await p.locator('#pkl .gh', { hasText: 'Stasiun Terdekat' }).waitFor();
+  assert.match(await dekat.textContent(), /Sudirman.* · 800 m/);
+  await dekat.click();
+  assert.match(await p.getAttribute('#a', 'data-c'), /^SUDB?$/);
+  await p.click('#mn [data-m="vp"]');
+  await p.waitForSelector('.mt');
+  await p.click('#mpf [data-l="T"]');
+  await p.click('#mpa');
+  assert.equal(await p.isVisible('#mpa'), false);
+  assert.doesNotMatch(await p.textContent('#mpc'), / di Lin/);
+  await p.context().close();
+  const q = await fresh('07:20:00');
+  await q.click('#a');
+  await q.click('#pkn');
+  await q.locator('#pkm', { hasText: 'Izin lokasi ditolak' }).waitFor();
+  await q.context().close();
+});
+
+await check('dini hari: waktu pagi berarti hari ini, bukan hari operasi semalam', async () => {
+  const cari = async (tgl, k, jamnya) => {
+    const p = await fresh('00:30:00', tgl);
+    await p.evaluate(() => localStorage.setItem('jkrl_last', '{"a":"BOO","b":"JAKK"}'));
+    await p.reload();
+    await p.waitForSelector('main:not(.booting)');
+    await p.click(`#tmk [data-k="${k}"]`);
+    await p.fill(k == 'a' ? '#t3' : '#t1', jamnya);
+    await p.click('#go');
+    await p.waitForSelector('#o > .r');
+    return p;
+  };
+  // Minggu malam ke Senin: jadwal hari kerja, termasuk KA yang tidak ada pada hari Minggu
+  const p = await cari('2026-12-28', 'd', '06:00');
+  assert.match(await p.textContent('#fsmt'), /Hari Ini, 28 Desember · 06\.00–07\.00/);
+  assert.match(await p.textContent('#o'), /06\.11/);
+  // Waktu diubah kembali ke sesudah tengah malam: hari operasi semalam
+  await p.click('#fsm');
+  assert.match(await p.textContent('#dyl'), /Senin, 28 Desember · Hari Kerja/);
+  await p.fill('#t1', '00:40');
+  assert.match(await p.textContent('#dyl'), /Minggu, 27 Desember · Akhir Pekan/);
+  // "Malam Ini" bersama waktu pagi tidak masuk akal: kembali ke Sekarang
+  await p.fill('#t1', '06:00');
+  await p.click('#dyd > summary');
+  await p.click('#dts [data-t="h"]');
+  assert.equal(await p.getAttribute('#tmk [data-k="n"]', 'aria-pressed'), 'true');
+  assert.match(await p.textContent('#dyl'), /Minggu, 27 Desember/);
+  await p.context().close();
+  // Jumat malam ke Sabtu: KA hari kerja tidak ditawarkan
+  const q = await cari('2026-12-19', 'd', '06:00');
+  assert.match(await q.textContent('#fsmt'), /Hari Ini, 19 Desember/);
+  assert.doesNotMatch(await q.textContent('#o'), /06\.11/);
+  await q.context().close();
+  const r = await cari('2026-12-28', 'a', '07:30');
+  assert.match(await r.textContent('#fsmt'), /Hari Ini, 28 Desember · Tiba paling lambat/);
+  await r.context().close();
+});
+
+await check('waktu yang sudah lewat: ditandai, dan besok bisa dibuka sekali ketuk', async () => {
+  const p = await fresh('17:40:00', '2026-12-28');
+  await jam(p);
+  await p.fill('#t1', '06:00');
+  await p.click('#go');
+  assert.match(await p.textContent('#fsmt'), /Hari Ini, 28 Desember · 06\.00–07\.00/);
+  assert.equal(await p.locator('#o .r:not(.gone)').count(), 0);
+  await p.click('#basb');
+  assert.match(await p.textContent('#fsmt'), /Besok, 29 Desember · 06\.00–07\.00/);
+  assert.equal(await p.locator('#o .r.gone').count(), 0);
+  assert.equal(await p.isHidden('#bas'), true);
+  await p.context().close();
+});
+
+await check('saringan Langsung/Pindah KA hanya bila keduanya ada pada waktu itu', async () => {
+  const p = await fresh('20:40:00', '2026-12-28');
+  await p.goto(server.url + '#r=BKS-JAKK');
+  await p.reload();
+  await p.waitForSelector('#o > .r');
+  assert.equal(await p.isVisible('#g'), true);
+  for (const v of ['1', '2']) {
+    await p.click(`#g [data-v="${v}"]`);
+    assert.ok(await p.locator('#o > .r').count(), 'tab ' + v + ' tidak boleh kosong');
+  }
+  await p.context().close();
+});
+
+await check('nama lin bisa ditampilkan; kode lin terbaca; menu tidak berubah tinggi', async () => {
+  const p = await fresh('07:20:00', undefined, { viewport: { width: 320, height: 568 } });
+  // Ikon lin tidak menimpa tulisan "Tujuan"
+  const [t, i] = await p.evaluate(() =>
+    ['#b small', '#b .ics'].map((s) => {
+      const g = document.createRange();
+      g.selectNodeContents(document.querySelector(s));
+      return g.getBoundingClientRect().toJSON();
+    }),
+  );
+  assert.ok(i.left >= t.right || i.top >= t.bottom, 'ikon menimpa label');
+  await p.click('#a');
+  assert.equal(await p.locator('#pkf .nl:visible').count(), 0);
+  await p.click('#pkd');
+  assert.equal(await p.locator('#pkf .nl:visible').count(), 8);
+  const f = await p.locator('#pkf').boundingBox();
+  assert.ok(f.y >= (await p.locator('#pkq').boundingBox()).y + 40, 'baris lin tetap terlihat');
+  await p.click('#pkf [data-f="L"]');
+  assert.equal(await p.locator('#pkf .nl:visible').count(), 0);
+  await p.click('#pkx');
+  await p.click('#mn [data-m="vp"]');
+  await p.waitForSelector('.mt');
+  await p.click('#mpn');
+  assert.match(await p.locator('#mpf [data-l="W"]').innerText(), /LW\s*Walahar/);
+  const kecil = await p.evaluate(() =>
+    [...document.querySelectorAll('.ic, #mn span')]
+      .filter((e) => e.checkVisibility() && parseFloat(getComputedStyle(e).fontSize) < 12)
+      .map((e) => e.textContent),
+  );
+  assert.deepEqual(kecil, []);
+  await p.context().close();
+  const w = await fresh('07:20:00', undefined, { viewport: { width: 1366, height: 768 } });
+  for (const m of ['vs', 'vl', 'vc']) {
+    await w.click(`#mn [data-m="${m}"]`);
+    const h = await w
+      .locator('#mn button:visible')
+      .evaluateAll((l) => l.map((e) => Math.round(e.offsetHeight)));
+    assert.equal(new Set(h).size, 1, m + ' ' + h);
+  }
+  await w.context().close();
+});
+
+await check('KA terakhir untuk rute ini disebut di bawah hasil dan bisa dibuka', async () => {
+  const p = await fresh('17:40:00', '2026-12-28');
+  await p.click('#go');
+  assert.match(
+    await p.innerText('.akhir'),
+    /^KA terakhir berangkat pukul 00\.17, tiba pukul 00\.45$/,
+  );
+  await p.click('.akhir');
+  assert.match(await p.textContent('#fsmt'), /00\.17–01\.17/);
+  assert.match(await p.textContent('#o .kb'), /^KA Terakhir$/);
+  assert.equal(await p.locator('.akhir').count(), 0, 'sudah ada di daftar');
+  // KA langsung terakhir, sedangkan dengan pindah KA masih bisa berangkat lebih malam
+  await p.goto(server.url + '#r=PI-MRI');
+  await p.reload();
+  await p.waitForSelector('#o > .r');
+  await openForm(p);
+  await jam(p);
+  await p.fill('#t1', '20:40');
+  await p.click('#go');
+  assert.match(await p.innerText('.akhir'), /^KA terakhir \(pindah KA\) berangkat pukul 22\.46/);
+  assert.match(await p.textContent('#o .kb.lo'), /^Langsung Terakhir$/);
+  await p.click('#g [data-v="1"]');
+  assert.equal(await p.locator('.akhir').count(), 0);
+  await p.context().close();
+});
+
+await check('layar awal menandai KA terakhir', async () => {
+  const p = await fresh('23:38:00', '2026-12-28');
+  assert.match(await p.innerText('#aw .r'), /00\.17[\s\S]*KA Terakhir/);
+  await p.context().close();
+  const q = await fresh('17:40:00', '2026-12-28');
+  assert.equal(await q.locator('#aw .kb').count(), 0);
+  await q.context().close();
+});
+
+await check('Per Stasiun: stasiun yang tampil bisa langsung menjadi asal pencarian', async () => {
+  const p = await fresh('07:20:00', '2026-12-28');
+  await p.click('#mn [data-m="vs"]');
+  await p.click('#ps');
+  await p.click('#pkl li[data-c="DP"]');
+  await p.click('#dari');
+  assert.equal(await p.textContent('#pkt'), 'Stasiun Tujuan');
+  await p.click('#pkl li[data-c="TNG"]');
+  assert.equal(await p.textContent('#a b'), 'Depok');
+  assert.equal(await p.textContent('#b b'), 'Tangerang');
+  assert.ok(await p.locator('#aw .r').count());
+  await p.context().close();
+});
+
+await check(
+  'tanggal di luar batas ditolak dengan alasan; tombol tidak menutupi kolomnya',
+  async () => {
+    const p = await fresh('17:40:00', '2026-12-28');
+    await p.click('#tmk [data-k="d"]');
+    await p.click('#dyd summary');
+    await p.click('#dts [data-t="l"]');
+    const pilih = (v) =>
+      p.evaluate((x) => {
+        const d = document.getElementById('dt');
+        d.focus();
+        d.value = x;
+        d.dispatchEvent(new Event('change'));
+        d.blur();
+      }, v);
+    await pilih('2026-12-03');
+    assert.match(
+      await p.textContent('#dte'),
+      /^Tanggal 3 Desember 2026 sudah lewat\. .*Senin, 28 Desember 2026\.$/,
+    );
+    assert.equal(await p.inputValue('#dt'), '2026-12-28');
+    const [pesan, menu] = [
+      await p.locator('#dte').boundingBox(),
+      await p.locator('#mn').boundingBox(),
+    ];
+    assert.ok(pesan.y + pesan.height <= menu.y, 'pesan tertutup menu bawah');
+    await pilih('2028-01-03');
+    assert.match(await p.textContent('#dte'), /paling jauh .* 31 Desember 2027\./);
+    await pilih('2026-12-31');
+    assert.equal(await p.textContent('#dte'), '');
+    assert.match(await p.textContent('#dyl'), /Kamis, 31 Desember/);
+    const [d, g] = [await p.locator('#dt').boundingBox(), await p.locator('#go').boundingBox()];
+    assert.ok(g.y >= d.y + d.height, 'tombol menutupi kolom tanggal');
+    await p.context().close();
+  },
+);
+
+await check(
+  'dini hari: Jadwal Seharian, Daftar Lin, dan Peta memakai hari yang akan dimulai',
+  async () => {
+    const p = await fresh('01:40:00', '2026-12-28'); // Senin dini hari, hari operasinya masih Minggu
+    await p.click('#mn [data-m="vs"]');
+    assert.match(
+      await p.locator('.fbs').first().textContent(),
+      /lagi malam ini\. KA pertama Senin, 28 Desember, pukul 04\.\d\d\./,
+    );
+    await p.click('#pm [data-pm="L"]');
+    assert.match(await p.textContent('#pn'), /^\d+ KA · Senin, 28 Desember 2026\.\s*$/);
+    assert.equal(await p.locator('#pp .gone').count(), 0);
+    await p.click('#mn [data-m="vl"]');
+    const on = () => p.textContent('#lday .on');
+    const sum = () => p.locator('.lsum').first().textContent();
+    assert.equal(await on(), 'Hari Kerja');
+    const kerja = await sum();
+    await p.click('#lday [data-d="L"]');
+    assert.equal(await on(), 'Sabtu, Minggu, dan Libur');
+    assert.notEqual(await sum(), kerja);
+    await p.click('#lday [data-d="K"]');
+    assert.equal(await sum(), kerja);
+    await p.clock.fastForward('00:50:00'); // sesudah KLB konser selesai
+    await p.click('#mn [data-m="vp"]');
+    await p.waitForFunction(() => /Tidak ada/.test(document.getElementById('mpc').textContent));
+    assert.match(
+      await p.textContent('#mpc'),
+      /Tidak ada KA berjalan\. KA berikutnya pukul 03\.45$/,
+    );
+    await p.context().close();
+  },
+);
+
+await check(
+  'sinyal lemah: ada pemberitahuan, dan pemuatan tetap selesai bila datanya tiba',
+  async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await fakeTiles(c);
+    let lepas;
+    const tunggu = new Promise((ok) => (lepas = ok));
+    await c.route('**/data/version.json', async (r) => (await tunggu, r.continue()));
+    const p = await c.newPage();
+    await p.clock.install({ time: at('07:20:00') });
+    await p.goto(server.url);
+    await p.waitForFunction(() => window.vaq); // skrip aplikasi sudah berjalan
+    assert.match(await p.textContent('#boot'), /Memuat jadwal/);
+    await p.clock.runFor(9000);
+    assert.match(await p.textContent('#boot'), /Koneksi lambat.*Coba Lagi/);
+    lepas();
+    await p.waitForSelector('main:not(.booting)');
+    assert.equal(await p.locator('#boot').count(), 0);
+    await c.close();
+  },
+);
+
+await check('fokus: pindah ke judul Bantuan, lalu kembali ke tombolnya', async () => {
+  const p = await fresh('07:20:00', '2026-12-28');
+  const f = () => p.evaluate(() => document.activeElement.textContent.trim());
+  await p.focus('#vc [data-go="vh"]');
+  await p.keyboard.press('Enter');
+  assert.equal(await f(), 'Arti Istilah dan Bantuan');
+  assert.equal(await p.evaluate(() => document.activeElement.tagName), 'H2');
+  await p.click('#vh [data-back]');
+  await p.waitForSelector('#vc:not([hidden])');
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.go), 'vh');
+  await p.context().close();
+});
+
+await check(
+  'peta: stasiun dan KA masing-masing satu pemberhentian Tab, panah untuk berpindah',
+  async () => {
+    const p = await fresh('17:40:00', '2026-12-28');
+    await p.click('#mn [data-m="vp"]');
+    await p.waitForSelector('.mt');
+    const tab = () =>
+      p
+        .locator('.ms[tabindex="0"], .mt[tabindex="0"]')
+        .evaluateAll((l) => l.map((e) => e.className));
+    assert.equal((await tab()).length, 2);
+    const nama = () => p.evaluate(() => document.activeElement.getAttribute('aria-label'));
+    await p.focus('.ms[tabindex="0"]');
+    assert.equal(await nama(), 'Stasiun Manggarai');
+    await p.keyboard.press('ArrowDown');
+    assert.equal(await nama(), 'Stasiun Tebet');
+    assert.equal((await tab()).length, 2);
+    await p.context().close();
+  },
+);
+
+await check(
+  'tablet: judul sejajar dengan kartu; laptop: jam di Daftar Lin tidak terpotong',
+  async () => {
+    const p = await fresh('07:20:00', '2026-12-28', { viewport: { width: 768, height: 900 } });
+    const x = (s) => p.locator(s).evaluate((e) => e.getBoundingClientRect().x);
+    assert.equal(await x('.hi'), await x('.f.route'));
+    await p.setViewportSize({ width: 1366, height: 768 });
+    await p.click('#mn [data-m="vl"]');
+    await p.click('.lnc[data-l="B"] > summary');
+    const potong = await p
+      .locator('.hw4 small:visible')
+      .evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+    assert.deepEqual(potong, []);
     await p.context().close();
   },
 );

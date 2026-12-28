@@ -54,12 +54,12 @@ export function groups(o, trips) {
   );
 }
 
-// Status: BERANGKAT sampai 1 menit setelah jam berangkat, SEGERA bila sisa <= 3 menit.
+// Status: Sekarang sampai 1 menit setelah jam berangkat, Segera bila sisa <= 3 menit.
 export function rowStatus(depMin, nf) {
   const dd = Math.ceil(depMin - nf);
-  if (depMin <= nf) return ['now', 'Berangkat'];
+  if (depMin <= nf) return ['now', 'Sekarang'];
   if (dd <= 3) return ['sg', 'Segera'];
-  return ['', 'dalam ' + dm(dd)];
+  return ['', dm(dd) + ' lagi'];
 }
 
 // Beberapa KA berikutnya per kelompok. n = menit hari operasi (lihat opMin), nf = n + detik.

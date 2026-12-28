@@ -320,12 +320,10 @@ details.lnc[open] > summary .chev {
   background: var(--card);
   border: 0 !important;
 }
-@container (max-width: 32.5rem) {
-  .hw4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.lnb {
+  container-type: inline-size;
 }
-@media (max-width: 32.5rem) {
+@container (max-width: 32.5rem) {
   .hw4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

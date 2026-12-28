@@ -59,24 +59,40 @@ const loadTag = (tag, props) =>
     document.head.appendChild(e);
   });
 
+// Koordinat stasiun dan jalur rel; dipakai peta dan pencarian stasiun terdekat.
+let GEOP = null;
+const geoData = () =>
+  (GEOP ||= fetch('{{GEO_URL}}')
+    .then((r) => {
+      if (!r.ok) throw new Error('geo ' + r.status);
+      return r.json();
+    })
+    .catch((e) => {
+      GEOP = null; // boleh dicoba lagi
+      throw e;
+    }));
+
 // Memuat Leaflet dan data rel sekali saja. Bila gagal, tampilkan tombol untuk mencoba lagi.
 function mapReady() {
   if (MWAIT) return MWAIT;
   $('mpm').hidden = false;
   $('mpm').textContent = 'Memuat peta…';
+  const slow = setTimeout(
+    () => ($('mpm').textContent = 'Koneksi lambat. Peta masih dimuat…'),
+    8000,
+  );
   MWAIT = Promise.all([
-    fetch('{{GEO_URL}}').then((r) => {
-      if (!r.ok) throw new Error('geo ' + r.status);
-      return r.json();
-    }),
+    geoData(),
     window.L || loadTag('script', { src: '{{LEAFLET_JS}}' }),
     loadTag('link', { rel: 'stylesheet', href: '{{LEAFLET_CSS}}' }),
   ]).then(([g]) => {
+    clearTimeout(slow);
     MGEO = g;
     drawMap();
     $('mpm').hidden = true;
   });
   MWAIT.catch(() => {
+    clearTimeout(slow);
     MWAIT = null;
     $('mpm').innerHTML = 'Peta belum bisa dimuat. <button type="button">Coba Lagi</button>';
     $('mpm').querySelector('button').onclick = mapUpd;
@@ -88,15 +104,53 @@ function mapReady() {
 const krlSvg =
   '<svg viewBox="0 0 54 14" aria-hidden="true"><path class="bd" d="M1 5a3 3 0 0 1 3-3h13v10H4a3 3 0 0 1-3-3zM19 2h15v10H19zM36 2h10a7 5 0 0 1 0 10H36z"/><path class="at" d="M6 4.5h10v5H6zM20 4.5h13v5H20zM37 4.5h7v5h-7z"/><path class="gl" d="M46 4h2.5v6H46z"/></svg>';
 
+// Papan ketik: semua stasiun menjadi satu pemberhentian Tab, begitu pula semua KA. Tombol panah memindahkan
+// fokus ke penanda terdekat searah panah. Tanpa ini ada lebih dari 180 pemberhentian di peta.
+const kindOf = (e) => (e.classList.contains('mt') ? 'mt' : 'ms');
+const ARROW = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
+function rovePins() {
+  const box = MAP.getPane('markerPane');
+  const only = (e) => {
+    box.querySelectorAll(`.${kindOf(e)}[tabindex="0"]`).forEach((x) => (x.tabIndex = -1));
+    e.tabIndex = 0;
+  };
+  only(box.querySelector(`.ms[aria-label="Stasiun ${N.MRI}"]`)); // mulai dari tengah peta
+  box.addEventListener('focusin', (ev) => only(ev.target));
+  box.addEventListener('keydown', (ev) => {
+    const to = ARROW[ev.key];
+    if (!to) return;
+    ev.preventDefault();
+    ev.stopPropagation(); // peta tidak ikut bergeser
+    const mid = (e) => {
+      const r = e.getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    };
+    const [x, y] = mid(ev.target);
+    let best = null;
+    let least = Infinity;
+    for (const e of box.querySelectorAll(`.${kindOf(ev.target)}[tabindex]`)) {
+      const [p, q] = mid(e);
+      const ahead = (p - x) * to[0] + (q - y) * to[1];
+      const side = Math.abs((p - x) * to[1] + (q - y) * to[0]);
+      if (ahead < 1 || side > 2 * ahead) continue;
+      if (ahead + 2 * side < least) [best, least] = [e, ahead + 2 * side];
+    }
+    best?.focus();
+  });
+}
+
 // Penanda berbasis HTML: warna mengikuti tema dan bisa dijangkau papan ketik.
 function mapPin(at, cls, html, label, size, onTap) {
+  const first = !$('mpbox').querySelector(`.${cls.split(' ')[0]}[tabindex="0"]`);
   const m = window.L.marker(at, {
     icon: window.L.divIcon({ className: cls, html, iconSize: [size, size] }),
     keyboard: !!onTap,
     interactive: !!onTap,
   }).addTo(MAP);
   if (onTap) {
-    m.getElement().setAttribute('aria-label', label);
+    const e = m.getElement();
+    e.setAttribute('aria-label', label);
+    e.tabIndex = first ? 0 : -1;
     m.on('click', onTap);
     m.on('keypress', (e) => /^(Enter| )$/.test(e.originalEvent.key) && onTap());
   }
@@ -184,6 +238,7 @@ function drawMap() {
     pin.addEventListener('blur', show(false));
   }
   trainLayer();
+  rovePins();
   const lod = () => {
     const z = MAP.getZoom();
     $('mpbox').classList.toggle('z1', z < 13);
@@ -195,20 +250,27 @@ function drawMap() {
   MAP.on('zoomend', lod);
   lod();
 }
+$('mpbox').setAttribute(
+  'aria-label',
+  'Peta OpenStreetMap jalur KRL. Tombol panah memindahkan pilihan antarstasiun atau antar-KA.',
+);
 $('zi').onclick = () => MAP && MAP.zoomIn();
 $('zo').onclick = () => MAP && MAP.zoomOut();
 
 // Pilihan lin: satu baris ikon. Nama lin yang dipilih tampil di bilah status di bawahnya.
 $('mpf').innerHTML =
-  '<button class="on" type="button" data-l="" aria-pressed="true">Semua</button>' +
-  LK.map(
-    (k) =>
-      `<button type="button" data-l="${k}" title="${esc(LINES[k].name)}" aria-pressed="false">${ico(k)}</button>`,
-  ).join('');
+  '<button class="on" type="button" data-l="" aria-pressed="true">Semua</button>' + lineBtns('l');
+// Di ponsel pilihan "Semua" tidak ada di baris ikon; gantinya tombol di atas peta selama ada lin yang disaring.
+$('mpm').insertAdjacentHTML(
+  'afterend',
+  '<button id="mpa" type="button" hidden>Tampilkan Semua Lin</button>',
+);
+$('mpa').onclick = () => pickLine('');
 $('mpf').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (!b) return;
-  const k = b.dataset.l;
+  if (b) pickLine(b.dataset.l);
+});
+function pickLine(k) {
   if (!k) MPF = new Set(LK);
   else if (MPF.size == LK.length) MPF = new Set([k]);
   else if (MPF.has(k)) MPF.delete(k);
@@ -216,6 +278,8 @@ $('mpf').addEventListener('click', (e) => {
   if (!MPF.size) MPF = new Set(LK);
   const all = MPF.size == LK.length;
   $('mpf').classList.toggle('sebagian', !all);
+  $('mpa').hidden = all;
+  showNames($('mpn'), $('mpf'), false);
   $('mpf')
     .querySelectorAll('button')
     .forEach((x) => {
@@ -229,14 +293,16 @@ $('mpf').addEventListener('click', (e) => {
   if (el.length && !el.some((x) => MAP.getBounds().intersects(x.getBounds())))
     MAP.fitBounds(window.L.featureGroup(el).getBounds(), { padding: [24, 24] });
   mapUpd();
-});
+}
 $('mlg').innerHTML =
   `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st"/></svg>Stasiun</span>` +
   `<span class="k-tr">${krlSvg}KA berjalan (ukuran ilustrasi)</span>` +
-  `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st fd"/></svg>Pudar: tidak dilayani</span>` +
+  `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st fd"/></svg>Pudar: tidak dilayani</span>${nameBtn('mpn')}` +
   `<span>${MOWN.map((k) => ico(k, 'xs')).join('')}Transit Lin ${MOWN.map((k) => LINES[k].short)
     .join(', ')
     .replace(/,( \w+)$/, ', dan$1')}</span>`;
+
+$('mpn').onclick = () => showNames($('mpn'), $('mpf'));
 
 async function mapUpd() {
   if ($('vp').hidden) return;
@@ -284,9 +350,12 @@ async function mapUpd() {
   }
   for (const [no, m] of MTRN)
     if (!seen.has(no)) {
+      if (m.getElement() == document.activeElement) $('mpbox').focus({ preventScroll: true });
       m.remove();
       MTRN.delete(no);
     }
+  const pins = [...MTRN.values()].map((m) => m.getElement());
+  if (pins.length && !pins.some((e) => e.tabIndex == 0)) pins[0].tabIndex = 0;
   const only = [...MPF];
   const which =
     only.length == 1
@@ -294,9 +363,28 @@ async function mapUpd() {
       : only.length < LK.length
         ? ` di ${only.length} lin`
         : '';
-  const sum = `${fm(Math.floor(n0))} · ${P.length} KA berjalan${which}`;
+  const sum =
+    `${fm(Math.floor(n0))} · ` +
+    (P.length
+      ? `${P.length} KA berjalan${which}`
+      : `Tidak ada KA berjalan${which}. KA berikutnya pukul ${fm(nextStart(n))}`);
   if ($('mpc').textContent != sum) $('mpc').textContent = sum;
   if (MSEL) mapInfo(MSEL, P);
+}
+
+// Tidak ada KA di jalur: keberangkatan pertama sesudah menit n, hari ini atau pada hari operasi berikutnya.
+function nextStart(n) {
+  const after = (list, m) =>
+    Math.min(
+      ...list
+        .filter((t) => MPF.has(t.line))
+        .map((t) => t.st.find((s) => s[1] != null)[1])
+        .filter((x) => x > m),
+    );
+  const m = after(nowTrips(), n);
+  if (m < Infinity) return m;
+  const iso = addDays(opDate(), 1);
+  return after(forDay(T, typeOf(iso), iso), 0);
 }
 
 let MINF = ''; // isi rincian terakhir: hanya ditulis ulang bila berubah

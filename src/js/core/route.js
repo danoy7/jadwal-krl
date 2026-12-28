@@ -249,6 +249,22 @@ export function latest(net, a, b, j, opt = {}) {
   return null;
 }
 
+// Perjalanan terakhir hari itu dari a ke b; null bila tidak ada. Makin malam berangkat, makin mungkin tidak
+// sampai, jadi batasnya cukup dibagi dua terus: jauh lebih ringan daripada menyusun semua perjalanan sehari.
+export function lastJourney(net, a, b, opt = {}) {
+  const deps = new Set();
+  for (const t of net.trips) for (const [c, m] of t.st) if (c == a && m != null) deps.add(m);
+  const ts = [...deps].sort((x, y) => x - y);
+  let last = null;
+  for (let lo = 0, hi = ts.length - 1; lo <= hi; ) {
+    const k = (lo + hi) >> 1;
+    const j = bestJourney(net, a, b, ts[k], opt);
+    if (j) [last, lo] = [j, k + 1];
+    else hi = k - 1;
+  }
+  return last;
+}
+
 // Pilihan terakhir: rute memutar yang biasanya disembunyikan (detour), khusus yang berangkat sesudah
 // semua pilihan lain habis, agar penumpang larut malam tidak mengira sudah tidak ada KA.
 // `after`: berangkatnya pilihan biasa yang terakhir. Z: KA langsung; net: jaringan tanpa cabang yang dihindari; full: jaringan lengkap.

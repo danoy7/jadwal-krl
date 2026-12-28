@@ -122,7 +122,11 @@ test('gaya: ukuran huruf, sudut, dan jarak hanya memakai skala', () => {
   for (const f of readdirSync(dir)) {
     const css = readFileSync(new URL(f, dir), 'utf8');
     for (const [, v] of css.matchAll(/font-size:\s*([^;]+);/g))
-      assert.match(v, /^(var\(--f-|min\(var\(--f-|calc|inherit)/, `${f}: font-size ${v}`);
+      assert.match(
+        v,
+        /^(var\(--f-|min\(var\(--f-|calc|max\(calc\(var\(--s|inherit)/,
+        `${f}: font-size ${v}`,
+      );
     for (const [, v] of css.matchAll(/border-radius:\s*([^;]+);/g))
       assert.match(v, /^(0|50%|var\(--r-|inherit)/, `${f}: border-radius ${v}`);
     // jarak genap; 1px untuk garis tipis, nilai negatif dan calc() untuk penempatan khusus

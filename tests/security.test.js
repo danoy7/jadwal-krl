@@ -70,7 +70,7 @@ test('CSP & header tambahan: tanpa on*=, tanpa frame/plugin, upgrade ke HTTPS, H
   assert.match(h, /upgrade-insecure-requests/);
   assert.match(SECURITY['Strict-Transport-Security'], /max-age=31536000/);
   assert.equal(SECURITY['X-Frame-Options'], 'DENY');
-  assert.match(SECURITY['Permissions-Policy'], /camera=\(\).*geolocation=\(\)/);
+  assert.match(SECURITY['Permissions-Policy'], /camera=\(\).*geolocation=\(self\)/);
 });
 
 test('security.txt (RFC 9116) tersedia dengan Contact dan Expires', () => {

@@ -2,6 +2,8 @@
 const H0 = 4,
   H1 = 24; // jam yang digambar: 04.00 sampai 24.59
 const hw = (p) => (p.hw ? p.hw.avg : null);
+let LV = { day: DAY, trips: TK }; // jenis hari dan KA yang sedang diringkas
+let LDAWN = ''; // jenis hari yang dipilih di sini pada dini hari (lihat dawnDay)
 
 // Grafik batang KA per jam untuk satu arah. Skala y dipakai bersama oleh kedua arah satu lin.
 const hourTxt = (h, v) => {
@@ -13,7 +15,7 @@ function hourBars(d, ymax, color) {
     W = 300,
     H = 58,
     bw = W / n;
-  const peak = (DAY == 'K' ? PERIODS : [])
+  const peak = (LV.day == 'K' ? PERIODS : [])
     .filter((p) => p.k == 'pagi' || p.k == 'sore')
     .map(
       (p) =>
@@ -77,7 +79,7 @@ function relRows(d) {
   }</div>`;
 }
 
-const pLabel = (p) => (DAY == 'K' ? p.label : p.label.replace('Sibuk ', ''));
+const pLabel = (p) => (LV.day == 'K' ? p.label : p.label.replace('Sibuk ', ''));
 
 // Grafik hampir rata (selisih KA per jam paling banyak 1): cukup satu kalimat.
 function flatNote(d, src) {
@@ -123,7 +125,7 @@ function dirBlock(k, d, ymax, n) {
   const same = flat && new Set(d.periods.map((p) => p.hw && p.hw.avg + '|' + p.hw.max)).size == 1;
   const chart = flat
     ? ''
-    : `${hourBars(d, ymax, LINES[k].color)}<p class="hcap">${DAY == 'K' ? 'Area yang diarsir: jam sibuk. ' : ''}Ketuk batang atau gunakan tombol panah untuk melihat angkanya.</p>`;
+    : `${hourBars(d, ymax, LINES[k].color)}<p class="hcap">${LV.day == 'K' ? 'Area yang diarsir: jam sibuk. ' : ''}Ketuk batang atau gunakan tombol panah untuk melihat angkanya.</p>`;
   return `<div class="hd2" data-l="${k}"${n ? ' hidden' : ''}>${flat}${same ? '' : `<div class="hw4">${cells}</div>`}${flat ? '' : `<p class="hsrc">Rata-rata selang antar-KA. ${src}</p>`}${flat ? '' : fold('g', 'Grafik KA per Jam', chart)}${fold('r', `Rute KA Arah Ini (${d.rel.length})`, relRows(d))}</div>`;
 }
 
@@ -146,7 +148,7 @@ function hwOptions(k) {
 
 function lineCard(k) {
   const L = LINES[k];
-  const ds = lineHeadway(TK, k, HWAT[k] || undefined);
+  const ds = lineHeadway(LV.trips, k, HWAT[k] || undefined);
   const ymax = Math.max(...ds.flatMap((d) => d.hours));
   const secs = lineSections(k);
   const nst = new Set(secs.flatMap((x) => x.st.map((y) => y[0]))).size;
@@ -176,9 +178,13 @@ function lineCard(k) {
 }
 
 function lintas() {
+  const iso = dawnDay();
+  if (!iso) LDAWN = '';
+  const day = iso ? LDAWN || typeOf(iso) : DAY;
+  LV = { day, trips: iso ? forDay(T, day, day == typeOf(iso) ? iso : '') : TK };
   document
     .querySelectorAll('#lday button')
-    .forEach((b) => b.classList.toggle('on', b.dataset.d == DAY));
+    .forEach((b) => b.classList.toggle('on', b.dataset.d == day));
   $('lns').innerHTML = LK.map(lineCard).join('');
 }
 $('lns').addEventListener('change', (e) => {
@@ -193,7 +199,10 @@ $('lns').addEventListener('change', (e) => {
 });
 $('lday').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-d]');
-  if (b && b.dataset.d != DAY) setDay(b.dataset.d);
+  if (!b || b.dataset.d == LV.day) return;
+  if (!dawnDay()) return setDay(b.dataset.d);
+  LDAWN = b.dataset.d;
+  lintas();
 });
 $('lns').addEventListener(
   'toggle',

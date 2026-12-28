@@ -84,29 +84,6 @@ export const serves = (k, c) => !!STL[c] && STL[c].includes(k);
 // Semua stasiun yang dilayani, urut A-Z (Gambir tidak termasuk karena selalu Ls).
 export const ALFA = Object.keys(STL).sort((x, y) => N[x].localeCompare(N[y], 'id'));
 
-// Stasiun perpindahan antar-lintas Commuter Line.
-export const HUBS = ALFA.filter((c) => STL[c].length > 1);
-
-// Urutan stasiun satu lintas (gabungan semua pola arah pertama; cabang disisipkan sebelum
-// stasiun pertemuannya), mis. Bogor: Nambo, Cibinong, Pondok Rajeg, Bogor, ..., Citayam, ...
-export function lineStations(k, pat = PAT) {
-  const ps = Object.values(pat).filter((p) => p.line == k);
-  const d = ps[0].dir;
-  const same = ps.filter((p) => p.dir == d).sort((x, y) => y.st.length - x.st.length);
-  const out = [...same[0].st];
-  for (const p of same.slice(1)) {
-    const miss = [];
-    for (const c of p.st) {
-      if (out.includes(c)) {
-        if (miss.length) out.splice(out.indexOf(c), 0, ...miss);
-        miss.length = 0;
-      } else miss.push(c);
-    }
-    out.push(...miss);
-  }
-  return out.filter((c) => serves(k, c));
-}
-
 // Bagian lintas untuk ditampilkan: rute utama (pola dengan KA terbanyak) lalu cabang-cabangnya.
 // Cabang menyertakan stasiun pertemuan di ujungnya (ditandai j) agar jelas bergabung di mana.
 export function lineSections(k, pat = PAT, trips = T) {

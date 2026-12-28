@@ -56,17 +56,32 @@ export async function loadJadwal(fetchImpl = fetch, base = 'data/', digest = sha
   return data;
 }
 
-export function showBootError(err) {
+function bootMsg(title, text) {
   const box = document.getElementById('boot');
   if (!box) return;
-  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   box.className = 'n bootErr';
-  box.innerHTML =
-    '<b>' +
-    (offline ? 'Tidak ada koneksi internet' : 'Jadwal belum bisa dimuat') +
-    '</b><br>Aplikasi ini memerlukan internet untuk memuat jadwal terbaru. ' +
-    'Sambungkan ke internet, lalu coba lagi.<br><button id="bootRetry" type="button">Coba Lagi</button>';
+  box.innerHTML = `<b>${title}</b><br>${text}<br><button id="bootRetry" type="button">Coba Lagi</button>`;
   document.getElementById('bootRetry').onclick = () => location.reload();
+}
+
+// Pada sinyal lemah, permintaan bisa menggantung lama tanpa pernah gagal. Pemuatan tetap berjalan; pengguna
+// diberi tahu dan bisa mengulang.
+export const bootSlow = (ms = 8000) =>
+  setTimeout(
+    () =>
+      bootMsg(
+        'Koneksi lambat',
+        'Jadwal masih dimuat. Jika terlalu lama, periksa sinyal, lalu coba lagi.',
+      ),
+    ms,
+  );
+
+export function showBootError(err) {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  bootMsg(
+    offline ? 'Tidak ada koneksi internet' : 'Jadwal belum bisa dimuat',
+    'Aplikasi ini memerlukan internet untuk memuat jadwal terbaru. Sambungkan ke internet, lalu coba lagi.',
+  );
   if (typeof console !== 'undefined') console.warn('Gagal memuat data:', err && err.message);
 }
 

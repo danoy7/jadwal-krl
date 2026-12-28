@@ -16,7 +16,7 @@ import {
   HIDEL,
   LNM,
 } from '../src/js/core/data.js';
-import { T, TC, forDay, ALFA, STL, HUBS } from '../src/js/core/trips.js';
+import { T, TC, forDay, ALFA, STL } from '../src/js/core/trips.js';
 
 test('data: jumlah perjalanan per tabel PDF (berkas 26 Desember 2026)', () => {
   assert.equal(ROWS.length, 1284);
@@ -133,7 +133,8 @@ test('data: KLB konser hanya ikut pada tanggalnya, dan yang lewat tengah malam i
 test('data: jaringan, jarak, peta, dan transit lengkap', () => {
   assert.equal(ALFA.length, 104); // 105 stasiun, Gambir selalu Ls
   assert.ok(!ALFA.includes('GMR'));
-  assert.deepEqual(HUBS, [
+  const hubs = ALFA.filter((c) => STL[c].length > 1); // stasiun pindah antarlin
+  assert.deepEqual(hubs, [
     'BPR',
     'BOO',
     'CKR',

@@ -1,22 +1,43 @@
-/* Ponsel mendatar: tinggi layar kecil, jadi kepala halaman dan menu dipendekkan dan tidak ada tombol
-   yang menempel menutupi isi. min-width mencegah aturan ini aktif saat papan ketik terbuka di ponsel
-   tegak. */
+/* Ponsel mendatar: tinggi layar kecil, jadi menu pindah ke sisi kiri, kepala halaman dipendekkan, dan tidak
+   ada yang menutupi isi. min-width mencegah aturan ini aktif saat papan ketik terbuka di ponsel tegak. */
 @media (max-height: 30rem) and (min-width: 30rem) and (max-width: 999px) {
   :root {
-    --mnb: max(6px, calc(env(safe-area-inset-bottom) - 12px));
-    --mnh: calc(var(--mnb) + 50px);
+    --mnh: env(safe-area-inset-bottom, 0px);
+    --rel: calc(max(8px, env(safe-area-inset-left)) + 98px); /* tepi kanan menu */
   }
   #mn {
-    max-width: 560px;
-    padding: 2px 4px;
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: max(8px, env(safe-area-inset-left));
+    width: 98px;
+    height: fit-content;
+    margin: auto 0;
+    flex-direction: column;
+    border-radius: var(--r-l);
   }
   #mn::before {
-    top: 2px;
-    bottom: 2px;
+    right: 4px;
+    bottom: auto;
+    width: auto;
+    height: calc((100% - 8px) / 4);
+    border-radius: var(--r-m);
+    transform: translateY(calc(var(--i) * 100%));
+  }
+  #mn button {
+    flex: none;
+    width: 100%;
+    border-radius: var(--r-m);
+    font-size: min(var(--f-xs), 13px);
   }
   .hd {
-    padding: calc(6px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 6px
-      max(16px, env(safe-area-inset-left));
+    padding: calc(6px + env(safe-area-inset-top)) 0 6px;
+  }
+  .hw,
+  main {
+    margin-left: max(var(--rel), calc(50vw - 320px));
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-left: 16px;
   }
   .hw {
     min-height: 34px;
@@ -27,20 +48,7 @@
   }
   main {
     padding-top: 14px;
-    padding-right: max(16px, env(safe-area-inset-right));
     padding-bottom: calc(var(--mnh) + 14px);
-    padding-left: max(16px, env(safe-area-inset-left));
-  }
-  #mn button {
-    flex-direction: row;
-    justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 4px 6px;
-  }
-  #mn svg {
-    width: 20px;
-    height: 20px;
   }
   #go {
     position: static;
