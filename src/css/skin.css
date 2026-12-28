@@ -10,8 +10,6 @@
 .fbh .ic {
   background: var(--card);
 }
-.ntt button,
-.nkx button,
 .ghost {
   border: 1px solid var(--bd);
   background: var(--card);
@@ -61,7 +59,7 @@
   gap: 8px;
   align-items: flex-start;
   margin: -2px 0 8px;
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
   line-height: 1.35;
   color: var(--tx);
 }
@@ -132,7 +130,7 @@
   font-size: min(var(--f-xs), 3.4vw);
   line-height: 1.2;
   white-space: normal; /* turun baris hanya bila huruf ponsel terlalu lebar */
-  font-weight: 600;
+  font-weight: 500;
   box-shadow: none;
   background: transparent;
 }
@@ -286,7 +284,7 @@
    Tombol biru penuh hanya untuk aksi utama (Lihat jadwal, Mengerti). */
 .seg:not(#mn) .on {
   color: var(--hl);
-  font-weight: 700;
+  font-weight: 600;
   box-shadow: none;
   background: var(--pilih);
 }
@@ -298,8 +296,7 @@
 #day,
 #tmk,
 #g,
-#pm,
-#nfl {
+#pm {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
@@ -307,8 +304,7 @@
 #day button,
 #tmk button,
 #g button,
-#pm button,
-#nfl button {
+#pm button {
   white-space: normal;
   line-height: 1.2;
   min-height: 40px;
@@ -402,7 +398,7 @@ li.more button {
   background: var(--soft);
   color: var(--hl);
   font: inherit;
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
   font-weight: 600;
   cursor: pointer;
 }
@@ -430,7 +426,7 @@ li.more .si {
   border-radius: var(--r-m);
   background: var(--warnbg);
   color: var(--tx);
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
   line-height: 1.45;
 }
 .dayn.warn b {
@@ -480,14 +476,19 @@ li.more .si {
   text-align: right;
   opacity: var(--o-samar);
 }
+.sti .kd.satu {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
 .sti .kd b {
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
 }
 
 /* Satu jam untuk semua papan */
 .pclk {
   margin: 0 2px 10px;
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
   color: var(--mu);
 }
 .pclk b {
@@ -520,7 +521,7 @@ li.more .si {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
   font-weight: 700;
 }
 .pgl .seg {
@@ -580,11 +581,12 @@ li.more .si {
   color: var(--tx);
   font-weight: 500;
 }
-.tb > div.odd .dn b {
+.tr.odd .dn b {
   color: var(--hl);
   font-weight: 700;
 }
-.tb > div > *:nth-child(3) {
+.tb > div > *:nth-child(3),
+.tr > summary > *:nth-child(3) {
   text-align: right;
   white-space: nowrap;
 }
@@ -600,15 +602,21 @@ li.more .si {
 
 /* ===== Peta ===== */
 
-/* Saring lin: chip kecil; turun ke baris berikutnya bila perlu (tidak terpotong) */
+/* Saring lin: satu baris yang bisa digeser, agar peta mendapat tempat lebih */
 #mpf {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
-  margin: 0 0 10px;
-  padding: 0;
+  width: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -16px 10px;
+  padding: 2px 16px;
   background: transparent;
   border: 0;
+}
+#mpf::-webkit-scrollbar {
+  display: none;
 }
 #mpf button .ic {
   opacity: var(--o-mati);
@@ -638,7 +646,7 @@ li.more .si {
   gap: 6px 14px;
   padding: 10px 14px;
   border-top: 1px solid var(--bd);
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
   color: var(--mu);
 }
 .mkey > span {
@@ -657,4 +665,25 @@ li.more .si {
 }
 .mkey .k-st.fd {
   opacity: var(--o-mati);
+}
+
+/* ===== Tanggal perjalanan ===== */
+#dts,
+#dtl {
+  margin-bottom: 10px;
+}
+#dts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#dts button {
+  white-space: normal;
+  line-height: 1.2;
+  padding-inline: 4px;
+}
+.dyj {
+  margin-top: 4px;
+}
+#pn .lnk {
+  margin: 0;
 }

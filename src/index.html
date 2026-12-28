@@ -113,7 +113,14 @@
               >Harus Tiba Paling Lambat Pukul<input id="t3" type="time"
             /></label>
             <details class="arr ard" id="dyd">
-              <summary>Jenis Hari <small id="dyl"></small></summary>
+              <summary>Tanggal <small id="dyl"></small></summary>
+              <div class="seg sm" id="dts" role="group" aria-label="Tanggal perjalanan">
+                <button class="on" data-t="h" type="button">Hari Ini</button
+                ><button data-t="b" type="button">Besok</button
+                ><button data-t="l" type="button">Tanggal Lain</button>
+              </div>
+              <label id="dtl" hidden>Tanggal Berangkat<input id="dt" type="date" /></label>
+              <span class="lbl dyj">Jenis Jadwal</span>
               <div class="seg sm" id="day" role="group" aria-label="Jenis hari">
                 <button data-d="K" type="button">Hari Kerja</button
                 ><button data-d="L" type="button">Sabtu, Minggu, dan Libur</button>
@@ -217,7 +224,7 @@
               <li>Pilih stasiun asal dan tujuan, lalu tekan <b>Lihat Jadwal</b>.</li>
               <li>
                 Berangkat nanti? Ketuk <b>Pilih Jam</b>. Harus sampai pada jam tertentu? Ketuk
-                <b>Tiba Sebelum</b>.
+                <b>Tiba Sebelum</b>. Untuk hari lain, buka <b>Tanggal</b>.
               </li>
               <li>Ketuk kartu jadwal untuk melihat stasiun singgah dan tempat pindah KA.</li>
               <li>Ketuk <b>Ubah</b> di atas hasil untuk mengganti pencarian.</li>
@@ -225,7 +232,10 @@
                 Ketuk bintang untuk menyimpan rute. Lain kali, satu ketukan langsung menampilkan KA
                 terdekat; tombol ⇄ untuk arah pulang. Rute hanya tersimpan di perangkat ini.
               </li>
-              <li><b>Per Stasiun</b>: semua KA yang berangkat dari satu stasiun.</li>
+              <li>
+                <b>Per Stasiun</b>: semua KA yang berangkat dari satu stasiun. Ketuk satu KA untuk
+                melihat stasiun berikutnya.
+              </li>
               <li>
                 <b>Peta</b>: perkiraan posisi KA saat ini menurut jadwal. Ketuk kereta atau stasiun
                 untuk rinciannya.
@@ -234,14 +244,14 @@
             </ol>
           </details>
           <details class="bts">
-            <summary><h3>Jenis Hari</h3></summary>
+            <summary><h3>Tanggal dan Jenis Hari</h3></summary>
             <p>
-              KA yang nomornya berakhiran F
-              <b>batal pada hari Sabtu, Minggu, dan libur nasional</b>. Jenis hari dipilih otomatis
-              dari tanggal, termasuk libur nasional menurut SKB 3 Menteri. Cuti bersama dihitung
-              hari kerja karena Gapeka hanya menyebut libur nasional; bila KAI Commuter mengumumkan
-              lain, pilih sendiri <i>Sabtu, Minggu, dan libur</i>. Lewat tengah malam sampai pukul
-              03.00, KA masih mengikuti jadwal hari sebelumnya.
+              KA bertanda <b>Hanya Hari Kerja</b> tidak beroperasi pada hari Sabtu, Minggu, dan
+              libur nasional. Jenis jadwal dipilih otomatis dari tanggal, termasuk libur nasional
+              menurut SKB 3 Menteri. Cuti bersama dihitung hari kerja karena Gapeka hanya menyebut
+              libur nasional; bila KAI Commuter mengumumkan lain, buka <b>Tanggal</b> lalu pilih
+              sendiri <i>Sabtu, Minggu, dan Libur</i>. Lewat tengah malam sampai pukul 03.00, KA
+              masih mengikuti jadwal hari sebelumnya.
             </p>
           </details>
           <details class="bts">

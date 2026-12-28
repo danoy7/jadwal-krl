@@ -162,7 +162,7 @@ function trainPos() {
   const t = tpNow();
   // Posisi KA hanya bermakna untuk jadwal hari ini. Bila jenis hari dipilih manual dan berbeda
   // dengan hari ini (merencanakan hari lain), tidak ada penanda, keterangan, atau stasiun pudar.
-  if (DAY !== dayType()) {
+  if (!isToday()) {
     document.querySelectorAll('#o details.r ol.d').forEach((ol) => {
       tpClear(ol);
       ol.querySelectorAll(':scope > li.lw').forEach((li) => li.classList.remove('lw'));

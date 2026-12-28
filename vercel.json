@@ -114,19 +114,6 @@
           "value": "no-cache"
         }
       ]
-    },
-    {
-      "source": "/pengelola/:path*",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
     }
   ]
 }

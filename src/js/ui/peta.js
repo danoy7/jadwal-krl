@@ -220,7 +220,7 @@ async function mapUpd() {
   const n0 = nowF();
   const n = opMin(Math.floor(n0)) + (n0 % 1);
   const P = positions(
-    TK.filter((t) => MPF.has(t.line)),
+    nowTrips().filter((t) => MPF.has(t.line)),
     n,
     DWELL,
   );

@@ -13,7 +13,8 @@
     display: none;
   }
   .fr1,
-  .tb > div {
+  .tb > div,
+  .tr > summary {
     grid-template-columns: auto minmax(0, 1fr);
   }
   .fr1 .dn,
@@ -23,7 +24,8 @@
   .fr1 .stt {
     grid-area: 1 / 2;
   }
-  .tb > div > *:nth-child(3) {
+  .tb > div > *:nth-child(3),
+  .tr > summary > *:nth-child(3) {
     grid-area: 1 / 2;
   }
   /* Daftar Lin: nama lin satu baris penuh, lalu batang dan angkanya */

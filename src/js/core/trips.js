@@ -1,10 +1,11 @@
 // Parsing Gapeka menjadi daftar perjalanan (T), perjalanan lanjutan tanpa pindah kereta (TC),
 // dan turunan jaringan: lintas yang singgah di tiap stasiun dan daftar stasiun terurut A-Z.
-import { N, PAT, LK, FR, THR, WD, ROWS } from './data.js';
-import { mn } from './time.js';
+import { N, PAT, LK, FR, THR, WD, EV, ROWS } from './data.js';
+import { mn, opMin } from './time.js';
 
 // Baris: "<no KA> <pola> <stasiun awal> <jam HHMM atau Ls ...>"; "Ls" = KA tidak berhenti.
-// Jam yang lebih kecil dari jam sebelumnya berarti lewat tengah malam (+1440).
+// Jam yang lebih kecil dari jam sebelumnya berarti lewat tengah malam (+1440). KA yang berangkat
+// sebelum pukul 03.00 juga milik hari operasi sebelumnya.
 export const parseTrips = (rows, pat = PAT) =>
   rows.map((l) => {
     const p = l.trim().split(/\s+/);
@@ -18,10 +19,12 @@ export const parseTrips = (rows, pat = PAT) =>
       dir: P.dir,
       wd: WD.includes(p[0]),
       fr: FR.includes(p[0]),
+      ev: EV.find((e) => e.trains.includes(p[0])) || null,
       st: p.slice(3).map((x, k) => {
         if (x == 'Ls') return [P.st[i + k], null];
         let m = mn(x);
-        if (m < pv) m += 1440;
+        if (pv < 0) m = opMin(m);
+        else if (m < pv) m += 1440;
         pv = m;
         return [P.st[i + k], m];
       }),
@@ -56,8 +59,10 @@ export function buildCombined(trips) {
 
 export const TC = buildCombined(T);
 
-// Saring KA menurut jenis hari: 'K' hari kerja (semua KA), 'L' Sabtu/Minggu/libur (tanpa KA batal).
-export const forDay = (trips, day) => (day == 'L' ? trips.filter((t) => !t.wd) : trips);
+// Saring KA menurut jenis hari: 'K' hari kerja, 'L' Sabtu/Minggu/libur (tanpa KA batal).
+// KLB hanya ikut bila `date` (tanggal hari operasi, YYYY-MM-DD) termasuk tanggal operasinya.
+export const forDay = (trips, day, date = '') =>
+  trips.filter((t) => (day != 'L' || !t.wd) && (!t.ev || t.ev.dates.includes(date)));
 
 export const last = (t) => t.st[t.st.length - 1];
 export const dst = (t) => N[last(t)[0]];

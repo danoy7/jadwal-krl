@@ -17,7 +17,7 @@ Fitur:
 - **Peta**: jalur rel dan stasiun di atas OpenStreetMap, dengan rangkaian KRL tampak atas (8 sampai 12 kereta menurut lin, diatur di `src/js/core/rangkaian.js`) yang bergerak menurut jadwal (bukan GPS) dan saringan per lin.
 - **Tampilan**: selalu terang, biru sebagai warna aplikasi, warna lin untuk informasi. Aturannya ada di `docs/panduan-merek.md`. Ikon layanan bercincin: B, C, R, T, TP, A, M, S, BK, CB.
 - **Daftar Lin**: jumlah KA, KA pertama/terakhir per arah, daftar stasiun termasuk cabang.
-- **Jenis hari**: KA berakhiran F batal pada Sabtu, Minggu, dan Libur Nasional. Dipilih otomatis dari tanggal, termasuk libur nasional (daftar `HOLIDAYS` di `src/js/core/time.js`, dari SKB 3 Menteri 2026 dan 2027; cuti bersama tetap hari kerja). Perbarui daftar itu setiap SKB baru terbit.
+- **Jenis hari**: KA di daftar `weekdayOnly` (bertanda "Hanya Hari Kerja") tidak beroperasi pada Sabtu, Minggu, dan Libur Nasional. Dipilih otomatis dari tanggal, termasuk libur nasional (daftar `HOLIDAYS` di `src/js/core/time.js`, dari SKB 3 Menteri 2026 dan 2027; cuti bersama tetap hari kerja). Perbarui daftar itu setiap SKB baru terbit.
 - Full Racket dan KA yang berganti nomor (mis. 2115 → 5776 di Duri) ditampilkan sebagai satu perjalanan "tetap di kereta".
 
 ## Deploy
@@ -67,16 +67,24 @@ Baris Gapeka: `<no KA> <pola> <stasiun awal> <jam HHMM atau Ls ...>`, misalnya `
 
 ```
 python3 -I tools/extract.py Jadwal.pdf /tmp/raw.json     # butuh pdfplumber
-python3 -I tools/convert.py /tmp/raw.json src/data/jadwal.json
+cp src/data/jadwal.json /tmp/lama.json
+python3 -I tools/convert.py /tmp/raw.json src/data/jadwal.json /tmp/lama.json
 npm test && npm run build
 ```
 
 `extract.py` membaca posisi setiap jam di halaman dan memetakannya ke kolom stasiun terdekat, sehingga sel kosong (stasiun yang tidak dilalui) tidak menggeser data. `convert.py` memeriksa jam tidak mundur, relasi cocok dengan stasiun awal/akhir, dan setiap ruas punya jarak. Bila jumlah KA berubah, sesuaikan angka di `tests/data.test.js`, `tests/build.test.js`, dan `tests/boot.test.js`.
 
+Sesuaikan `UPDATED` dan `EFFECTIVE` di `convert.py`. Lin yang tidak ada di PDF diambil dari berkas lama.
+
+Kereta luar biasa (KLB) disimpan di `events`: `{ "name", "dates": ["2026-12-29"], "trains": ["D1/10436"] }`.
+KA itu hanya tampil pada tanggalnya (hari operasi, jadi pukul 00.20 malam itu ikut tanggal sebelumnya).
+Setelah acaranya lewat, KLB tidak tampil lagi dan boleh dihapus.
+
 Cukup unggah dua berkas baru: `dist/data/jadwal.<hash>.json` dan `dist/data/version.json`.
 
-Catatan dari PDF update 3 Desember 2026:
+Catatan dari PDF versi 26 Desember 2026 (dibuat KAI Commuter untuk konser BTS):
 
+- PDF tidak memuat Lin Tanjung Priok; datanya tetap dari berkas 3 Desember 2026.
 - KA 1175F tertulis relasi `Clt - Jakk`, tetapi jamnya mulai dari kolom Bogor (06.11). Aplikasi mengikuti jam di tabel.
 - KA 5707 tertulis relasi `Mri-Ak`, tetapi ada jam di Kampung Bandan (06.44). Aplikasi mengikuti jam di tabel.
 - Catatan lanjutan KA Tangerang tercetak di antara dua baris; pasangannya ditetapkan di `convert.py` (2115 → 5776, 5747 → 2124).
@@ -87,23 +95,37 @@ Pemberitahuan dibaca dari `data/pemberitahuan.json` setiap aplikasi dibuka (nama
 lama). Tampil sebagai spanduk di Cari Jadwal, angka pada ikon lonceng, dan daftar di halaman
 Pemberitahuan. Hanya yang berlaku pada tanggal hari ini (WIB) yang tampil; Gangguan dan Penting di atas.
 
-Cara memperbarui:
+Cara memperbarui (tidak ada menu pengelola; semua lewat deploy berkas):
 
-1. Buka `/pengelola` (mis. `https://jadwal-cl-jabodetabek.vercel.app/pengelola`) dan masuk dengan
-   nama pengguna dan sandi pengelola. Halaman ini tidak ditautkan dari aplikasi penumpang.
-2. Tambah, ubah, atau hapus pemberitahuan (judul, isi, tingkat Info/Penting/Gangguan, lin terkait,
-   tanggal berlaku). Perubahan tersimpan sebagai draf di perangkat itu saja.
-3. Ketuk **Unduh pemberitahuan.json** (atau **Salin JSON**).
-4. Ganti `src/data/pemberitahuan.json` di proyek lalu deploy (`npm run build`). Bisa juga langsung
-   mengganti `data/pemberitahuan.json` di hosting tanpa build ulang.
+1. Ubah `src/data/pemberitahuan.json`, di komputer atau langsung di GitHub (ikon pensil).
+2. Buat pull request. `npm run build` menolak isian yang salah, jadi situs yang tayang tetap aman.
+3. Merge; Vercel men-deploy sendiri dan penumpang melihatnya saat membuka aplikasi.
 
-Login pengelola dijaga `middleware.js` (Vercel Routing Middleware, HTTP Basic Auth). Atur di Vercel:
-Settings → Environment Variables → `ADMIN_USER` dan `ADMIN_PASSWORD` (minimal 12 karakter) untuk
-Production dan Preview, lalu deploy ulang. Tanpa keduanya, `/pengelola` tertutup (503). Menu
-pengelola tetap tidak bisa mengubah apa yang dilihat orang lain sampai berkasnya di-deploy.
+Isi (`body`): tiap baris menjadi paragraf; baris berawalan `- ` menjadi daftar. Untuk acara dengan KLB, isi
+`"event"` dengan nama acara di `jadwal.json` (mis. `"KLB Konser BTS"`): tanggal dan jam KA ditampilkan
+otomatis, jadi tidak perlu diketik ulang.
 
-Mencoba lokal: `ADMIN_USER=admin ADMIN_PASSWORD=sandi-panjang-sekali npm run serve`, lalu buka
-http://127.0.0.1:8080/pengelola. Isi divalidasi ketat (`src/js/core/notice.js`) dan selalu ditampilkan sebagai teks.
+Contoh satu butir di dalam `items`:
+
+```json
+{
+  "id": "gangguan-manggarai-5-jan",
+  "level": "gangguan",
+  "title": "Gangguan Sinyal di Manggarai",
+  "body": "Perjalanan Lin Bogor dan Lin Cikarang terlambat.",
+  "lines": ["B", "K"],
+  "from": "2027-01-05",
+  "until": "2027-01-05"
+}
+```
+
+- `id`: huruf kecil, angka, dan tanda hubung; harus unik. Pakai `id` baru agar tampil lagi sebagai "Baru".
+- `level`: `info`, `penting`, atau `gangguan`. `title` paling panjang 90 huruf, `body` 600 huruf (`\n` = baris baru).
+- `lines`: `B` Bogor, `K` Cikarang, `R` Rangkasbitung, `T` Tangerang, `P` Tanjung Priok; `[]` bila umum.
+- `from` dan `until`: `YYYY-MM-DD`, boleh `""`. Tanggal mengikuti hari operasi, yang berganti pukul 03.00.
+- `updated`: tanggal berkas terakhir diubah.
+
+Isi divalidasi ketat (`src/js/core/notice.js`) dan selalu ditampilkan sebagai teks.
 
 ## Daftar Lin dan headway
 

@@ -70,7 +70,7 @@ function relRows(d) {
   };
   const top = d.rel.slice(0, 4),
     more = d.rel.slice(4);
-  return `<div class="rel"><div class="relh">Rute KA Arah Ini <small>(${d.rel.length} rute; jam = keberangkatan dari stasiun awal)</small></div><ul>${top.map(row).join('')}</ul>${
+  return `<div class="rel"><p class="relh">Jam = keberangkatan pertama dan terakhir dari stasiun awal.</p><ul>${top.map(row).join('')}</ul>${
     more.length
       ? `<details><summary>${more.length} rute lainnya · ${more.reduce((n, r) => n + r.n, 0)} KA</summary><ul>${more.map(row).join('')}</ul></details>`
       : ''
@@ -90,7 +90,12 @@ function flatNote(d) {
   return `<p class="hflat">KA datang kira-kira <b>tiap ${avg} menit</b> sepanjang hari, pukul ${fm(d.first)}–${fm(d.last)}, di Stasiun ${esc(N[d.ref])}.</p>`;
 }
 
-// Satu arah: sumber hitungan, grafik (atau kalimat bila rata), empat angka selang, dan rute.
+// Bagian yang dilipat di dalam kartu lin; pilihan buka/tutup diingat selama aplikasi terbuka.
+const LSUB = new Set();
+const fold = (k, title, html) =>
+  `<details class="lsd" data-s="${k}"${LSUB.has(k) ? ' open' : ''}><summary>${title} <i class="chev"></i></summary>${html}</details>`;
+
+// Satu arah: empat angka selang selalu tampil; grafik per jam dan daftar rute dilipat.
 function dirBlock(k, d, ymax, n) {
   const cells = d.periods
     .map(
@@ -107,9 +112,9 @@ function dirBlock(k, d, ymax, n) {
         (want ? ` Tidak ada KA arah ini di Stasiun ${esc(N[want])}.` : '');
   const flat = flatNote(d);
   const chart = flat
-    ? flat
-    : `${hourBars(d, ymax, LINES[k].color)}<p class="hcap">Jumlah KA per jam di Stasiun ${esc(N[d.ref])}${DAY == 'K' ? '; area arsir = jam sibuk' : ''}. Ketuk batang atau pakai tombol panah untuk angkanya.</p>`;
-  return `<div class="hd2" data-l="${k}" data-ref="${esc(N[d.ref] || '')}"${n ? ' hidden' : ''}><div class="hdh"><b>Arah ${esc(d.dir)}</b><span>${d.trips} KA</span></div><p class="hsrc">${src}</p>${chart}<div class="hw4">${cells}</div>${relRows(d)}</div>`;
+    ? ''
+    : `<p class="hsrc">${src}</p>${hourBars(d, ymax, LINES[k].color)}<p class="hcap">Jumlah KA per jam di Stasiun ${esc(N[d.ref])}${DAY == 'K' ? '; area arsir = jam sibuk' : ''}. Ketuk batang atau pakai tombol panah untuk angkanya.</p>`;
+  return `<div class="hd2" data-l="${k}" data-ref="${esc(N[d.ref] || '')}"${n ? ' hidden' : ''}><div class="hdh"><b>Arah ${esc(d.dir)}</b><span>${d.trips} KA</span></div>${flat || ''}<div class="hw4">${cells}</div>${flat ? '' : fold('g', 'Grafik KA per Jam', chart)}${fold('r', `Rute KA Arah Ini (${d.rel.length})`, relRows(d))}</div>`;
 }
 
 // Ringkasan paling atas: jumlah KA per jam pukul 06.00–09.00 tiap lin (batang panjang = lebih sering).
@@ -124,8 +129,8 @@ function overview(H) {
   const max = Math.max(...rows.map((r) => r[1] || 0));
   return `<div class="ov"><div class="ovh"><b role="heading" aria-level="3">${DAY == 'K' ? 'KA per Jam pada Jam Sibuk Pagi' : 'KA per Jam pada Pagi Hari'}</b><small>Pukul 06.00–09.00, di stasiun paling ramai tiap lin. Makin panjang batangnya, makin sering KA datang.</small></div>${rows
     .map(
-      ([k, v, d, p]) =>
-        `<button type="button" class="ovr" data-open="${k}"><span class="ovn">${ico(k, 'xs')}<span>${esc(LINES[k].short)}<small>${d ? `di Stasiun ${esc(N[d.ref])}, arah ${esc(d.dir)}` : ''}</small></span></span><span class="ovt"><i style="--w:${v ? ((v / max) * 100).toFixed(1) : 0}%;--lc:${LINES[k].color}"></i></span><b>${v ? v + ' KA/jam' : '–'}<small>${p ? 'tiap ' + p.hw.avg + ' menit' : ''}</small></b></button>`,
+      ([k, v, , p]) =>
+        `<button type="button" class="ovr" data-open="${k}"><span class="ovn">${ico(k, 'xs')}<span>${esc(LINES[k].short)}</span></span><span class="ovt"><i style="--w:${v ? ((v / max) * 100).toFixed(1) : 0}%;--lc:${LINES[k].color}"></i></span><b>${v ? v + ' KA/jam' : '–'}<small>${p ? 'tiap ' + p.hw.avg + ' menit' : ''}</small></b></button>`,
     )
     .join(
       '',
@@ -170,7 +175,7 @@ function lineCard(k) {
   const f = Math.min(...ds.map((d) => d.first ?? 1e9)),
     l = Math.max(...ds.map((d) => d.last ?? 0));
   const dsel = DSEL[k] || 0;
-  return `<details class="lnc" data-l="${k}" style="--lc:${L.color}"${LOPEN.has(k) ? ' open' : ''}><summary><header>${ico(k)}<span><b role="heading" aria-level="3">${esc(L.name)}</b><small>${esc(L.route)} · ${nst} stasiun</small><small class="lsum">${tot} KA · pukul ${fm(f)}–${fm(l)}</small></span><i class="chev"></i></header></summary><div class="lnb"><details class="lsd"><summary>Daftar Stasiun <i class="chev"></i></summary><div class="lsw2">${body}</div></details><div class="seg sm ldir" role="group" aria-label="Pilih arah">${ds
+  return `<details class="lnc" data-l="${k}" style="--lc:${L.color}"${LOPEN.has(k) ? ' open' : ''}><summary><header>${ico(k)}<span><b role="heading" aria-level="3">${esc(L.name)}</b><small>${esc(L.route)} · ${nst} stasiun</small><small class="lsum">${tot} KA · pukul ${fm(f)}–${fm(l)}</small></span><i class="chev"></i></header></summary><div class="lnb">${fold('s', 'Daftar Stasiun', `<div class="lsw2">${body}</div>`)}<div class="seg sm ldir" role="group" aria-label="Pilih arah">${ds
     .map(
       (d, n) =>
         `<button type="button" data-dir="${n}" class="${n == dsel ? 'on' : ''}">ke ${esc(d.dir)}</button>`,
@@ -193,10 +198,8 @@ $('lns').addEventListener('change', (e) => {
   const k = sel.dataset.l;
   HWAT[k] = isSt(sel.value) ? sel.value : '';
   const old = sel.closest('details.lnc');
-  const open = old.querySelector('.lsd').open;
   old.outerHTML = lineCard(k);
   const nw = $('lns').querySelector(`details.lnc[data-l="${k}"]`);
-  nw.querySelector('.lsd').open = open;
   nw.querySelector('select').focus();
 });
 $('lday').addEventListener('click', (e) => {
@@ -207,7 +210,8 @@ $('lns').addEventListener(
   'toggle',
   (e) => {
     const d = e.target;
-    if (!d.matches || !d.matches('details.lnc')) return;
+    if (d.matches('.lsd')) return void LSUB[d.open ? 'add' : 'delete'](d.dataset.s);
+    if (!d.matches('details.lnc')) return;
     if (d.open) LOPEN.add(d.dataset.l);
     else LOPEN.delete(d.dataset.l);
   },

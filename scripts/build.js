@@ -14,6 +14,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cspMeta, vercelJson, headersFile, rootVercelJson } from './headers.js';
+import { validateNotices } from '../src/js/core/notice.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (...p) => join(root, 'src', ...p);
@@ -48,13 +49,6 @@ export const MODULES = [
   'js/ui/notice.js',
   'js/ui/nav.js',
 ];
-// Halaman pengelola (/pengelola): bundel kecil terpisah, tidak dimuat oleh aplikasi penumpang.
-export const ADMIN_MODULES = [
-  'js/core/escape.js',
-  'js/core/notice.js',
-  'js/ui/noticecard.js',
-  'js/admin/pengelola.js',
-];
 export const STYLES = [
   'base.css',
   'components.css',
@@ -86,11 +80,6 @@ function transform(m) {
   return `/* ${m} */\n${code}`;
 }
 
-export function bundleAdmin(lines) {
-  const body = ADMIN_MODULES.map(transform).join('\n');
-  return `(() => {\nconst ADMIN_LINES = ${JSON.stringify(lines)};\n${body}\n})();\n`;
-}
-
 export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
   const prelude = `/* pemuat */\n`;
@@ -119,7 +108,20 @@ function findEsbuild() {
 export function minify(code, loader) {
   const bin = findEsbuild();
   if (!bin || process.env.NO_MINIFY) return code;
-  return execFileSync(bin, ['--minify', `--loader=${loader}`], { input: code, encoding: 'utf8' });
+  // esbuild sesekali macet saat dinyalakan; dihentikan setelah 20 detik lalu dicoba sekali lagi.
+  const run = () =>
+    execFileSync(bin, ['--minify', `--loader=${loader}`], {
+      input: code,
+      encoding: 'utf8',
+      timeout: 20_000,
+      killSignal: 'SIGKILL',
+    });
+  try {
+    return run();
+  } catch (e) {
+    if (e.code !== 'ETIMEDOUT') throw e;
+    return run();
+  }
 }
 
 // Kedaluwarsa satu tahun sejak build, sesuai RFC 9116.
@@ -178,11 +180,16 @@ export function build() {
   writeFileSync(join(out, name.logo), logo);
   writeFileSync(join(out, 'data', name.data), jadwal);
   writeFileSync(join(out, 'data/version.json'), JSON.stringify({ file: name.data, sha256 }));
-  // Pemberitahuan: nama tetap (tanpa hash) agar bisa diganti sendiri di hosting tanpa build ulang.
-  writeFileSync(
-    join(out, 'data/pemberitahuan.json'),
-    JSON.stringify(JSON.parse(read('data/pemberitahuan.json')), null, 2) + '\n',
+  // Pemberitahuan: ditulis di src/data/pemberitahuan.json lalu di-deploy. Isi yang salah (tanggal,
+  // tingkat, kode lin) menghentikan build, sehingga situs yang sedang tayang tidak ikut rusak.
+  const notices = JSON.parse(read('data/pemberitahuan.json'));
+  const jd = JSON.parse(jadwal);
+  validateNotices(
+    notices,
+    Object.keys(jd.lines),
+    (jd.events || []).map((e) => e.name),
   );
+  writeFileSync(join(out, 'data/pemberitahuan.json'), JSON.stringify(notices, null, 2) + '\n');
 
   const html = read('index.html')
     .replace('{{CSS_URL}}', name.css)
@@ -192,25 +199,6 @@ export function build() {
     .replace('{{CSP}}', cspMeta());
   writeFileSync(join(out, 'index.html'), html);
 
-  // Halaman pengelola: dist/pengelola/ (dijaga middleware.js; tanpa sandi di Vercel = tertutup).
-  const lines = Object.fromEntries(
-    Object.entries(JSON.parse(jadwal).lines).map(([k, l]) => [
-      k,
-      { name: l.name, short: l.short, color: l.color, icon: l.icon },
-    ]),
-  );
-  const ajs = minify(bundleAdmin(lines), 'js');
-  name.admin = `app.${hash(ajs)}.js`;
-  mkdirSync(join(out, 'pengelola'), { recursive: true });
-  writeFileSync(join(out, 'pengelola', name.admin), ajs);
-  writeFileSync(
-    join(out, 'pengelola/index.html'),
-    read('pengelola.html')
-      .replace('{{CSS_URL}}', name.css)
-      .replace('{{LOGO_URL}}', name.logo)
-      .replace('{{ADMIN_JS}}', name.admin)
-      .replace('{{CSP}}', cspMeta()),
-  );
   writeFileSync(join(out, 'vercel.json'), vercelJson());
   writeFileSync(join(root, 'vercel.json'), rootVercelJson());
   writeFileSync(join(out, '_headers'), headersFile());

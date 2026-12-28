@@ -87,6 +87,7 @@
   }
   #vp #mpf {
     flex: none;
+    flex-wrap: wrap;
     margin: 0;
     padding: 10px 14px 0;
   }

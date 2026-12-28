@@ -46,14 +46,15 @@ Satu makna satu warna: pemberitahuan Penting berwarna `--warn` di spanduk maupun
 
 Warna lin hanya untuk informasi lin, bukan hiasan atau status: Bogor `#E21F26`, Cikarang `#27AAE1`,
 Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`. Sebagian terlalu terang untuk
-teks, jadi selalu dampingi dengan huruf atau nama lin. Kontras teks minimal 4,5:1. Tema selalu terang.
+teks, jadi warnanya hanya untuk cincin ikon, garis, dan batang; huruf di dalam ikon memakai `--tx`. Kontras teks minimal 4,5:1. Tema selalu terang.
 
 ## Huruf dan sudut
 
 Huruf bawaan perangkat (`system-ui`). Skala ada di `src/css/base.css`; tes menolak ukuran di luar skala.
 
-- Huruf: 12, 13, 14, 16, 18, 20, 24 px, ditulis dalam rem agar mengikuti setelan huruf browser. Ukuran 11 px
-  hanya di dalam ikon, grafik, dan atribusi peta.
+- Huruf: 13 (keterangan pendek), 15 (teks isi), 16, 18, 20, 24 px, ditulis dalam rem agar mengikuti setelan huruf
+  browser. Ukuran 12 px hanya di dalam grafik, lencana kecil, dan atribusi peta.
+- Tebal (700) hanya untuk jam, nama stasiun, judul, dan tombol utama.
 - Sudut: 4 (elemen kecil), 12 (tombol dan kolom), 16 (kartu), 999 (pil).
 
 - Jarak: 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28 px.

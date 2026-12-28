@@ -41,18 +41,35 @@ function histPush(extra) {
 // Jenis hari aktif ('K' hari kerja, 'L' Sabtu/Minggu/libur) dan data turunannya.
 let DAY = dayType();
 let DAYAUTO = true; // jenis hari mengikuti tanggal (belum diganti pengguna)
-let TK = forDay(T, DAY);
-let TCK = forDay(TC, DAY);
+let VDATE = ''; // tanggal yang dipilih pengguna; '' = hari ini
+const viewDate = () => VDATE || opDate();
+const autoDay = () => typeOf(viewDate());
+// Jadwal yang dilihat benar-benar berlaku hari ini: baru hitung mundur dan posisi KA bermakna.
+const isToday = () => !VDATE && DAY == dayType();
+// KLB hanya tampil bila jenis harinya sesuai dengan tanggal yang dilihat.
+const evDate = () => (DAY == autoDay() ? viewDate() : '');
+// Papan keberangkatan dan peta selalu tentang saat ini, walau pencarian memakai tanggal lain.
+const nowTrips = () => (VDATE ? forDay(T, dayType(), opDate()) : TK);
+let TK = forDay(T, DAY, evDate());
+let TCK = forDay(TC, DAY, evDate());
 let NET = network([...TK, ...TCK]);
 const DAYCB = [];
 function setDay(d) {
   DAY = d;
-  DAYAUTO = d == dayType();
-  TK = forDay(T, d);
-  TCK = forDay(TC, d);
+  DAYAUTO = d == autoDay();
+  TK = forDay(T, d, evDate());
+  TCK = forDay(TC, d, evDate());
   NET = network([...TK, ...TCK]);
   DAYCB.forEach((f) => f());
 }
+function setDate(iso) {
+  VDATE = isIso(iso) && iso > opDate() ? iso : '';
+  setDay(autoDay());
+}
+// Dini hari sebelum pukul 03.00 masih jadwal malam sebelumnya, jadi sebutannya ikut bergeser.
+const dayNames = () => (nowMin() < DAY_CUT ? ['Malam Ini', 'Hari Ini'] : ['Hari Ini', 'Besok']);
+const dateTxt = (iso) => `${weekday(iso)}, ${fdate(iso)}`;
+const dateShort = (iso) => dateTxt(iso).replace(/ \d{4}$/, '');
 
 // Kode stasiun yang sah (milik sendiri, bukan warisan prototipe seperti "__proto__").
 const isSt = (c) => typeof c === 'string' && Object.hasOwn(STL, c);
@@ -121,6 +138,7 @@ const tags = (t) => {
   if (t.legs) c.push('Tetap di Kereta');
   // KA lanjutan (fr tanpa pasangan) tidak diberi label: bagi penumpang, itu KA biasa.
   if (t.wd) c.push('Hanya Hari Kerja');
+  if (t.ev) c.push(t.ev.name);
   (t.legs ? t.legs.map((x) => x.no) : [t.no]).forEach((n) => NT[n] && c.push(NT[n]));
   return c.length ? `<div class="tg">${c.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : '';
 };

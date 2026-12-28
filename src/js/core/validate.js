@@ -5,9 +5,10 @@ const LINE = /^[A-Z]$/;
 const PATID = /^[A-Z]\d{1,2}$/;
 const NAME = /^[\p{L}\p{N} .'()/-]{1,40}$/u;
 const NOTE = /^[\p{L}\p{N} .,()/–-]{1,120}$/u;
+const DAYISO = /^\d{4}-\d{2}-\d{2}$/;
 const COLOR = /^#[0-9A-Fa-f]{6}$/;
-const NO = /^\d{4}[A-Z]?$/;
-const ROW = /^\d{4}[A-Z]?\s+[A-Z]\d{1,2}\s+[A-Z]{2,4}(\s+(\d{4}|Ls))+$/;
+const NO = /^(D1\/)?\d{4,5}[A-Z]?$/; // D1/ = kereta luar biasa (KLB)
+const ROW = /^(D1\/)?\d{4,5}[A-Z]?\s+[A-Z]\d{1,2}\s+[A-Z]{2,4}(\s+(\d{4}|Ls))+$/;
 
 function fail(msg) {
   throw new Error('data jadwal tidak valid: ' + msg);
@@ -58,6 +59,14 @@ export function validateJadwal(d) {
     if (!NO.test(a) || !NO.test(b)) fail('through ' + a);
   for (const [n, t] of Object.entries(obj(d.notes, 'notes')))
     if (!NO.test(n) || typeof t !== 'string' || !NOTE.test(t)) fail('catatan ' + n);
+  if (d.events !== undefined)
+    arr(d.events, 'events').forEach((e) => {
+      obj(e, 'acara');
+      text(e.name, NAME, 'nama acara');
+      arr(e.dates, 'tanggal ' + e.name).forEach((x) => text(x, DAYISO, 'tanggal ' + e.name));
+      arr(e.trains, 'KA ' + e.name).forEach((n) => text(n, NO, 'KA ' + e.name));
+      if (!e.dates.length || !e.trains.length) fail('acara kosong ' + e.name);
+    });
   const rows = arr(d.rows, 'rows');
   if (rows.length < 1 || rows.length > 5000) fail('jumlah baris');
   rows.forEach((r) => {

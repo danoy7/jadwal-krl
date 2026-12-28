@@ -80,6 +80,7 @@ export function boardRows(o, n, nf, trips, max = 4) {
         dst: N[x.e],
         thr: x.thr,
         f: x.t.fr,
+        ev: x.t.ev,
         la: x === la,
         st: rowStatus(x.m, nf),
         ar: fm(x.ar),

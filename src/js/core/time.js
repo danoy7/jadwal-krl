@@ -61,18 +61,24 @@ export function opDate(now = new Date()) {
     .join('-');
 }
 
-// Alasan hari ini memakai jadwal libur: 'akhir pekan', nama libur nasional, atau '' (hari kerja).
-export function dayReason(now = new Date()) {
-  const d = jakarta(now);
-  if (d.getHours() * 60 + d.getMinutes() < DAY_CUT) d.setDate(d.getDate() - 1);
-  const h = HOLIDAYS[opDate(now)];
-  if (h) return 'libur nasional ' + h;
-  const w = d.getDay();
-  return w == 0 || w == 6 ? 'akhir pekan' : '';
-}
+// Hitungan tanggal YYYY-MM-DD memakai UTC agar tidak bergeser oleh zona waktu perangkat.
+export const isIso = (s) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(s || '') &&
+  !isNaN(Date.parse(s)) &&
+  new Date(s).toISOString().slice(0, 10) == s;
+export const addDays = (iso, n) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+export const weekday = (iso) => HARI[new Date(iso).getUTCDay()];
 
-// Jenis hari operasi: 'L' (Sabtu, Minggu, libur nasional) atau 'K' (hari kerja).
-export const dayType = (now = new Date()) => (dayReason(now) ? 'L' : 'K');
+// Alasan suatu tanggal memakai jadwal libur: 'akhir pekan', nama libur nasional, atau '' (hari kerja).
+export function reasonOf(iso) {
+  const h = HOLIDAYS[iso];
+  if (h) return 'libur nasional ' + h;
+  return ['Sabtu', 'Minggu'].includes(weekday(iso)) ? 'akhir pekan' : '';
+}
+// Jenis hari: 'L' (Sabtu, Minggu, libur nasional) atau 'K' (hari kerja).
+export const typeOf = (iso) => (reasonOf(iso) ? 'L' : 'K');
+export const dayType = (now = new Date()) => typeOf(opDate(now));
 
 // Menit sekarang dalam hari operasi (00.00-02.59 menjadi 1440-1619).
 export const opMin = (n) => (n < DAY_CUT ? n + 1440 : n);

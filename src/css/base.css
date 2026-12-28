@@ -60,11 +60,10 @@
   --z-pilih: 4000;
 
   /* skala huruf dalam rem agar mengikuti setelan huruf browser (lihat docs/panduan-merek.md) */
-  --f-2xs: 0.6875rem; /* hanya di dalam ikon dan atribusi */
-  --f-svg: 11px; /* di dalam grafik SVG yang sudah ikut melebar */
-  --f-xs: 0.75rem;
-  --f-sm: 0.8125rem;
-  --f-md: 0.875rem;
+  --f-2xs: 0.75rem; /* hanya di dalam ikon dan atribusi */
+  --f-svg: 12px; /* di dalam grafik SVG yang sudah ikut melebar */
+  --f-xs: 0.8125rem; /* keterangan pendek dan label */
+  --f-md: 0.9375rem; /* teks isi */
   --f-lg: 1rem;
   --f-xl: 1.125rem;
   --f-2xl: 1.25rem;
@@ -198,6 +197,7 @@ main {
   margin: 0 auto;
   padding: 20px 16px 28px;
   padding-bottom: calc(var(--mnh) + 20px);
+  overflow-x: clip; /* baris selebar layar tidak melebarkan halaman saat menu bergeser */
 }
 main.booting > :not(#boot) {
   display: none !important;
@@ -396,7 +396,7 @@ input[type='time'] {
     font-size: min(var(--f-xl), 8vw);
   }
   .hi i {
-    font-size: var(--f-sm);
+    font-size: var(--f-xs);
   }
   .lg {
     width: 44px;
@@ -415,7 +415,7 @@ input[type='time'] {
   box-shadow: var(--lift-btn);
 }
 .n {
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
   color: var(--mu);
   margin: 10px 2px;
   line-height: 1.5;
@@ -453,7 +453,7 @@ input[type='time'] {
   background: var(--pri);
   color: var(--on);
   font-weight: 600;
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
   cursor: pointer;
   padding: 0 16px;
   flex: none;
@@ -465,7 +465,7 @@ input[type='time'] {
   border: 0;
   background: none;
   color: var(--hl);
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
   font-weight: 600;
   cursor: pointer;
   display: flex;
@@ -519,7 +519,7 @@ input[type='time'] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
 }
 /* Respons sentuhan dan mouse: lapisan gelap tipis di atas warna apa pun.
    !important karena banyak tombol memakai "background" yang menghapus lapisan ini. */

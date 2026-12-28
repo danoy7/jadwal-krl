@@ -64,11 +64,7 @@ Mulai sekarang perubahan masuk ke `main` hanya lewat PR yang lolos CI.
 3. Klik **Deploy**. Setelah selesai, situs ada di `https://jadwal-cl-jabodetabek.vercel.app`.
 4. Nama domain: Settings → Domains → tambah mis. `jalurjabodetabek.vercel.app` (bila tersedia) atau domain sendiri.
 5. Opsional: Analytics → Enable Web Analytics (aplikasi sudah memuat `/_vercel/insights/script.js`).
-6. **Login pengelola**: Settings → Environment Variables → tambah `ADMIN_USER` (mis. `admin`) dan
-   `ADMIN_PASSWORD` (sandi acak minimal 12 karakter, mis. dari pengelola sandi), centang Production
-   dan Preview → Save → Deployments → deploy terakhir → Redeploy. Halaman pengelola ada di
-   `https://<alamat-situs>/pengelola`. Untuk mengganti sandi: ubah nilainya lalu Redeploy.
-7. Settings → Git: pastikan Production Branch = `main`.
+6. Settings → Git: pastikan Production Branch = `main`.
 
 ## 5. Alur kerja pull request
 
@@ -105,9 +101,8 @@ curl -s https://jadwal-cl-jabodetabek.vercel.app/.well-known/security.txt
 
 ## 7. Pekerjaan rutin
 
-- **Pemberitahuan**: buka `/pengelola` → login → Unduh `pemberitahuan.json` → ganti
-  `src/data/pemberitahuan.json` → PR → merge. Untuk yang mendesak, berkas itu juga bisa diedit
-  langsung di GitHub (ikon pensil → Commit changes → buat PR).
+- **Pemberitahuan**: ubah `src/data/pemberitahuan.json` (di komputer, atau di GitHub dengan ikon
+  pensil → Commit changes → buat PR), lalu merge. Bentuk isinya ada di README.
 - **Gapeka baru**: ikuti README bagian "Memperbarui Gapeka dari PDF", lalu PR seperti biasa.
 - **Kembali ke versi sebelumnya**: Vercel → Deployments → pilih deploy lama → **Instant Rollback**
   (atau Promote to Production). Setelah itu perbaiki lewat PR.

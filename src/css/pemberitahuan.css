@@ -137,7 +137,7 @@
 }
 .nbx small {
   display: block;
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
   font-weight: 700;
 }
 .nbx em {
@@ -165,7 +165,7 @@
   border-radius: var(--r-s);
   background: var(--nfg);
   color: var(--nbg);
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -173,112 +173,88 @@
   background: var(--card);
   border-radius: var(--r-l);
   box-shadow: var(--lift);
-  padding: 10px 14px 12px;
-  margin-bottom: 10px;
+  padding: 14px 16px 16px;
+  margin-bottom: 12px;
+  font-size: var(--f-md);
 }
 .nth {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 6px;
+  justify-content: space-between;
+  margin-bottom: 8px;
 }
-.nwh {
-  margin-left: auto;
-  font-size: var(--f-xs);
-  color: var(--mu);
-}
-.nt > b {
-  display: block;
-  font-size: var(--f-lg);
+.nt h3 {
+  margin: 0;
+  font-size: var(--f-xl);
+  font-weight: 700;
   line-height: 1.3;
 }
 .nt p {
-  margin: 6px 0 0;
-  color: var(--mu);
-  font-size: var(--f-md);
-  white-space: pre-line;
+  margin: 8px 0 0;
+  line-height: 1.5;
 }
-.ntt {
+.nt .nwh {
   display: flex;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1.5px dashed var(--bd);
-}
-.ntt button[data-x] {
-  color: var(--bad);
-}
-.nf label,
-.nf .lbl {
-  display: grid;
+  align-items: center;
   gap: 6px;
-  font-size: var(--f-sm);
-  color: var(--mu);
+  margin-top: 4px;
   font-weight: 600;
+  color: var(--nc);
 }
-.nf input,
-.nf textarea {
-  width: 100%;
-  border: 1px solid var(--bdk);
+.nt .ntk {
+  margin-top: 14px;
+  font-size: var(--f-xs);
+  color: var(--mu);
+}
+/* Daftar KA acara: rute di kiri, jam sejajar di kanan */
+.ntl {
+  margin-top: 8px;
+  padding: 10px 12px 4px;
   border-radius: var(--r-m);
-  background: var(--bg);
-  color: var(--tx);
-  padding: 10px 10px;
-  font: inherit;
-  font-weight: 400;
+  background: var(--soft);
 }
-.nf textarea {
-  resize: vertical;
-}
-.nf .seg {
-  margin: 0;
-}
-.nf .seg button .ic {
-  margin-right: 6px;
-}
-.f2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.nfa {
+.ntl h4 {
   display: flex;
+  align-items: center;
   gap: 8px;
+  margin: 0 0 4px;
+  font-size: var(--f-md);
+  font-weight: 700;
 }
-.nfa .go {
-  flex: 1;
+.ntl ul,
+.ntu {
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.nfa .ghost[hidden] {
-  display: none;
-}
-.nkx {
+.ntl li {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--bd);
+  font-size: var(--f-md);
 }
-.nkx button[hidden] {
-  display: none;
+.ntj {
+  display: inline-flex;
+  gap: 12px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
 }
-
-/* Halaman pengelola */
-.adm .nt.off {
-  opacity: var(--o-redup);
+.ntu {
+  margin-top: 8px;
+  padding-left: 20px;
+  list-style: disc;
 }
-.adm .vt {
-  margin-top: 16px;
+.ntu li {
+  margin-top: 4px;
+  line-height: 1.5;
 }
-#nfn {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-}
-#nfn button {
-  justify-content: flex-start;
-  gap: 6px;
-  padding: 8px 10px;
-  white-space: nowrap;
+.ntu li::marker {
+  color: var(--mu);
 }
 
 /* ===== Spanduk pengumuman: ringkas untuk info, mencolok untuk penting & gangguan ===== */
@@ -316,6 +292,40 @@
   background: transparent;
   color: var(--hl);
   padding: 4px 0 4px 4px;
+}
+/* Sudah dibaca: satu baris saja */
+.nbn.lama {
+  gap: 10px;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 4px 12px;
+  border-radius: var(--r-m);
+  background-image: none;
+}
+.nbn.lama .nmg {
+  width: 26px;
+  height: 26px;
+}
+.nbn.lama .nmg svg {
+  width: 15px;
+  height: 15px;
+}
+.nbn.lama .nbx small {
+  display: none;
+}
+.nbn.lama .nbx b {
+  -webkit-line-clamp: 1;
+  margin: 0;
+  font-size: var(--f-md);
+  font-weight: 600;
+}
+.nbn.lama .nbg {
+  padding: 4px 0;
+  background: transparent;
+  color: var(--nfg);
+}
+.nbn.lama.lv-info .nbg {
+  color: var(--hl);
 }
 .vt {
   margin: 4px 2px 10px;

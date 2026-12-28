@@ -1,6 +1,7 @@
 """Ubah hasil ekstraksi PDF (raw.json) menjadi src/data/jadwal.json aplikasi.
 
-Pemakaian: python3 -I convert.py raw.json jadwal.json
+Pemakaian: python3 -I convert.py raw.json jadwal.json [jadwal-lama.json]
+Lin yang tabelnya tidak ada di PDF diambil dari jadwal-lama.json.
 """
 import json
 import re
@@ -82,7 +83,13 @@ KM = [
 ]
 
 ABBR = {k.lower(): k for k in STATIONS}
+# Versi berkas PDF dan tanggal Gapeka mulai berlaku: sesuaikan setiap memakai PDF baru.
+UPDATED = "26 Desember 2026"
+EFFECTIVE = "1 Desember 2026"
 WEEKDAY = "Sabtu/Minggu/Libur Nasional Batal"
+# Kereta luar biasa: hanya beroperasi pada tanggal yang tertulis, mis. "KLB Event BTS 26, 27, 29 Des 2026"
+EVENT = re.compile(r"^KLB Event (.+?) ((?:\d{1,2}, ?)*\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$")
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 START = re.compile(r"Mulai melayani pengguna dari St\. (.+)$")
 
 
@@ -90,10 +97,10 @@ def tmin(s):
     return int(s[:2]) * 60 + int(s[3:])
 
 
-def main(src, dst):
+def main(src, dst, old=None):
     tables = json.load(open(src))
     trips, notes, weekday, full, through = [], {}, [], set(), {}
-    patterns = {}
+    patterns, events = {}, {}
     for t in tables:
         title = t["title"]
         line = next(v for k, v in TITLE_LINE.items() if f"Line {k}" in title)
@@ -102,7 +109,7 @@ def main(src, dst):
                     "Nambo/Bogor": "Bogor/Nambo"}.get(dirlabel, dirlabel)
         cols = t["stations"]
         for r in t["rows"]:
-            m = re.match(r"^(\d{4}[A-Z]?)(?:\s+-\s+(\d{4}[A-Z]?))?\s+(.+)$", r["ka_rel"])
+            m = re.match(r"^((?:D1/)?\d{4,5}[A-Z]?)(?:\s+-\s+(\d{4}[A-Z]?))?\s+(.+)$", r["ka_rel"])
             assert m, r
             no, nxt, rel = m.group(1), m.group(2), m.group(3)
             path = [c for c in cols if c in r["cells"]]
@@ -125,7 +132,12 @@ def main(src, dst):
                 full.update([no] + ([nxt] if nxt else []))
             elif note == WEEKDAY:
                 weekday.append(no)
+            elif EVENT.match(note):
+                name, days, mon, year = EVENT.match(note).groups()
+                dates = tuple(f"{year}-{MONTHS.index(mon) + 1:02d}-{int(d):02d}" for d in days.split(","))
+                events.setdefault((name, dates), []).append(no)
             elif note:
+                assert "KLB" not in note, (no, note)
                 notes[no] = note
             trips.append({"no": no, "line": line, "dir": dirlabel, "cols": cols,
                           "path": path, "toks": toks})
@@ -151,7 +163,7 @@ def main(src, dst):
         groups.setdefault((t["line"], t["dir"]), []).append(t)
     pid = {}
     for (line, d), ts in groups.items():
-        shapes = sorted({tuple(t["path"]) for t in ts}, key=len, reverse=True)
+        shapes = sorted({tuple(t["path"]) for t in ts}, key=lambda p: (-len(p), p))
         pats = []
         for s in shapes:
             if any(len(p) >= len(s) and any(p[i:i + len(s)] == s for i in range(len(p) - len(s) + 1)) for p in pats):
@@ -175,12 +187,46 @@ def main(src, dst):
                     break
             assert t["no"] in pid, t["no"]
 
+    # Pakai lagi kode pola dari berkas lama agar perubahan data mudah dibandingkan.
+    prev = json.load(open(old)) if old else None
+    if prev:
+        shape = lambda p: (p["line"], p["dir"], tuple(p["st"]))
+        ids = {shape(p): k for k, p in prev["patterns"].items()}
+        if all(shape(p) in ids for p in patterns.values()):
+            new = {k: ids[shape(p)] for k, p in patterns.items()}
+            pid = {no: new[k] for no, k in pid.items()}
+            patterns = {new[k]: p for k, p in patterns.items()}
+            patterns = {k: patterns[k] for k in prev["patterns"] if k in patterns}
+            for r in prev["rows"]:
+                no, k = r.split()[:2]
+                t = byno.get(no)
+                st = patterns[k]["st"] if t and k in patterns else []
+                if t and t["path"][0] in st and patterns[k]["dir"] == t["dir"]:
+                    i = st.index(t["path"][0])
+                    if st[i:i + len(t["path"])] == t["path"]:
+                        pid[no] = k
+
     rows = [
         " ".join([t["no"], pid[t["no"]], t["path"][0]] + [x.replace(":", "") for x in t["toks"]])
         for t in trips
     ]
 
     used = {c for t in trips for c in t["path"]}
+    if prev:
+        have = {t["line"] for t in trips}
+        for k, p in prev["patterns"].items():
+            if p["line"] not in have:
+                patterns[k] = p
+                used.update(p["st"])
+        keep = [r for r in prev["rows"] if prev["patterns"][r.split()[1]]["line"] not in have]
+        print("dari berkas lama:", len(keep), "KA", sorted(set(LINES) - have))
+        rows += keep
+        kept = {r.split()[0] for r in keep}
+        assert not kept & set(nos), "nomor KA ganda dengan berkas lama"
+        full |= kept & set(prev["fullRacket"])
+        weekday += sorted(kept & set(prev["weekdayOnly"]))
+        notes.update({k: v for k, v in prev["notes"].items() if k in kept})
+        through.update({k: v for k, v in prev["through"].items() if k in kept})
     km_codes = {a for a, _, _ in KM} | {b for _, b, _ in KM}
     assert used <= set(STATIONS), used - set(STATIONS)
     assert used <= km_codes, used - km_codes
@@ -190,26 +236,28 @@ def main(src, dst):
         for a, b in zip(p["st"], p["st"][1:]):
             assert frozenset((a, b)) in pairs, (k, a, b)
 
+    names = {**STATIONS, **(prev["stations"] if prev else {})}  # ejaan yang sudah disunting tetap dipakai
     out = {
-        "_info": "Gapeka 2026 KAI Commuter, berlaku sejak 1 Desember 2026, versi berkas 3 Desember 2026",
-        "updated": "3 Desember 2026",
-        "effective": "1 Desember 2026",
+        "_info": f"Gapeka 2026 KAI Commuter, berlaku sejak {EFFECTIVE}, versi berkas {UPDATED}",
+        "updated": UPDATED,
+        "effective": EFFECTIVE,
         "lines": LINES,
-        "stations": {c: STATIONS[c] for c in STATIONS if c in used},
+        "stations": {c: names[c] for c in STATIONS if c in used},
         "patterns": patterns,
         "distance": [[a, b, d] for a, b, d in KM],
         "fullRacket": sorted(full),
         "through": dict(sorted(through.items())),
         "weekdayOnly": sorted(weekday),
         "notes": dict(sorted(notes.items())),
+        "events": [{"name": f"KLB Konser {n}", "dates": list(d), "trains": ks} for (n, d), ks in events.items()],
         "rows": rows,
     }
     json.dump(out, open(dst, "w"), ensure_ascii=False, indent=1)
-    print("trips", len(trips), "patterns", len(patterns), "stations", len(out["stations"]))
+    print("trips", len(rows), "patterns", len(patterns), "stations", len(out["stations"]))
     for k, p in patterns.items():
         print(k, p["dir"], len(p["st"]), p["st"][0], "->", p["st"][-1])
     print("through", len(through), "full", len(full), "weekday", len(weekday), "notes", notes)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])

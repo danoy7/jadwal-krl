@@ -9,6 +9,7 @@ function showStation(c) {
   LS.set('st', c);
   PG = '';
   PX = false;
+  SOPEN.clear();
   $('pbd')._sig = null;
   stInfo();
   ppr();
@@ -19,7 +20,8 @@ function stInfo() {
   $('shi').innerHTML =
     (TRN[c]
       ? `<span><small>Terhubung</small><span class="sb tx">${modeChips(c)}</span></span>`
-      : '') + `<span class="kd"><small>Kode Stasiun</small><b>${esc(scode(c))}</b></span>`;
+      : '') +
+    `<span class="kd${TRN[c] ? '' : ' satu'}"><small>Kode Stasiun</small><b>${esc(scode(c))}</b></span>`;
 }
 
 function ppr() {
@@ -28,11 +30,62 @@ function ppr() {
   else daylist();
 }
 
+// Nama arah yang panjang boleh turun baris setelah garis miring.
+const lab = (x) => esc(x).replaceAll('/', '/<wbr>');
+
 // Tujuan KA beserta lanjutannya: "Kampung Bandan → Bekasi" bila KA berganti nomor dan lanjut.
 const dstHtml = (dst, thr) =>
   `<b>${esc(dst)}</b>${thr ? `<i class="thx"> → ${esc(thr.dst)}</i>` : ''}`;
 const thrNote = (thr, dst) =>
   thr ? `<span class="kb ol">Tetap di kereta · jadi KA ${esc(thr.no)} di ${esc(dst)}</span>` : '';
+
+// Satu KA bisa dibuka untuk melihat stasiun berikutnya. Isinya baru dibuat saat dibuka, dan KA yang
+// terbuka tetap terbuka saat papan digambar ulang.
+const SOPEN = new Set(); // nomor KA yang sedang dibuka
+function stopsAfter(no) {
+  const o = PS.dataset.c;
+  const t = T.find((x) => x.no == no);
+  const i = t ? t.st.findIndex((z) => z[0] == o && z[1] != null) : -1;
+  if (i < 0) return '';
+  const end = t.st.length - 1;
+  const li = t.st.slice(i).map(([c, m], k) => {
+    const n = i + k;
+    if (m == null && !STL[c]) return ''; // Gambir selalu dilewati
+    const cls = `in${n == i ? ' e o' : n == end ? ' e x' : ''}${m == null ? ' ls' : ''}`;
+    const note =
+      m == null
+        ? '<em class="lsp">Tidak Berhenti</em>'
+        : n > i
+          ? `<em class="el">+${m - t.st[i][1]} menit</em>`
+          : '';
+    const x = n > i && m != null ? xferChips(c, t.line) : '';
+    return `<li class="${cls}"><b>${m == null ? '–' : fm(m)}</b><span>${esc(N[c])}${x ? `<span class="sb tx">${x}</span>` : ''}</span>${note}</li>`;
+  });
+  return `<ol class="d" style="--lc:${lc(t.line)}">${li.join('')}</ol>`;
+}
+const trainRow = (no, cls, sum, attr = '') =>
+  `<details class="${cls}" data-no="${esc(no)}"${attr}${SOPEN.has(no) ? ' open' : ''}><summary>${sum}</summary>${SOPEN.has(no) ? stopsAfter(no) : ''}</details>`;
+// Menulis ulang daftar tanpa menghilangkan fokus papan ketik.
+function redraw(box, html) {
+  const f = document.activeElement?.closest?.('details[data-no]');
+  const no = f && box.contains(f) ? f.dataset.no : '';
+  box.innerHTML = html;
+  if (no)
+    box
+      .querySelector(`details[data-no="${CSS.escape(no)}"] > summary`)
+      ?.focus({ preventScroll: true });
+}
+$('vs').addEventListener(
+  'toggle',
+  (e) => {
+    const d = e.target;
+    if (!d.matches('details[data-no]')) return;
+    if (!d.open) return SOPEN.delete(d.dataset.no);
+    SOPEN.add(d.dataset.no);
+    if (!d.querySelector('ol')) d.insertAdjacentHTML('beforeend', stopsAfter(d.dataset.no));
+  },
+  true,
+);
 
 // Papan keberangkatan: beberapa KA berikutnya per lin dan arah, diperbarui tiap detik.
 function brd() {
@@ -44,31 +97,37 @@ function brd() {
   const n = opMin(n0);
   const nf = n + (nf0 - n0);
   const clk = fm(n0) + '.' + String(Math.floor(nf0 * 60) % 60).padStart(2, '0');
-  const G = boardRows(o, n, nf, TK);
+  const G = boardRows(o, n, nf, nowTrips());
   const sig = DAY + JSON.stringify(G.map((g) => g.rows.map((r) => [r.no, r.st])));
   if (bx._sig !== sig) {
     bx._sig = sig;
-    bx.innerHTML = G.length
+    const html = G.length
       ? `<div class="pclk">Sekarang pukul <b class="fbc"></b></div>` +
         G.map(
           (g) =>
-            `<div class="fb" style="--lc:${lc(g.line)}"><div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm')}Lin ${esc(LINES[g.line].short)} · ke ${esc(g.lab)}</b></div><div class="fbg"><span>Jam</span><span>Tujuan · Jam Tiba</span><span>Status</span></div>${
+            `<div class="fb" style="--lc:${lc(g.line)}"><div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm')}Lin ${esc(LINES[g.line].short)} · ke ${lab(g.lab)}</b></div><div class="fbg"><span>Jam</span><span>Tujuan · Jam Tiba</span><span>Status</span></div>${
               g.rows.length
                 ? g.rows
                     .map((r) => {
                       const chips =
                         thrNote(r.thr, r.dst) +
+                        (r.ev ? `<span class="kb">${esc(r.ev.name)}</span>` : '') +
                         (r.la ? '<span class="kb lo">KA Terakhir</span>' : '') +
                         (r.ls.length
                           ? `<span class="lsw">Tidak berhenti di ${esc(r.ls.join(', '))}</span>`
                           : '');
-                      return `<div class="fbr"><div class="fr1"><b class="ti">${r.k}</b><span class="dn">${dstHtml(r.dst, r.thr)}<small>KA ${esc(r.no)} · tiba ${r.ar}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span class="stt ${r.st[0]}">${r.st[1]}</span></div></div>`;
+                      return trainRow(
+                        r.no,
+                        'fbr',
+                        `<span class="fr1"><b class="ti">${r.k}</b><span class="dn">${dstHtml(r.dst, r.thr)}<small>KA ${esc(r.no)} · tiba ${r.ar}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span class="stt ${r.st[0]}">${r.st[1]}</span></span>`,
+                      );
                     })
                     .join('')
                 : `<div class="fbs">Tidak ada KA lagi hari ini. KA pertama <b>${fm(g.first)}</b>.</div>`
             }</div>`,
         ).join('')
       : `<div class="n">Tidak ada KA yang berangkat dari ${esc(N[o])}.</div>`;
+    redraw(bx, html);
   }
   bx.querySelectorAll('.fbc').forEach((e) => (e.textContent = clk));
 }
@@ -99,24 +158,25 @@ function daylist() {
         `<div class="pgl"><span class="pgn">${ico(r.line, 'xs')}Lin ${esc(LINES[r.line].short)}</span><div class="seg sm">${r.gs
           .map(
             (g) =>
-              `<button class="${g.line + '|' + g.dir == PG ? 'on' : ''}" type="button" data-g="${esc(g.line + '|' + g.dir)}">ke ${esc(g.lab)}</button>`,
+              `<button class="${g.line + '|' + g.dir == PG ? 'on' : ''}" type="button" data-g="${esc(g.line + '|' + g.dir)}">ke ${lab(g.lab)}</button>`,
           )
           .join('')}</div></div>`,
     )
     .join('');
   const g = G.find((x) => x.line + '|' + x.dir == PG);
-  const n = opMin(nowMin());
+  const n = VDATE ? 0 : opMin(nowMin()); // tanggal lain: tidak ada yang sudah lewat
   const nx = g.list.find((x) => x.m >= n);
   const nPast = nx ? g.list.indexOf(nx) : g.list.length;
   const hide = !PX && nx && nPast > 0;
   $('pn').innerHTML =
-    `${g.list.length} KA dari ${esc(N[o])}, Lin ${esc(LINES[g.line].short)} ke ${esc(g.lab)}${DAY == 'L' ? ' (Sabtu, Minggu, dan libur)' : ' (hari kerja)'}.` +
+    `${g.list.length} KA dari ${esc(N[o])}, Lin ${esc(LINES[g.line].short)} ke ${esc(g.lab)}${VDATE && DAY == autoDay() ? ` (${esc(dateTxt(VDATE))})` : DAY == 'L' ? ' (Sabtu, Minggu, dan libur)' : ' (hari kerja)'}.` +
+    (VDATE ? ' <button type="button" class="lnk" id="pnr">Lihat Jadwal Hari Ini</button>' : '') +
     (nx ? '' : ' <b>Tidak ada KA lagi hari ini.</b>');
   const hours = [...new Set(g.list.map((x) => fm(x.m).slice(0, 2)))];
   const rows = g.list
     .map((x, k) => {
       const past = x.m < n,
-        isn = x === nx;
+        isn = !VDATE && x === nx;
       if (hide && past) return '';
       const odd = x.e != g.main;
       const chips =
@@ -127,18 +187,28 @@ function daylist() {
         (k == g.list.length - 1 ? '<span class="kb lo">KA Terakhir</span>' : '') +
         thrNote(x.thr, N[x.e]) +
         (x.t.wd ? '<span class="kb wd">Hanya Hari Kerja</span>' : '') +
+        (x.t.ev ? `<span class="kb">${esc(x.t.ev.name)}</span>` : '') +
         (x.ls.length ? `<span class="lsw">Tidak berhenti di ${esc(x.ls.join(', '))}</span>` : '');
       const h = fm(x.m).slice(0, 2);
       const first = k == 0 || fm(g.list[k - 1].m).slice(0, 2) != h;
-      return `<div class="${past ? 'gone' : ''}${isn ? ' nxt' : ''}${k == g.list.length - 1 ? ' lst' : ''}${odd ? ' odd' : ''}"${first ? ` data-h="${h}"` : ''}><b>${fm(x.m)}</b><span class="dn">${dstHtml(N[x.e], x.thr)} <small>KA ${esc(x.t.no)}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span>${fm(x.ar)}</span></div>`;
+      return trainRow(
+        x.t.no,
+        `tr${past ? ' gone' : ''}${isn ? ' nxt' : ''}${k == g.list.length - 1 ? ' lst' : ''}${odd ? ' odd' : ''}`,
+        `<b>${fm(x.m)}</b><span class="dn">${dstHtml(N[x.e], x.thr)} <small>KA ${esc(x.t.no)}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span>${fm(x.ar)}</span>`,
+        first ? ` data-h="${h}"` : '',
+      );
     })
     .join('');
-  $('pp').innerHTML =
+  const hj = $('pp').querySelector('.hj')?.scrollLeft || 0;
+  redraw(
+    $('pp'),
     `<div class="hj" role="group" aria-label="Lompat ke jam">${hours.map((h) => `<button type="button" data-j="${h}">${h}</button>`).join('')}</div>` +
-    (hide
-      ? `<button type="button" class="pxb" id="pxb">Tampilkan ${nPast} KA yang Sudah Lewat</button>`
-      : '') +
-    `<div class="tb"><div><span>Jam</span><span>Tujuan</span><span>Tiba di Tujuan</span></div>${rows}</div>`;
+      (hide
+        ? `<button type="button" class="pxb" id="pxb">Tampilkan ${nPast} KA yang Sudah Lewat</button>`
+        : '') +
+      `<div class="tb"><div><span>Jam</span><span>Tujuan</span><span>Tiba di Tujuan</span></div>${rows}</div>`,
+  );
+  $('pp').querySelector('.hj').scrollLeft = hj;
 }
 $('pp').addEventListener('click', (e) => {
   if (e.target.closest('#pxb')) {
@@ -148,14 +218,15 @@ $('pp').addEventListener('click', (e) => {
   }
   const j = e.target.closest('.hj button');
   if (!j) return;
-  let r = $('pp').querySelector(`.tb > div[data-h="${j.dataset.j}"]`);
+  let r = $('pp').querySelector(`.tb > [data-h="${j.dataset.j}"]`);
   if (!r) {
     PX = true;
     daylist();
-    r = $('pp').querySelector(`.tb > div[data-h="${j.dataset.j}"]`);
+    r = $('pp').querySelector(`.tb > [data-h="${j.dataset.j}"]`);
   }
   if (r) r.scrollIntoView({ block: 'start', behavior: 'smooth' });
 });
+$('pn').addEventListener('click', (e) => e.target.closest('#pnr') && setDate(''));
 $('pg').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;

@@ -44,24 +44,58 @@
 .fbg,
 .fr1 {
   display: grid;
-  grid-template-columns: 3.625rem minmax(0, 1fr) 6rem;
+  grid-template-columns: 3.625rem minmax(0, 1fr) 6.75rem;
   gap: 8px;
   align-items: center;
 }
 .fbg {
   padding: 8px 14px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--mu);
   border-bottom: 1px solid var(--bd);
   letter-spacing: 0;
   text-transform: none;
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
 }
 .fbg span:last-child {
   text-align: right;
 }
-.fbr {
+.fbr > summary,
+.tr > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.fbr > summary::-webkit-details-marker,
+.tr > summary::-webkit-details-marker {
+  display: none;
+}
+.fbr > .d {
+  margin: 0 14px 12px;
+}
+.tr > .d {
+  margin: 0 12px 12px;
+}
+/* Panah kecil sesudah nama tujuan: barisnya bisa dibuka */
+summary .dn > b:not(:has(+ .thx))::after,
+summary .dn > .thx::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 2px 8px;
+  border-right: 1.6px solid var(--mu);
+  border-bottom: 1.6px solid var(--mu);
+  transform: rotate(45deg);
+}
+details[open] > summary .dn > b:not(:has(+ .thx))::after,
+details[open] > summary .dn > .thx::after {
+  margin-bottom: 0;
+  transform: rotate(-135deg);
+}
+.fbr > summary {
   padding: 10px 14px;
+}
+.fbr {
   border-bottom: 1px solid var(--bd);
 }
 .fbr:last-child {
@@ -91,7 +125,7 @@
   justify-self: end;
   font-size: var(--f-xs);
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 4px 8px;
   background: var(--soft);
   color: var(--hl);
   white-space: nowrap;
@@ -115,7 +149,7 @@
 
 .fbs {
   padding: 12px 14px;
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
   color: var(--mu);
 }
 .fbs b {
@@ -127,25 +161,27 @@
   border-radius: var(--r-m);
   overflow: hidden;
 }
-.tb > div {
+.tb > div,
+.tr > summary {
   display: grid;
   gap: 6px;
   padding: 10px 12px;
-  border-top: 1px solid var(--bd);
   font-size: var(--f-lg);
   align-items: start;
   grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+}
+.tr {
+  border-top: 1px solid var(--bd);
   scroll-margin-top: 12px;
 }
-.tb > div:first-child {
-  border-top: 0;
+.tb > div {
   background: var(--soft);
   color: var(--hl);
   font-weight: 700;
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
 }
 
-.tb b {
+.tr > summary > b {
   color: var(--hl);
   font-variant-numeric: tabular-nums;
 }
@@ -159,13 +195,13 @@
   display: table;
   margin-top: 4px;
 }
-.tb > div.gone {
+.tr.gone {
   opacity: var(--o-redup);
 }
-.tb > div.nxt {
+.tr.nxt {
   background: var(--okbg);
 }
-.tb > div.lst {
+.tr.lst {
   background: var(--warnbg);
 }
 
@@ -185,7 +221,7 @@
 }
 .ln > summary small {
   color: var(--mu);
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
 }
 .ln .chev {
   width: 8px;
@@ -277,7 +313,7 @@
 }
 .lst li.jn button {
   color: var(--mu);
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
 }
 .lst .nm {
   flex: 1;

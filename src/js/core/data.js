@@ -14,6 +14,7 @@ export const FR = jadwal.fullRacket; // nomor KA Full Racket
 export const THR = jadwal.through; // KA yang berlanjut dengan nomor lain tanpa pindah kereta
 export const WD = jadwal.weekdayOnly; // KA yang batal Sabtu/Minggu/Libur Nasional
 export const NT = jadwal.notes; // catatan khusus per KA
+export const EV = jadwal.events || []; // kereta luar biasa (KLB): hanya beroperasi pada tanggal tertentu
 export const ROWS = jadwal.rows; // baris Gapeka mentah
 export const LNM = transit.lines; // moda lain (MRT, LRT, KA Bandara)
 export const TRN = transit.stations; // moda lain per stasiun

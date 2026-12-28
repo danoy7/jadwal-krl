@@ -1,13 +1,23 @@
 {
-  "updated": "2026-12-06",
+  "updated": "2026-12-28",
   "items": [
     {
-      "id": "gapeka-3-des",
+      "id": "klb-bts-des-2026",
+      "level": "penting",
+      "title": "KLB Tambahan untuk Konser BTS",
+      "body": "13 kereta tambahan (KLB) beroperasi larut malam, sesudah konser.\nPada malam itu KLB ikut tampil di hasil pencarian, Per Stasiun, dan Peta.",
+      "event": "KLB Konser BTS",
+      "lines": ["B", "K", "R", "T"],
+      "from": "2026-12-26",
+      "until": "2026-12-29"
+    },
+    {
+      "id": "gapeka-26-des",
       "level": "info",
-      "title": "Jadwal Mengikuti Gapeka 2026 yang Berlaku sejak 1 Desember 2026",
-      "body": "Seluruh jadwal di aplikasi ini sudah memakai Gapeka 2026 yang berlaku sejak 1 Desember 2026. KA yang nomornya berakhiran F tidak beroperasi pada hari Sabtu, Minggu, dan libur nasional.",
-      "lines": [],
-      "from": "2026-12-03",
+      "title": "Penyesuaian Jadwal per 26 Desember 2026",
+      "body": "Jadwal mengikuti berkas terbaru KAI Commuter.\n- Lin Cikarang: jam 12 KA sore dan malam disesuaikan.\n- Lin Bogor: 5 KA tambahan khusus hari kerja, yaitu KA 1045A, 1046A, 1047A, 1461A, dan 1462A.",
+      "lines": ["B", "K"],
+      "from": "2026-12-28",
       "until": ""
     }
   ]

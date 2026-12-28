@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { build } from '../scripts/build.js';
 import { CSP, SECURITY, cspHeader } from '../scripts/headers.js';
@@ -88,10 +88,9 @@ test('tidak ada server, basis data, atau kueri SQL di aplikasi (SQL injection ti
   for (const u of urls) assert.ok(!/^https?:/i.test(u), u);
   const vj = JSON.parse(dist('vercel.json'));
   assert.ok(!vj.rewrites && !vj.functions, 'tidak ada fungsi server');
-  // Satu-satunya kode server: middleware.js, hanya untuk /pengelola dan tanpa basis data.
-  const mw = readFileSync(new URL('../middleware.js', import.meta.url), 'utf8');
-  assert.ok(!/\b(SELECT|INSERT|UPDATE|DELETE)\s+(\*|INTO|FROM)\b/i.test(mw));
-  assert.ok(!/fetch\(/.test(mw));
+  // Tidak ada kode server sama sekali: menu pengelola beserta middleware.js sudah dihapus.
+  for (const f of ['../middleware.js', '../dist/pengelola', '../src/pengelola.html'])
+    assert.ok(!existsSync(new URL(f, import.meta.url)), f);
 });
 
 test('vercel.json di akar repo sinkron dengan scripts/headers.js dan tanpa fungsi server', async () => {

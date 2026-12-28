@@ -17,7 +17,7 @@
 .ovh small,
 .lnc header small {
   color: var(--mu);
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
 }
 .ovr {
   display: grid;
@@ -57,7 +57,7 @@
 }
 .hdh span {
   color: var(--mu);
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -174,12 +174,10 @@
 }
 .hsel {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
   text-align: left;
-  gap: 10px;
+  gap: 4px;
   margin-top: 10px;
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
   color: var(--mu);
 }
 .hsel span {
@@ -198,7 +196,7 @@
 }
 .hsrc {
   margin: 4px 0 0;
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
   color: var(--mu);
 }
 .hsrc b {
@@ -213,15 +211,11 @@
 }
 .rel {
   margin-top: 10px;
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
 }
 .relh {
-  font-weight: 600;
-  font-size: var(--f-sm);
-  margin-bottom: 4px;
-}
-.relh small {
-  font-weight: 400;
+  margin: 0 0 6px;
+  font-size: var(--f-xs);
   color: var(--mu);
 }
 .rel ul {
@@ -271,7 +265,7 @@
   cursor: pointer;
   color: var(--hl);
   font-weight: 600;
-  font-size: var(--f-sm);
+  font-size: var(--f-md);
 }
 
 /* ===== Daftar Lin ===== */
@@ -289,6 +283,7 @@
 
 /* Ringkasan: tiap baris bisa diketuk untuk membuka lin */
 button.ovr {
+  min-height: 44px;
   width: 100%;
   border: 0;
   background: none;
@@ -299,12 +294,12 @@ button.ovr {
   font: inherit;
   font-size: var(--f-md);
   cursor: pointer;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  grid-template-columns: 8.25rem minmax(0, 1fr) auto;
 }
 .ovr > b {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  font-size: var(--f-sm);
+  font-size: var(--f-xs);
   white-space: nowrap;
   display: grid;
   justify-items: end;
@@ -313,14 +308,6 @@ button.ovr {
   font-weight: 500;
   font-size: var(--f-xs);
   color: var(--mu);
-}
-.ovn small {
-  font-size: var(--f-xs);
-  font-weight: 400;
-  color: var(--mu);
-  line-height: 1.3;
-  display: block;
-  white-space: normal;
 }
 
 /* Kartu lin dilipat */
@@ -347,7 +334,7 @@ details.lnc .lsum {
   display: block;
   margin-top: 2px;
   color: var(--tx);
-  font-weight: 600;
+  font-weight: 500;
 }
 details.lnc > summary .chev {
   flex: none;

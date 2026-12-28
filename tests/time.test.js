@@ -42,14 +42,24 @@ test('dayType: Sabtu/Minggu = L, hari kerja = K, dini hari ikut hari sebelumnya'
 });
 
 test('libur nasional memakai jadwal Sabtu/Minggu/libur; cuti bersama tetap hari kerja', async () => {
-  const { dayType, dayReason, opDate } = await import('../src/js/core/time.js');
+  const { dayType, reasonOf, opDate } = await import('../src/js/core/time.js');
   const at = (s) => new Date(s + '+07:00');
   assert.equal(dayType(at('2026-12-25T07:00:00')), 'L'); // Natal, Jumat
-  assert.equal(dayReason(at('2026-12-25T07:00:00')), 'libur nasional Natal');
+  assert.equal(reasonOf('2026-12-25'), 'libur nasional Natal');
   assert.equal(dayType(at('2026-12-24T07:00:00')), 'K'); // cuti bersama
   assert.equal(dayType(at('2027-03-10T07:00:00')), 'L'); // Idulfitri
   assert.equal(dayType(at('2026-12-26T01:30:00')), 'L'); // dini hari ikut 25 Des
   assert.equal(opDate(at('2026-12-26T01:30:00')), '2026-12-25');
-  assert.equal(dayReason(at('2026-12-19T10:00:00')), 'akhir pekan');
-  assert.equal(dayReason(at('2026-12-21T10:00:00')), '');
+  assert.equal(reasonOf('2026-12-19'), 'akhir pekan');
+  assert.equal(reasonOf('2026-12-21'), '');
+});
+
+test('hitungan tanggal: tambah hari, nama hari, dan tanggal yang mustahil', async () => {
+  const { addDays, weekday, isIso, typeOf } = await import('../src/js/core/time.js');
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(weekday('2026-12-28'), 'Senin');
+  assert.equal(typeOf('2027-01-01'), 'L');
+  assert.equal(typeOf('2026-12-29'), 'K');
+  for (const x of ['', '2026-02-30', '2026-13-01', '28-12-2026', null])
+    assert.equal(isIso(x), false);
 });

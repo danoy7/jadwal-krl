@@ -68,6 +68,7 @@ function setMode(k) {
   if (k == 'n') {
     AUTO = true;
     syncNow();
+    if (VDATE) setDate(''); // "Sekarang" selalu berarti hari ini
   }
   if (k != 'a') t3.value = '';
   else if (!t3.value) t3.value = fmIn(Math.ceil((nowMin() + 2 * SPAN) / 15) * 15);
@@ -107,14 +108,22 @@ function foldForm(on) {
   $('fsr').hidden = !on;
 }
 function formLine() {
-  const auto = DAY == dayType();
+  const auto = DAY == autoDay();
   const day = DAY == 'L' ? 'Akhir Pekan/Libur' : 'Hari Kerja';
   const time = t3.value
     ? `Tiba paling lambat ${t3.value.replace(':', '.')}`
     : `${t1.value.replace(':', '.')}–${t2.value.replace(':', '.')}`;
   $('fsm').classList.toggle('warn', !auto);
-  $('fsmt').innerHTML =
-    `<b>${esc(N[ca()])} → ${esc(N[cb()])}</b><small>${time} · ${auto ? day : `Bukan jadwal hari ini: ${day}`}</small>`;
+  $('fsm').classList.toggle('lain', !!VDATE);
+  // Tanggal lain disebut lebih dulu; jenis harinya cukup terwakili oleh tanggalnya.
+  const besok = VDATE == addDays(opDate(), 1) && dayNames()[1];
+  const tgl = besok ? `${besok}, ${dateShort(VDATE).split(', ')[1]}` : VDATE && dateShort(VDATE);
+  const info = !auto
+    ? `${time} · Bukan jadwal ${VDATE ? tgl : 'hari ini'}: ${day}`
+    : VDATE
+      ? `${tgl} · ${time}`
+      : `${time} · ${day}`;
+  $('fsmt').innerHTML = `<b>${esc(N[ca()])} → ${esc(N[cb()])}</b><small>${esc(info)}</small>`;
 }
 $('fsm').onclick = () => {
   foldForm(false);
@@ -182,6 +191,7 @@ const IC = {
   flag: '<svg class="si" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>',
   share:
     '<svg class="si" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>',
+  cal: '<svg class="si" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
   swap: '<svg class="si" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>',
 };
 const durTxt = (x, y) => dm(y - x);
@@ -294,7 +304,7 @@ function legBody(t, i, j, withPre, next) {
   const at = trainAt(t);
   const head = N[t.st[t.cut ? t.cut - 1 : t.st.length - 1][0]];
   let h = `<div class="pk2">${IC.train}<span>Di peron, cari kereta bertuliskan tujuan <b>${esc(head)}</b>${t.legs ? `, lalu tetap di kereta sampai ${esc(trainDst(t))}` : ''}.</span></div>`;
-  h += `<div class="dh"><span><b>${esc(N[t.st[i][0]])} → ${esc(N[t.st[j][0]])}</b></span><span>${nStops(t, i, j)} stasiun singgah · ${durTxt(t.st[i][1], t.st[j][1])}</span></div>`;
+  h += `<div class="dh"><span><b>${esc(N[t.st[i][0]])} → ${esc(N[t.st[j][0]])}</b></span><span>${nStops(t, i, j) || 'tanpa'} ${nStops(t, i, j) ? 'stasiun singgah' : 'singgah'} · ${durTxt(t.st[i][1], t.st[j][1])}</span></div>`;
   if (withPre && i > 0) {
     const coming = at && at.k < i;
     // Judul netral; selama KA belum melewati stasiun naik, ui/trainpos.js menggantinya dengan status KA.
@@ -411,7 +421,7 @@ function go() {
   }
   LZ = true;
   $('g').hidden = false; // saringan baru berguna setelah ada hasil
-  const key = [t1.value, t2.value, t3.value, opDate()].join();
+  const key = [t1.value, t2.value, t3.value, viewDate()].join();
   if (key != SKEY) SAT = opMin(nowMin());
   SKEY = key;
   setUrl();
@@ -486,8 +496,10 @@ function go() {
     );
     o.innerHTML = listHead + cards.join('');
   } else {
-    const nx = AR ? null : GV == '1' ? null : journeys(NET, a, b, hi, hi + 360)[0];
-    const ed = nx || AR ? {} : edges(a, b, all);
+    const deps = AR ? [] : departuresOf(a, b, all, NET);
+    const nx = deps.find((x) => x.dep > hi);
+    const ed = nx || !deps.length ? {} : nextFirst(a, b);
+    const last = deps.length ? deps[deps.length - 1].dep : null;
     S.textContent =
       GV == '1' && !all.length
         ? 'Tidak ada KA langsung untuk rute ini. Pilih "Semua Rute" atau "Pindah KA".'
@@ -498,7 +510,9 @@ function go() {
             : 'Tidak ada jadwal pada rentang jam ini.' +
               (nx
                 ? ` Perjalanan berikutnya berangkat ${fm(nx.dep)} (tiba ${fm(nx.arr)}).`
-                : ed.txt);
+                : last == null
+                  ? ''
+                  : ` KA terakhir berangkat ${fm(last)}.${ed.dep == null ? '' : ` KA pertama ${ed.day} berangkat ${fm(ed.dep)}.`}`);
     // Jalan keluar dari hasil kosong: satu ketukan langsung menampilkan jadwal yang ada.
     const act =
       GV && (GV == '1') == !all.length
@@ -507,9 +521,8 @@ function go() {
           ? '<button type="button" class="go" data-noar>Cari Tanpa Batas Jam Tiba</button>'
           : nx
             ? atBtn('Lihat KA Berikutnya', nx.dep, true)
-            : ed.first == null
-              ? ''
-              : atBtn('Lihat KA Pertama', ed.first, true) + atBtn('KA Terakhir', ed.last);
+            : (ed.dep == null ? '' : atBtn('Lihat KA Pertama', ed.dep, true, ed.date)) +
+              (last == null ? '' : atBtn('KA Terakhir', last));
     S.className = 'n nil';
     o.innerHTML = act && `<div class="nila">${act}</div>`;
   }
@@ -518,16 +531,21 @@ function go() {
 }
 
 // Tombol yang mencari ulang mulai jam m.
-const atBtn = (label, m, main) =>
-  `<button type="button" class="${main ? 'go' : 'ghost'}" data-at="${m}">${label} ${fm(m)}</button>`;
-// Bila tidak ada perjalanan lagi: sebutkan KA terakhir dan KA pertama (hari operasi ini).
-function edges(a, b, all) {
-  const js = all.length ? null : journeys(NET, a, b, 0, 1620);
-  const first = all.length ? all[0].x : js && js.length ? js[0].dep : null;
-  const last = all.length ? all[all.length - 1].x : js && js.length ? js[js.length - 1].dep : null;
-  if (first == null) return { txt: '' };
-  const txt = ` Perjalanan pertama berangkat ${fm(first)}, terakhir ${fm(last)} (${DAY == 'L' ? 'Sabtu, Minggu, dan libur' : 'hari kerja'}).`;
-  return { first, last, txt };
+const atBtn = (label, m, main, date = '') =>
+  `<button type="button" class="${main ? 'go' : 'ghost'}" data-at="${m}" data-date="${date}">${label} ${fm(m)}</button>`;
+// Semua keberangkatan sehari untuk rute ini menurut saringan (semua, langsung, atau pindah KA).
+const departuresOf = (a, b, direct1, net) =>
+  GV == '1'
+    ? direct1.map((z) => ({ dep: z.x, arr: z.y }))
+    : journeys(net, a, b, 0, 1440 + DAY_CUT).filter((x) => GV != '2' || x.legs.length > 1);
+// Sesudah KA terakhir: KA pertama pada hari operasi berikutnya. Bila jenis hari dipilih sendiri, jadwal
+// yang sama dipakai karena tanggalnya tidak diketahui.
+function nextFirst(a, b) {
+  const date = DAY == autoDay() ? addDays(viewDate(), 1) : '';
+  const d = date ? typeOf(date) : DAY;
+  const [t, tc] = [forDay(T, d, date), forDay(TC, d, date)];
+  const x = departuresOf(a, b, GV == '1' ? direct(a, b, t, tc) : [], network([...t, ...tc]))[0];
+  return x ? { dep: x.dep, date, day: date ? dateShort(date) : 'pada jenis hari ini' } : {};
 }
 
 // Peringatan KA yang melintas tanpa berhenti di stasiun asal/tujuan.
@@ -557,7 +575,7 @@ function lsNote(a, b, lo, hi, AR) {
 // ===== Hitung mundur =====
 function tick() {
   const n = opMin(nowMin());
-  const today = DAY == dayType(); // hitung mundur hanya masuk akal untuk jadwal hari ini
+  const today = isToday(); // hitung mundur hanya masuk akal untuk jadwal hari ini
   let left = 0; // KA yang berangkat setelah hasil ini dicari
   let any = false; // kolom hitung mundur hanya disediakan bila ada isinya
   document.querySelectorAll('#o .cd').forEach((e) => {
@@ -567,7 +585,7 @@ function tick() {
     let t = '';
     let full = '';
     if (!today) t = '';
-    else if (w > 0 && w < 60) [t, full] = [dms(w) + ' lagi', 'berangkat ' + dm(w) + ' lagi'];
+    else if (w > 0 && w <= SPAN) [t, full] = [dms(w) + ' lagi', 'berangkat ' + dm(w) + ' lagi'];
     else if (w == 0) [t, full] = ['Sekarang', 'berangkat sekarang'];
     else if (gone) [t, full] = ['Sudah lewat', 'sudah berangkat'];
     any = any || !!t;
@@ -606,6 +624,7 @@ $('o').addEventListener('click', (e) => {
   const x = e.target.closest('.nila button');
   if (x) {
     if (x.dataset.at) {
+      if (x.dataset.date) setDate(x.dataset.date);
       setMode('d');
       AUTO = false;
       t1.value = fmIn(+x.dataset.at);

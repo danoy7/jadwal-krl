@@ -45,6 +45,11 @@ function showV(m, byBack, still) {
   if (at >= 0) $('mn').style.setProperty('--i', at);
   VW.forEach((v) => ($(v).hidden = v != m && !(v == 'vp' && WIDE.matches)));
   if (m == 'vs') {
+    // Selama belum pernah memilih stasiun, papannya mengikuti stasiun asal pencarian.
+    if (!isSt(LS.get('st', null)) && PS.dataset.c != ca()) {
+      setStp(PS, ca());
+      stInfo();
+    }
     $('pbd')._sig = null;
     ppr();
   }
@@ -61,26 +66,43 @@ document
   .querySelectorAll('[data-back]')
   .forEach((x) => (x.onclick = () => (HOK ? history.back() : showV('vc'))));
 
-// Jenis hari: otomatis dari tanggal, bisa diubah (mis. libur nasional).
+// Tanggal perjalanan (hari ini, besok, atau tanggal lain) dan jenis harinya. Jenis hari otomatis dari
+// tanggal, tetapi bisa diubah, mis. bila cuti bersama ternyata memakai jadwal libur.
+const DMAX = Object.keys(HOLIDAYS).sort().pop().slice(0, 4) + '-12-31'; // libur sesudahnya belum diketahui
+let DLAIN = false; // kolom tanggal sedang dibuka
 const dayUi = () => {
   document
     .querySelectorAll('#day button')
     .forEach((b) => b.classList.toggle('on', b.dataset.d == DAY));
-  const auto = dayType();
-  const why = dayReason();
+  const v = viewDate();
+  const next = addDays(opDate(), 1);
+  const lain = DLAIN || (VDATE && VDATE != next);
+  const pick = lain ? 'l' : VDATE ? 'b' : 'h';
+  const names = dayNames();
+  document.querySelectorAll('#dts button').forEach((b, n) => {
+    b.classList.toggle('on', b.dataset.t == pick);
+    if (names[n]) b.textContent = names[n];
+  });
+  $('dtl').hidden = !lain;
+  $('dt').min = opDate();
+  $('dt').max = DMAX;
+  if (document.activeElement != $('dt')) $('dt').value = v;
+  const auto = autoDay();
+  const why = reasonOf(v);
   const nm = (d) => (d == 'L' ? '"Sabtu, Minggu, dan Libur"' : '"Hari Kerja"');
+  const hari = VDATE ? dateShort(v) : 'hari ini';
   const dn = $('dayn');
   dn.classList.toggle('warn', DAY != auto);
   dn.innerHTML =
     DAY == auto
-      ? esc(why ? `Dipilih otomatis: hari ini ${why}.` : 'Dipilih otomatis: hari ini hari kerja.')
-      : `<b>Bukan jadwal hari ini.</b> Anda melihat jadwal ${nm(DAY)}, sedangkan hari ini ${esc(
+      ? esc(`Dipilih otomatis: ${hari} ${why || 'hari kerja'}.`) +
+        (VDATE ? ' Pukul 00.00–02.59 berarti sesudah tengah malam pada tanggal itu.' : '')
+      : `<b>Bukan jadwal ${esc(hari)}.</b> Anda melihat jadwal ${nm(DAY)}, sedangkan ${esc(hari)} ${esc(
           why || 'hari kerja',
-        )} memakai jadwal ${nm(auto)}. <button type="button" id="dayr">Kembali ke Jadwal Hari Ini</button>`;
-  // Jenis hari dilipat; terbuka sendiri bila yang dipilih bukan jadwal hari ini.
-  $('dyl').textContent =
-    `${DAY == 'L' ? 'Sabtu, Minggu, dan Libur' : 'Hari Kerja'}${DAY == auto ? ' (otomatis)' : ''}`;
-  if (DAY != auto) $('dyd').open = true;
+        )} memakai jadwal ${nm(auto)}. <button type="button" id="dayr">Kembali ke Jadwal Otomatis</button>`;
+  // Dilipat selama jadwal hari ini; terbuka sendiri bila yang dipilih bukan itu.
+  $('dyl').textContent = `${dateShort(v)} · ${DAY == 'L' ? 'Akhir Pekan/Libur' : 'Hari Kerja'}`;
+  if (!isToday()) $('dyd').open = true;
   const r = $('dayr');
   if (r) r.onclick = () => setDay(auto);
 };
@@ -91,6 +113,29 @@ document.querySelectorAll('#day button').forEach(
       setDay(b.dataset.d);
     }),
 );
+// Memilih tanggal lain: "Sekarang" tidak berlaku lagi, jadi beralih ke Pilih Jam.
+function pickDate(iso) {
+  setDate(iso);
+  if (VDATE && AUTO && !t3.value) {
+    AUTO = false;
+    setMode('d');
+    if (LZ) go();
+  }
+}
+$('dts').onclick = (e) => {
+  const x = e.target.closest('button');
+  if (!x) return;
+  DLAIN = x.dataset.t == 'l';
+  if (DLAIN) {
+    dayUi();
+    $('dt').focus();
+  } else pickDate(x.dataset.t == 'b' ? addDays(opDate(), 1) : '');
+};
+$('dt').addEventListener('change', () => {
+  const v = $('dt').value;
+  if (isIso(v) && v <= DMAX) pickDate(v);
+});
+$('dt').addEventListener('blur', () => ($('dt').value = viewDate()));
 DAYCB.push(() => {
   dayUi();
   if (LZ) go();
@@ -104,10 +149,16 @@ dayUi();
 // Aplikasi bisa terbuka berhari-hari: saat hari operasi berganti (pukul 03.00), jenis hari, hasil,
 // papan, dan peta ikut diperbarui. Pilihan jenis hari dari pengguna tetap dihormati.
 let ODATE = opDate();
+let ONAME = dayNames()[0];
 function dayCheck() {
+  if (dayNames()[0] != ONAME) {
+    ONAME = dayNames()[0];
+    dayUi();
+  }
   if (opDate() == ODATE) return;
   ODATE = opDate();
-  setDay(DAYAUTO ? dayType() : DAY);
+  if (VDATE && VDATE <= ODATE) VDATE = ''; // tanggal yang dipilih sudah tiba
+  setDay(DAYAUTO ? autoDay() : DAY);
   nRender();
 }
 setInterval(() => {
@@ -149,8 +200,8 @@ function hashRoute() {
   if (l && isSt(l.a) && isSt(l.b) && l.a != l.b) r = { a: l.a, b: l.b };
   r = hashRoute() || r;
   setRoute(r.a, r.b);
-  const s = LS.get('st', 'MRI');
-  setStp(PS, isSt(s) ? s : 'MRI');
+  const s = LS.get('st', null);
+  setStp(PS, isSt(s) ? s : r.a);
   stInfo();
 }
 syncNow();
