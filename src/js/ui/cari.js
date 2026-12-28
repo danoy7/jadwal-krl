@@ -186,9 +186,6 @@ const IC = {
   clock:
     '<svg class="si" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   card: '<svg class="si" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>',
-  train:
-    '<svg class="si" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 10h12M9 20l1.5-4M15 20l-1.5-4"/></svg>',
-  flag: '<svg class="si" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>',
   share:
     '<svg class="si" viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 3.5l4 4M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>',
   cal: '<svg class="si" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -263,21 +260,17 @@ function stopList(t, from, to, i, j, next) {
           ? '<em class="turun">Turun</em>'
           : ls
             ? '<em class="lsp">Tidak Berhenti</em>'
-            : jn && inn
-              ? `<em class="sw2">Lanjut KA ${esc(t.legs[1].no)}</em>`
-              : inn && n > i
-                ? `<em class="el">+${z[1] - s[i][1]} menit</em>`
-                : '';
+            : inn && n > i
+              ? `<em class="el">+${z[1] - s[i][1]} menit</em>`
+              : '';
     // Di stasiun naik tidak perlu keterangan: penumpang sudah memilih KA ini.
-    const ic = ls || n == i ? '' : n == j && next ? goChip(next) : xferChips(z[0], lineHere);
+    const ic = ls || n == i ? '' : n == j && next ? '' : xferChips(z[0], lineHere);
     const sub =
-      jn && inn
-        ? `<small class="sb">Tetap di kereta · berganti nomor menjadi KA ${esc(t.legs[1].no)}</small>`
-        : '';
+      jn && inn ? `<small class="sb">Berganti nomor menjadi KA ${esc(t.legs[1].no)}</small>` : '';
     h += `<li class="${cls}" data-m="${ls ? '' : z[1]}"><b>${ls ? '–' : fm(z[1])}</b><span>${esc(N[z[0]])}${ic ? `<span class="sb tx">${ic}</span>` : ''}${sub}</span>${em}</li>`;
     // Setelah stasiun naik: tombol untuk membuka stasiun singgah yang dilipat.
     if (n == i && fold)
-      h += `<li class="in more" data-m=""><button type="button">${IC.more}Lihat ${fold} Stasiun Singgah</button></li>`;
+      h += `<li class="in more" data-m=""><button type="button">${IC.more}Lihat Stasiun Singgah</button></li>`;
   }
   // data-p: jam di stasiun sebelum daftar ini, agar KA yang sedang menuju stasiun pertama tetap tampil.
   let p = '';
@@ -300,9 +293,9 @@ const signDst = (t) => (t.legs ? `${dst(t.legs[0])} → ${trainDst(t)}` : trainD
 // Rute satu KA (atau KA lanjutan tanpa pindah kereta) beserta daftar stasiunnya.
 function legBody(t, i, j, withPre, next) {
   const at = trainAt(t);
-  const head = N[t.st[t.cut ? t.cut - 1 : t.st.length - 1][0]];
-  let h = `<div class="pk2">${IC.train}<span>Di peron, cari kereta bertuliskan tujuan <b>${esc(head)}</b>${t.legs ? `, lalu tetap di kereta sampai ${esc(trainDst(t))}` : ''}.</span></div>`;
-  h += `<div class="dh"><span><b>${esc(N[t.st[i][0]])} → ${esc(N[t.st[j][0]])}</b></span><span>${nStops(t, i, j) || 'tanpa'} ${nStops(t, i, j) ? 'stasiun singgah' : 'singgah'} · ${durTxt(t.st[i][1], t.st[j][1])}</span></div>`;
+  // Nama stasiun naik dan turun sudah ada di daftar; lama perjalanan KA langsung sudah ada di kartu.
+  const ns = nStops(t, i, j);
+  let h = `<div class="dh">${ns ? ns + ' stasiun singgah' : 'Tanpa singgah'}${withPre ? '' : ' · ' + durTxt(t.st[i][1], t.st[j][1])}</div>`;
   if (withPre && i > 0) {
     const coming = at && at.k < i;
     // Judul netral; selama KA belum melewati stasiun naik, ui/trainpos.js menggantinya dengan status KA.
@@ -324,13 +317,13 @@ function directCard(z) {
 ${tags(t)}${legBody(t, z.i, z.j, true)}</details>`;
 }
 
-function journeyCard(j, b) {
+function journeyCard(j) {
   const w = waits(j);
   let body = '';
   j.legs.forEach((l, n) => {
     if (n)
       body += `<div class="tz xf">${IC.swap}<span>Pindah KA di <b>${esc(N[l.t.st[l.i][0]])}</b> · tunggu ${dm(w[n - 1])}</span></div>`;
-    body += `<div class="leg"><div class="lgh">${ico(l.t.line, 'sm')}<b>KA ${esc(l.t.no)}</b><span>${esc(LINES[l.t.line].name)} · tujuan ${esc(trainDst(l.t))}</span></div>${tags(l.t)}${lsWarn(l.t, l.i, l.j)}${legBody(l.t, l.i, l.j, false, j.legs[n + 1]?.t)}</div>`;
+    body += `<div class="leg"><div class="lgh">${ico(l.t.line, 'sm')}<b>KA ${esc(l.t.no)}</b><span>${esc(LINES[l.t.line].name)} · tujuan ${esc(signDst(l.t))}</span></div>${tags(l.t)}${lsWarn(l.t, l.i, l.j)}${legBody(l.t, l.i, l.j, false, j.legs[n + 1]?.t)}</div>`;
   });
   // Rantai: ikon lin, lalu stasiun tempat pindah ke lin berikutnya.
   const chain = j.legs
@@ -340,7 +333,7 @@ function journeyCard(j, b) {
     })
     .join('');
   const info = `<span class="kch">${chain}</span><span class="kwt">${j.legs.length - 1} kali pindah · tunggu ${dm(w.reduce((s, x) => s + x, 0))}</span>`;
-  return `<details class="r j${j.dom ? ' hid' : ''}" style="--lc:${lc(j.legs[0].t.line)}"><summary>${times(j.dep, j.arr)}${infoRow(info, j)}${domNote(j.dom, j.arr)}</summary>${body}<div class="tz end">${IC.flag}<span>Tiba di <b>${esc(N[b])}</b> pukul ${fm(j.arr)}</span></div></details>`;
+  return `<details class="r j${j.dom ? ' hid' : ''}" style="--lc:${lc(j.legs[0].t.line)}"><summary>${times(j.dep, j.arr)}${infoRow(info, j)}${domNote(j.dom, j.arr)}</summary>${body}</details>`;
 }
 
 // Label "Tersingkat" (waktu tempuh paling singkat) bila durasi berbeda-beda.
@@ -501,7 +494,7 @@ function go() {
             badge: x.badge,
             dom: x.dom,
           })
-        : journeyCard(x, b),
+        : journeyCard(x),
     );
     o.innerHTML = listHead + cards.join('');
   } else {

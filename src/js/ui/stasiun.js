@@ -36,8 +36,8 @@ const lab = (x) => esc(x).replaceAll('/', '/<wbr>');
 // Tujuan KA beserta lanjutannya: "Kampung Bandan → Bekasi" bila KA berganti nomor dan lanjut.
 const dstHtml = (dst, thr) =>
   `<b>${esc(dst)}</b>${thr ? `<i class="thx"> → ${esc(thr.dst)}</i>` : ''}`;
-const thrNote = (thr, dst) =>
-  thr ? `<span class="kb ol">Tetap di kereta · jadi KA ${esc(thr.no)} di ${esc(dst)}</span>` : '';
+const thrNote = (thr) =>
+  thr ? `<span class="kb ol">Tetap di kereta · jadi KA ${esc(thr.no)}</span>` : '';
 
 // Satu KA bisa dibuka untuk melihat stasiun berikutnya. Isinya baru dibuat saat dibuka, dan KA yang
 // terbuka tetap terbuka saat papan digambar ulang.
@@ -104,13 +104,13 @@ function brd() {
     const html = G.length
       ? `<div class="pclk">Sekarang pukul <b class="fbc"></b></div>` +
         G.map(
-          (g) =>
-            `<div class="fb" style="--lc:${lc(g.line)}"><div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm')}Lin ${esc(LINES[g.line].short)} · ke ${lab(g.lab)}</b></div><div class="fbg"><span>Jam</span><span>Tujuan · Jam Tiba</span><span>Status</span></div>${
+          (g, q) =>
+            `<div class="fb" style="--lc:${lc(g.line)}"><div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm')}Lin ${esc(LINES[g.line].short)} · ke ${lab(g.lab)}</b></div>${q ? '' : '<div class="fbg"><span>Jam</span><span>Tujuan · Jam Tiba</span><span>Status</span></div>'}${
               g.rows.length
                 ? g.rows
                     .map((r) => {
                       const chips =
-                        thrNote(r.thr, r.dst) +
+                        thrNote(r.thr) +
                         (r.ev ? `<span class="kb">${esc(r.ev.name)}</span>` : '') +
                         (r.la ? '<span class="kb lo">KA Terakhir</span>' : '') +
                         (r.ls.length
@@ -169,7 +169,7 @@ function daylist() {
   const nPast = nx ? g.list.indexOf(nx) : g.list.length;
   const hide = !PX && nx && nPast > 0;
   $('pn').innerHTML =
-    `${g.list.length} KA dari ${esc(N[o])}, Lin ${esc(LINES[g.line].short)} ke ${esc(g.lab)}${VDATE && DAY == autoDay() ? ` (${esc(dateTxt(VDATE))})` : DAY == 'L' ? ' (Sabtu, Minggu, dan libur)' : ' (hari kerja)'}.` +
+    `${g.list.length} KA · ${VDATE && DAY == autoDay() ? esc(dateTxt(VDATE)) : DAY == 'L' ? 'Sabtu, Minggu, dan libur' : 'hari kerja'}.` +
     (VDATE ? ' <button type="button" class="lnk" id="pnr">Lihat Jadwal Hari Ini</button>' : '') +
     (nx ? '' : ' <b>Tidak ada KA lagi hari ini.</b>');
   const hours = [...new Set(g.list.map((x) => fm(x.m).slice(0, 2)))];
@@ -185,7 +185,7 @@ function daylist() {
           : '') +
         (k == 0 ? '<span class="kb">KA Pertama</span>' : '') +
         (k == g.list.length - 1 ? '<span class="kb lo">KA Terakhir</span>' : '') +
-        thrNote(x.thr, N[x.e]) +
+        thrNote(x.thr) +
         (x.t.wd ? '<span class="kb wd">Hanya Hari Kerja</span>' : '') +
         (x.t.ev ? `<span class="kb">${esc(x.t.ev.name)}</span>` : '') +
         (x.ls.length ? `<span class="lsw">Tidak berhenti di ${esc(x.ls.join(', '))}</span>` : '');

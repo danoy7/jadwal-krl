@@ -63,6 +63,16 @@ tests/                  uji unit (node:test) dan e2e (Playwright)
 Baris Gapeka: `<no KA> <pola> <stasiun awal> <jam HHMM atau Ls ...>`, misalnya `1125 B1 DP 0405 0409 ... Ls ... 0504`.
 `patterns` berisi urutan stasiun tiap pola (per lin dan arah); jam di baris dipetakan berurutan mulai dari stasiun awal. `Ls` berarti KA tidak berhenti. Jam yang lebih kecil dari sebelumnya berarti lewat tengah malam.
 
+## Mencoba di iOS Simulator
+
+```
+npm run build && npm run serve
+open -a Simulator
+xcrun simctl openurl booted http://127.0.0.1:8080/
+```
+
+Server lokal melepas `upgrade-insecure-requests` dari CSP karena Safari memaksa HTTPS juga di localhost; header produksi tetap memuatnya.
+
 ## Memperbarui Gapeka dari PDF KAI Commuter
 
 ```

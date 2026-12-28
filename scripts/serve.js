@@ -8,6 +8,12 @@ import { extname, join, normalize, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SECURITY, cacheControl } from './headers.js';
 
+// Server ini tanpa HTTPS. Safari memaksa HTTPS juga di localhost bila diminta CSP, sehingga CSS dan
+// JavaScript gagal dimuat (Chromium mengecualikan localhost). Header produksi tidak berubah.
+const CSP = 'Content-Security-Policy';
+const noUpgrade = (s) => s.replace(/;\s*upgrade-insecure-requests/, '');
+const LOCAL = { ...SECURITY, [CSP]: noUpgrade(SECURITY[CSP]) };
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -33,7 +39,8 @@ export function startServer({ dir = join(root, 'dist'), port = 0, gzip = true } 
     }
     let body = readFileSync(file);
     const type = TYPES[extname(file)] || 'application/octet-stream';
-    const headers = { ...SECURITY, 'Content-Type': type, 'Cache-Control': cacheControl(path) };
+    if (extname(file) == '.html') body = Buffer.from(noUpgrade(body.toString())); // meta CSP
+    const headers = { ...LOCAL, 'Content-Type': type, 'Cache-Control': cacheControl(path) };
     const text = /^(text|application\/(json|manifest))/.test(type);
     if (gzip && text && body.length > 256 && /gzip/.test(req.headers['accept-encoding'] || '')) {
       body = gzipSync(body);

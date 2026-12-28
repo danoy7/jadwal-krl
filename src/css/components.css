@@ -148,28 +148,11 @@
     0 0 0 2px color-mix(in srgb, var(--warn) 40%, transparent),
     var(--lift);
 }
-.pk2 {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  font-size: var(--f-md);
-}
 
 .dh {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
   font-size: var(--f-md);
-  background: transparent;
   padding: 4px 2px 0;
-  margin-top: 12px;
-  border-radius: 0;
-}
-.dh span:last-child {
-  color: var(--mu);
+  margin-top: 8px;
 }
 details.pre {
   margin-top: 10px;
@@ -334,10 +317,6 @@ details.pre .d {
   background: var(--warnbg);
   color: var(--warn);
 }
-.d .sw2 {
-  background: var(--okbg);
-  color: var(--ok);
-}
 .sb {
   display: block;
   font-size: var(--f-xs);
@@ -479,10 +458,6 @@ details.pre .d {
   color: var(--warn);
   width: 18px;
   height: 18px;
-}
-
-.tz.end .si {
-  color: var(--ok);
 }
 
 /* Pemilih stasiun */

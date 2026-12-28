@@ -66,7 +66,7 @@ function relRows(d) {
         : r.via < r.n
           ? `${r.via} KA ${verb} ${esc(ref)}`
           : '';
-    return `<li class="${r.via ? '' : 'nv'}"><span class="rn">${esc(N[r.from])} → ${esc(N[r.to])}</span><span class="rb"><i style="--w:${((r.n / max) * 100).toFixed(1)}%"></i></span><b>${r.n} KA</b><small>${fm(r.first)}–${fm(r.last)}${note ? ' · ' + note : ''}</small></li>`;
+    return `<li class="${r.via ? '' : 'nv'}"><span class="rn">${esc(N[r.from])} → ${esc(N[r.to])}</span><span class="rb"><i style="--w:${((r.n / max) * 100).toFixed(1)}%"></i></span><b>${r.n} KA</b><small>${fm(r.first)}${r.n > 1 ? '–' + fm(r.last) : ''}${note ? ' · ' + note : ''}</small></li>`;
   };
   const top = d.rel.slice(0, 4),
     more = d.rel.slice(4);
@@ -80,14 +80,14 @@ function relRows(d) {
 const pLabel = (p) => (DAY == 'K' ? p.label : p.label.replace('Sibuk ', ''));
 
 // Grafik hampir rata (selisih KA per jam paling banyak 1): cukup satu kalimat.
-function flatNote(d) {
+function flatNote(d, src) {
   const hs = d.hours.slice(H0, H1 + 1);
   const a = hs.findIndex((v) => v),
     b = hs.length - 1 - [...hs].reverse().findIndex((v) => v);
   const act = hs.slice(a, b + 1);
   if (a < 0 || Math.max(...act) - Math.min(...act) > 1 || d.counted < 2) return '';
   const avg = Math.round((d.last - d.first) / (d.counted - 1));
-  return `<p class="hflat">KA datang kira-kira <b>tiap ${avg} menit</b> sepanjang hari, pukul ${fm(d.first)}–${fm(d.last)}, di Stasiun ${esc(N[d.ref])}.</p>`;
+  return `<p class="hflat">KA datang kira-kira <b>tiap ${avg} menit</b> sepanjang hari, pukul ${fm(d.first)}–${fm(d.last)}. ${src}</p>`;
 }
 
 // Bagian yang dilipat di dalam kartu lin; pilihan buka/tutup diingat selama aplikasi terbuka.
@@ -95,7 +95,8 @@ const LSUB = new Set();
 const fold = (k, title, html) =>
   `<details class="lsd" data-s="${k}"${LSUB.has(k) ? ' open' : ''}><summary>${title} <i class="chev"></i></summary>${html}</details>`;
 
-// Satu arah: empat angka selang selalu tampil; grafik per jam dan daftar rute dilipat.
+// Satu arah: selang antar-KA selalu tampil; grafik per jam dan daftar rute dilipat. Stasiun hitungan dan
+// jumlah KA disebut sekali saja, tepat di bawah angka yang memakainya.
 function dirBlock(k, d, ymax, n) {
   const cells = d.periods
     .map(
@@ -110,31 +111,13 @@ function dirBlock(k, d, ymax, n) {
       ? `Dihitung di <b>Stasiun ${esc(N[d.ref])}</b> (${d.counted} dari ${d.trips} KA arah ini ${verb} sini).`
       : `Dihitung di <b>Stasiun ${esc(N[d.ref])}</b>, tempat paling banyak KA arah ini berangkat (${d.counted} dari ${d.trips} KA).` +
         (want ? ` Tidak ada KA arah ini di Stasiun ${esc(N[want])}.` : '');
-  const flat = flatNote(d);
+  const flat = flatNote(d, src);
+  // Jadwal rata: bila keempat rentang jam pun sama persis, kalimatnya sudah cukup.
+  const same = flat && new Set(d.periods.map((p) => p.hw && p.hw.avg + '|' + p.hw.max)).size == 1;
   const chart = flat
     ? ''
-    : `<p class="hsrc">${src}</p>${hourBars(d, ymax, LINES[k].color)}<p class="hcap">Jumlah KA per jam di Stasiun ${esc(N[d.ref])}${DAY == 'K' ? '; area arsir = jam sibuk' : ''}. Ketuk batang atau pakai tombol panah untuk angkanya.</p>`;
-  return `<div class="hd2" data-l="${k}" data-ref="${esc(N[d.ref] || '')}"${n ? ' hidden' : ''}><div class="hdh"><b>Arah ${esc(d.dir)}</b><span>${d.trips} KA</span></div>${flat || ''}<div class="hw4">${cells}</div>${flat ? '' : fold('g', 'Grafik KA per Jam', chart)}${fold('r', `Rute KA Arah Ini (${d.rel.length})`, relRows(d))}</div>`;
-}
-
-// Ringkasan paling atas: jumlah KA per jam pukul 06.00–09.00 tiap lin (batang panjang = lebih sering).
-function overview(H) {
-  const rows = LK.map((k) => {
-    const v = H[k]
-      .filter((d) => d.periods[0].hw)
-      .sort((a, b) => b.periods[0].hw.n - a.periods[0].hw.n)[0];
-    const p = v && v.periods[0];
-    return [k, p ? p.hw.n / 3 : null, v, p];
-  });
-  const max = Math.max(...rows.map((r) => r[1] || 0));
-  return `<div class="ov"><div class="ovh"><b role="heading" aria-level="3">${DAY == 'K' ? 'KA per Jam pada Jam Sibuk Pagi' : 'KA per Jam pada Pagi Hari'}</b><small>Pukul 06.00–09.00, di stasiun paling ramai tiap lin. Makin panjang batangnya, makin sering KA datang.</small></div>${rows
-    .map(
-      ([k, v, , p]) =>
-        `<button type="button" class="ovr" data-open="${k}"><span class="ovn">${ico(k, 'xs')}<span>${esc(LINES[k].short)}</span></span><span class="ovt"><i style="--w:${v ? ((v / max) * 100).toFixed(1) : 0}%;--lc:${LINES[k].color}"></i></span><b>${v ? (v < 1 ? '< 1' : Math.round(v)) + ' KA/jam' : H[k][0].trips + ' KA/hari'}<small>${p ? 'tiap ' + p.hw.avg + ' menit' : 'tiap arah'}</small></b></button>`,
-    )
-    .join(
-      '',
-    )}<p class="ovf">Tidak semua KA menempuh seluruh lin; rinciannya ada di daftar rute KA tiap lin.</p></div>`;
+    : `${hourBars(d, ymax, LINES[k].color)}<p class="hcap">${DAY == 'K' ? 'Area arsir = jam sibuk. ' : ''}Ketuk batang atau pakai tombol panah untuk angkanya.</p>`;
+  return `<div class="hd2" data-l="${k}"${n ? ' hidden' : ''}>${flat}${same ? '' : `<div class="hw4">${cells}</div>`}${flat ? '' : `<p class="hsrc">Rata-rata selang antar-KA. ${src}</p>`}${flat ? '' : fold('g', 'Grafik KA per Jam', chart)}${fold('r', `Rute KA Arah Ini (${d.rel.length})`, relRows(d))}</div>`;
 }
 
 // Pilihan stasiun hitung: urut sepanjang lin (ruas utama lalu cabang).
@@ -182,15 +165,14 @@ function lineCard(k) {
     )
     .join(
       '',
-    )}</div><label class="hsel"><span>Lihat di Stasiun</span><select data-l="${k}" aria-label="Stasiun untuk menghitung selang antar-KA ${esc(L.name)}">${hwOptions(k)}</select></label>${ds.map((d, n) => dirBlock(k, d, ymax, n != dsel)).join('')}<p class="hnote">Angka = rata-rata selang antar-KA dalam menit; “paling lama” = selang terlama pada rentang jam itu.</p></div></details>`;
+    )}</div><label class="hsel"><span>Lihat di Stasiun</span><select data-l="${k}" aria-label="Stasiun untuk menghitung selang antar-KA ${esc(L.name)}">${hwOptions(k)}</select></label>${ds.map((d, n) => dirBlock(k, d, ymax, n != dsel)).join('')}</div></details>`;
 }
 
 function lintas() {
   document
     .querySelectorAll('#lday button')
     .forEach((b) => b.classList.toggle('on', b.dataset.d == DAY));
-  const H = Object.fromEntries(LK.map((k) => [k, lineHeadway(TK, k)]));
-  $('lns').innerHTML = LK.map(lineCard).join('') + overview(H);
+  $('lns').innerHTML = LK.map(lineCard).join('');
 }
 $('lns').addEventListener('change', (e) => {
   const sel = e.target.closest('select[data-l]');
@@ -218,13 +200,6 @@ $('lns').addEventListener(
   true,
 );
 $('lns').addEventListener('click', (e) => {
-  const ov = e.target.closest('button[data-open]');
-  if (ov) {
-    const c = $('lns').querySelector(`details.lnc[data-l="${ov.dataset.open}"]`);
-    c.open = true;
-    c.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    return;
-  }
   const dr = e.target.closest('.ldir button[data-dir]');
   if (dr) {
     const card = dr.closest('details.lnc');
@@ -252,8 +227,7 @@ function pickHour(g) {
   box.querySelectorAll('g.on').forEach((x) => x.classList.remove('on'));
   g.classList.add('on');
   const every = `rata-rata tiap ${Math.round(60 / v)} menit`;
-  box.querySelector('.hcap').textContent =
-    `Pukul ${hourTxt(h, v)} di Stasiun ${box.dataset.ref} (${every}).`;
+  box.querySelector('.hcap').textContent = `Pukul ${hourTxt(h, v)} (${every}).`;
   svg.setAttribute('aria-valuenow', h);
   svg.setAttribute('aria-valuetext', `${hourTxt(h, v)}, ${every}`);
 }

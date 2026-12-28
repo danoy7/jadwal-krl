@@ -135,9 +135,6 @@ const xferChips = (c, own) => {
       .join('') + modeChips(c);
   return out ? `<span class="xl">Terhubung</span>${out}` : '';
 };
-// Turun untuk pindah: hanya KA berikutnya pada rute ini.
-const goChip = (t) =>
-  `<span class="xl">Pindah ke</span><span class="xc">${ico(t.line, 'xs')}Lin ${esc(LINES[t.line].short)} · KA ${esc(t.no)}</span>`;
 // Kode stasiun peta resmi, mis. "B9 · C13".
 const scode = (c) => {
   const m = MCODE[c] || {};
@@ -167,7 +164,7 @@ document
   .querySelectorAll('[data-foot]')
   .forEach(
     (e) =>
-      (e.innerHTML = `<p>Jadwal Gapeka 2026${EFF ? `, berlaku sejak ${esc(EFF)}` : ''}. Gangguan dan keterlambatan hari ini tidak tampil di sini; periksa di <a href="https://www.kci.id/" target="_blank" rel="noopener">kci.id</a> atau akun @commuterline. Aplikasi tidak resmi.</p>`),
+      (e.innerHTML = `<p>${EFF ? `Jadwal berlaku sejak ${esc(EFF)}. ` : ''}Gangguan dan keterlambatan hari ini tidak tampil di sini; periksa di <a href="https://www.kci.id/" target="_blank" rel="noopener">kci.id</a> atau akun @commuterline. Aplikasi tidak resmi.</p>`),
   );
 document
   .querySelectorAll('[data-upd]')

@@ -65,15 +65,8 @@ function tpOne(ol, t) {
     if (li.dataset.m !== '') passed = running && +li.dataset.m < t;
     li.classList.toggle('lw', passed);
   }
-  // KA belum berangkat dari stasiun awalnya: tanpa penanda, cukup keterangan.
-  if (ol.dataset.p === '' && t < M[0]) {
-    tpClear(ol);
-    tpNote(
-      ol,
-      `KA belum berangkat dari ${esc(tpName(L[0]))} <small>· berangkat ${fm(M[0])}, dalam ${dm(Math.ceil(M[0] - t))}</small>`,
-    );
-    return;
-  }
+  // KA belum berangkat dari stasiun awalnya: tanpa penanda. Jamnya sudah ada di stasiun naik.
+  if (ol.dataset.p === '' && t < M[0]) return tpClear(ol);
   const c = (l) => l.offsetTop + l.offsetHeight / 2;
   // Titik maya di atas daftar = stasiun sebelumnya (KA sedang menuju stasiun pertama daftar ini).
   // Bila rincian "Menuju …" di atasnya terbuka, titik itu = stasiun terakhirnya agar jejak menyambung.
