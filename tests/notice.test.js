@@ -36,6 +36,9 @@ test('validasi menolak isian berbahaya atau salah', () => {
   assert.throws(() => validateNotice({ ...ok, event: 'Tidak Ada' }, LK, ['KLB']), /acara/);
   assert.throws(() => validateNotice({ ...ok, theme: 'lain' }, LK), /tema/);
   assert.equal(validateNotice({ ...ok, theme: 'bts' }, LK).theme, 'bts');
+  assert.throws(() => validateNotice({ ...ok, dates: ['31/12/2026'] }, LK), /tanggal acara/);
+  assert.throws(() => validateNotice({ ...ok, dates: '2026-12-31' }, LK), /tanggal acara/);
+  assert.deepEqual(validateNotice({ ...ok, dates: ['2026-12-31'] }, LK).dates, ['2026-12-31']);
   assert.throws(() => validateNotices({ items: [ok, ok] }, LK), /ganda/);
   assert.throws(() => validateNotices({ items: {} }, LK));
   // Markup tetap teks biasa (ditampilkan lewat esc), tidak ditolak.
@@ -72,4 +75,19 @@ test('isi pemberitahuan dipecah menjadi paragraf dan daftar', () => {
     { p: 'Selesai' },
   ]);
   assert.deepEqual(bodyParts(''), []);
+});
+
+test('masa tampil dengan jam: hilang tepat pada menitnya (WIB)', () => {
+  const klb = validateNotice({ ...ok, id: 'klb', until: '2026-12-30T04:00' }, LK);
+  const at = (t) => activeNotices([klb], t.slice(0, 10), Date.parse(t + '+07:00')).length;
+  assert.equal(at('2026-12-30T03:59:59'), 1);
+  assert.equal(at('2026-12-30T04:00:00'), 0);
+  for (const until of [
+    '2026-12-30T4:00',
+    '2026-13-30T04:00',
+    '2026-12-30T25:00',
+    '2026-12-30 04:00',
+  ])
+    assert.throws(() => validateNotice({ ...ok, until }, LK), /until/, until);
+  assert.throws(() => validateNotice({ ...ok, from: '2026-12-30T04:00' }, LK), /from/);
 });

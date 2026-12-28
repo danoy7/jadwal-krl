@@ -48,6 +48,7 @@ Satu makna satu warna: pemberitahuan Penting berwarna `--warn` di spanduk maupun
 Pengumuman bertema: isi `"theme": "bts"` di `pemberitahuan.json` untuk warna ungu konser BTS
 (`--bts-1` `#b37eb5`, `--bts-2` `#a27eac`, `--bts-3` `#9b6c9a`, `--bts-4` `#87588e`, `--bts-5` `#5f2568`). Teks hanya
 memakai atau berada di atas `--bts-4` dan `--bts-5`; tiga warna yang lebih muda untuk hiasan.
+Tema `tahunbaru` (merah, `--thb-1` sampai `--thb-5`) mengikuti aturan yang sama.
 
 Warna lin hanya untuk informasi lin, bukan hiasan atau status: Bogor `#E21F26`, Cikarang `#27AAE1`,
 Rangkasbitung `#8CC63F`, Tangerang `#B5651D`, Tanjung Priok `#E24A96`. Sebagian terlalu terang untuk
@@ -90,7 +91,7 @@ Warna tidak boleh menjadi satu-satunya pembeda: selalu sertai dengan teks atau i
 
 ## Logo dan ikon
 
-- Ikon: `public/favicon.svg` (tab peramban, ikon ponsel, pratinjau tautan). Kepala aplikasi tidak memakai logo;
-  gambarnya siluet KRL di `src/index.html` (kelas `.ha`), tanpa logo KAI.
-- `node tools/merek.mjs` membuat ulang `icon-192.png`, `icon-512.png`, dan `og.png`.
-- Jangan mengubah warna, memutar, atau menaruh logo tanpa lingkaran putihnya.
+- Ikon: `public/favicon.svg` (tab peramban, ikon ponsel, pratinjau tautan). Gambarnya muka KRL yang sama dengan siluet
+  di header (`src/index.html`, kelas `.ha`), tanpa logo KAI. Bila siluetnya berubah, sesuaikan ikonnya.
+- `node tools/merek.mjs` membuat ulang `icon-192.png`, `icon-512.png`, dan `og.jpg`.
+- Jangan mengubah warna atau memutar ikon. Muka KRL harus tetap di dalam zona aman 80% (ikon bulat Android).

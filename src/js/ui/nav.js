@@ -155,11 +155,11 @@ function dayCheck() {
     ONAME = dayNames()[0];
     dayUi();
   }
+  if (nSig() != NSIG) nRender(); // ada pengumuman yang mulai atau habis masa tampilnya
   if (opDate() == ODATE) return;
   ODATE = opDate();
   if (VDATE && VDATE <= ODATE) VDATE = ''; // tanggal yang dipilih sudah tiba
   setDay(DAYAUTO ? autoDay() : DAY);
-  nRender();
 }
 setInterval(() => {
   dayCheck();

@@ -1,20 +1,31 @@
 // ===== Pemberitahuan untuk penumpang =====
 // Sumber: data/pemberitahuan.json (nama tetap, tanpa cache lama), diubah lewat deploy berkas.
-// Masa berlaku mengikuti hari operasi: berakhir pukul 03.00, sesudah KA terakhir malam itu.
+// Masa berlaku mengikuti hari operasi (berganti pukul 03.00), atau jam yang ditulis di `until`.
 let NTC = { updated: '', items: [] }; // yang terbit
 // Ikon pengeras suara untuk spanduk pengumuman.
 const MEGA =
   '<svg viewBox="0 0 24 24"><path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const NMAX = 2; // spanduk yang tampil bersamaan
+let NSIG = ''; // pengumuman yang sedang tampil
+const nSig = () =>
+  activeNotices(NTC.items, opDate())
+    .map((n) => n.id)
+    .join();
 function nRender() {
   const act = activeNotices(NTC.items, opDate());
+  NSIG = nSig();
   const ns = LS.get('nseen', []);
   const seen = new Set(Array.isArray(ns) ? ns.filter((x) => typeof x === 'string') : []);
-  // Spanduk di Cari Jadwal: satu yang terpenting, sisanya cukup jumlahnya. Setelah dibaca tinggal
+  // Spanduk di Cari Jadwal: dua yang terpenting, sisanya cukup jumlahnya. Setelah dibaca tinggal
   // satu baris (.lama) agar tidak mendesak hasil pencarian.
-  const top = act[0];
-  $('nban').innerHTML = top
-    ? `<button type="button" class="nbn lv-${top.level}${nTheme(top)}${seen.has(top.id) ? ' lama' : ' new'}"><span class="nmg" aria-hidden="true">${MEGA}</span><span class="nbx"><small>${esc(LEVELS[top.level])}${seen.has(top.id) ? '' : ' <em>Baru</em>'}${act.length > 1 ? ` · +${act.length - 1} lainnya` : ''}</small><b>${esc(top.title)}</b></span><span class="nbg">Lihat ›</span></button>`
-    : '';
+  const more = act.length - NMAX;
+  $('nban').innerHTML = act
+    .slice(0, NMAX)
+    .map((n, i) => {
+      const old = seen.has(n.id);
+      return `<button type="button" data-i="${i}" class="nbn lv-${n.level}${nTheme(n)}${old ? ' lama' : ' new'}"><span class="nmg" aria-hidden="true">${MEGA}</span><span class="nbx"><small>${esc(LEVELS[n.level])}${old ? '' : ' <em>Baru</em>'}${more > 0 && i == NMAX - 1 ? ` · +${more} lainnya` : ''}</small><b>${esc(n.title)}</b></span><span class="nbg">Lihat ›</span></button>`;
+    })
+    .join('');
   $('nls').innerHTML = act.length
     ? act.map((n) => nCard(n)).join('')
     : '<p class="n">Tidak ada pemberitahuan saat ini. Aplikasi ini tidak memantau gangguan dan keterlambatan; periksa di kci.id atau akun @commuterline.</p>';
@@ -45,7 +56,13 @@ async function loadNotices() {
   }
   nRender();
 }
-$('nban').addEventListener('click', () => showV('vn'));
+$('nban').addEventListener('click', (e) => {
+  const b = e.target.closest('.nbn');
+  if (!b) return;
+  showV('vn');
+  // Spanduk kedua langsung ke kartunya, bukan ke pengumuman pertama.
+  if (+b.dataset.i) $('nls').children[b.dataset.i].scrollIntoView();
+});
 
 nRender();
 // Ditunggu sebentar di akhir pemuatan (scripts/build.js) agar spanduk tampil bersama halaman.

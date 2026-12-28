@@ -132,7 +132,7 @@ def merak(path):
 
 def walahar(path):
     """Satu halaman, dua tabel. KA Jatiluhur hanya sampai Cikampek: dua sel stasiunnya kosong."""
-    rows = []
+    rows, jatiluhur = [], []
     with pdfplumber.open(path) as pdf:
         (page,) = pdf.pages
         for ws in lines_of(page.extract_words()):
@@ -149,14 +149,16 @@ def walahar(path):
             assert len(toks) == st.index(b) - st.index(a) + 1, txt
             check(no, [t for t in toks if t != "Ls"])
             rows.append(" ".join([no, pat, a] + [t.replace(":", "") for t in toks]))
-    return rows
+            if name == "Jatiluhur":
+                jatiluhur.append(no)
+    return rows, jatiluhur
 
 
 def main(fa, fm, fw, dst):
     d = json.load(open(dst))
     a, wd = bandara(fa)
     m = merak(fm)
-    w = walahar(fw)
+    w, jat = walahar(fw)
     old = {r.split()[0] for r in d["rows"] if r.split()[1][0] in LINES}
     d["lines"] = {**{k: v for k, v in d["lines"].items() if k not in LINES}, **LINES}
     d["stations"].update(STATIONS)

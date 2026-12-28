@@ -82,7 +82,7 @@ export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
   const prelude = `/* pemuat */\n`;
   const loader =
-    'installErrorBanner();\nrequestNotices();\nlet jadwal;\ntry {\n  jadwal = await loadJadwal();\n} catch (e) {\n  showBootError(e);\n  return;\n}\n';
+    'installErrorBanner();\nprivateVisits();\nrequestNotices();\nlet jadwal;\ntry {\n  jadwal = await loadJadwal();\n} catch (e) {\n  showBootError(e);\n  return;\n}\n';
   const first = body.indexOf('/* js/core/data.js */');
   return (
     '(async () => {\n' +
@@ -189,7 +189,7 @@ export function build() {
   const html = read('index.html')
     .replace('{{CSS_URL}}', name.css)
     .replace('{{JS_URL}}', name.js)
-    .replace('{{SITE}}', siteUrl())
+    .replaceAll('{{SITE}}', siteUrl())
     .replace('{{CSP}}', cspMeta());
   writeFileSync(join(out, 'index.html'), html);
 

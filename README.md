@@ -2,11 +2,11 @@
 
 > Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter.
 
-Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** berdasarkan Gapeka 2026 (update 3 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, dan Tanjung Priok. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota, sengaja tidak offline).
+Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** berdasarkan Gapeka 2026 (versi berkas 26 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok, Bandara, Merak, dan Walahar. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota, sengaja tidak offline).
 
 Fitur:
 
-- **Cari Rute** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan tautan rute (`#r=BKS-THB`).
+- **Cari Jadwal** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, atau 4 kali dari ujung Lin Bandara, Merak, dan Walahar; minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan tautan rute (`#r=BKS-THB`).
 - **Rute favorit**: bintang di atas hasil menyimpan rute di perangkat (localStorage `jkrl_rute`, tanpa server); satu ketukan mencari KA dari sekarang, dengan tombol arah pulang.
 - **Selalu terkini**: jam formulir mengikuti waktu sampai diubah pengguna; hasil dan jenis hari diperbarui saat aplikasi dilihat lagi atau hari operasi berganti pukul 03.00 (`dayCheck` di `nav.js`, `refreshStale` di `cari.js`).
 - **Pencarian stasiun** menerima singkatan ("jkt kota") dan salah ketik ringan ("mangarai"). Daftar singkatan ada di `src/js/core/cocok.js`.
@@ -14,7 +14,7 @@ Fitur:
 - **Layar lebar** (mulai 1000 px, `src/css/wide.css`): menu di kiri, isi menu di sebelahnya, dan peta selalu tampil di kanan. Di ponsel peta tetap menu tersendiri.
 - **Per Stasiun**: "Berangkat terdekat" (papan keberangkatan langsung per lin dan arah) dan "Jadwal seharian" (dibuka dari KA berikutnya, dengan lompatan per jam).
 - **Peta**: jalur rel dan stasiun di atas OpenStreetMap, dengan rangkaian KRL tampak atas (8 sampai 12 kereta menurut lin, diatur di `src/js/core/rangkaian.js`) yang bergerak menurut jadwal (bukan GPS) dan saringan per lin.
-- **Tampilan**: selalu terang, biru sebagai warna aplikasi, warna lin untuk informasi. Aturannya ada di `docs/panduan-merek.md`. Ikon layanan bercincin: B, C, R, T, TP, A, M, S, BK, CB.
+- **Tampilan**: selalu terang, biru sebagai warna aplikasi, warna lin untuk informasi. Aturannya ada di `docs/panduan-merek.md`. Ikon layanan bercincin: B, C, R, T, TP, A, LM, LW, M, S, BK, CB.
 - **Daftar Lin**: jumlah KA, KA pertama/terakhir per arah, daftar stasiun termasuk cabang.
 - **Jenis hari**: KA di daftar `weekdayOnly` (bertanda "Hanya Hari Kerja") tidak beroperasi pada Sabtu, Minggu, dan Libur Nasional. Dipilih otomatis dari tanggal, termasuk libur nasional (daftar `HOLIDAYS` di `src/js/core/time.js`, dari SKB 3 Menteri 2026 dan 2027; cuti bersama tetap hari kerja). Perbarui daftar itu setiap SKB baru terbit.
 - Full Racket dan KA yang berganti nomor (mis. 2115 → 5776 di Duri) ditampilkan sebagai satu perjalanan "tetap di kereta".
@@ -41,7 +41,7 @@ src/
   css/                  base (token), components, board, map, skin, pemberitahuan, daftar-lin, cards, wide, mendatar, huruf-besar
 tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), geo.py (jalur rel dari OSM), layout.py (peta skematik lama), merek.mjs (ikon dan gambar pratinjau)
 docs/                   panduan-merek.md
-public/                 manifest, ikon, og.png (pratinjau tautan), sw.js (kill-switch)
+public/                 manifest, ikon, og.jpg (pratinjau tautan), 404.html, robots.txt, sw.js (kill-switch)
 scripts/                build.js, headers.js, serve.js
 tests/                  uji unit (node:test) dan e2e (Playwright)
 ```
@@ -115,7 +115,9 @@ Cara memperbarui (tidak ada menu pengelola; semua lewat deploy berkas):
 
 Isi (`body`): tiap baris menjadi paragraf; baris berawalan `- ` menjadi daftar. Untuk acara dengan KLB, isi
 `"event"` dengan nama acara di `jadwal.json` (mis. `"KLB Konser BTS"`): tanggal dan jam KA ditampilkan
-otomatis, jadi tidak perlu diketik ulang. `"theme": "bts"` memberi warna ungu konser BTS.
+otomatis, jadi tidak perlu diketik ulang. `"theme": "bts"` memberi warna ungu konser BTS,
+`"theme": "tahunbaru"` warna merah Tahun Baru. Bila acaranya tidak sama dengan masa tampil pengumuman, isi `"dates"`
+(mis. `["2026-12-31", "2027-01-01"]`): tanggal itu yang ditulis di kartu. Dua pengumuman teratas tampil sebagai spanduk.
 
 Contoh satu butir di dalam `items`:
 
@@ -133,8 +135,9 @@ Contoh satu butir di dalam `items`:
 
 - `id`: huruf kecil, angka, dan tanda hubung; harus unik. Pakai `id` baru agar tampil lagi sebagai "Baru".
 - `level`: `info`, `penting`, atau `gangguan`. `title` paling panjang 90 huruf, `body` 600 huruf (`\n` = baris baru).
-- `lines`: `B` Bogor, `K` Cikarang, `R` Rangkasbitung, `T` Tangerang, `P` Tanjung Priok; `[]` bila umum.
+- `lines`: `B` Bogor, `K` Cikarang, `R` Rangkasbitung, `T` Tangerang, `P` Tanjung Priok, `A` Bandara, `L` Merak, `W` Walahar; `[]` bila umum.
 - `from` dan `until`: `YYYY-MM-DD`, boleh `""`. Tanggal mengikuti hari operasi, yang berganti pukul 03.00.
+  `until` boleh memakai jam WIB, mis. `2026-12-30T04:00`: pengumuman hilang tepat pada jam itu.
 - `updated`: tanggal berkas terakhir diubah.
 
 Isi divalidasi ketat (`src/js/core/notice.js`) dan selalu ditampilkan sebagai teks.
@@ -186,7 +189,8 @@ Ringkasnya (rincian di `SECURITY.md`):
 - **Transport**: HSTS satu tahun, `upgrade-insecure-requests`, `Referrer-Policy: no-referrer`,
   `Permissions-Policy` mematikan kamera, mikrofon, lokasi, dll.
 - **Rantai pasok**: satu pustaka runtime, Leaflet, disimpan di repo (`src/vendor/`) dan disajikan dari situs sendiri; npm hanya untuk alat build dan uji.
-- **Satu-satunya pihak luar**: gambar peta dari `tile.openstreetmap.org`, hanya saat menu Peta dibuka. Server OSM menerima alamat IP pengguna, area peta yang dilihat, dan nama situs (tanpa `#r=`).
+- **Kunjungan**: Vercel Web Analytics menghitung jumlah kunjungan. Rute di belakang `#` dibuang sebelum dikirim (`privateVisits` di `boot.js`).
+- **Pihak luar lain**: gambar peta dari `tile.openstreetmap.org`, saat peta tampil (menu Peta di ponsel; langsung di layar lebar). Server OSM menerima alamat IP pengguna, area peta yang dilihat, dan nama situs (tanpa `#r=`).
 - **Pelaporan celah**: `/.well-known/security.txt`.
 
 ## Batasan

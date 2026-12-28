@@ -26,6 +26,12 @@
   --bts-3: #9b6c9a;
   --bts-4: #87588e;
   --bts-5: #5f2568;
+  /* tema tarif Tahun Baru: merah dari poster KAI Commuter; aturannya sama */
+  --thb-1: #f6a9ac;
+  --thb-2: #ee7b80;
+  --thb-3: #e0474f;
+  --thb-4: #c8151f;
+  --thb-5: #980c16;
 
   /* ---- 2. Menurut fungsi: diturunkan dari warna dasar ---- */
   --on: #fff; /* teks dan ikon di atas warna penuh */
@@ -171,6 +177,23 @@ select {
 .ha-y {
   stroke: color-mix(in srgb, var(--yel) 75%, transparent);
   stroke-width: 2;
+}
+/* Pantograf, rel, dan roda (roda: garis nol berujung bulat) */
+.ha-t {
+  stroke: color-mix(in srgb, var(--on) 80%, transparent);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+.ha-r {
+  stroke: color-mix(in srgb, var(--on) 30%, transparent);
+}
+.ha-g {
+  stroke: var(--tx);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.ha-f {
+  stroke-width: 7;
 }
 .ha-o {
   fill: var(--ka);
@@ -521,6 +544,9 @@ input[type='time'] {
 }
 .bt p {
   margin: 0 2px;
+}
+.bts p + p {
+  margin-top: 8px;
 }
 .gl {
   margin: 0 2px;

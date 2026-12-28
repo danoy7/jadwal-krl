@@ -473,7 +473,6 @@ li.more .si {
 .sti .kd {
   margin-left: auto;
   text-align: right;
-  opacity: var(--o-samar);
 }
 .sti .kd.satu {
   display: flex;

@@ -40,6 +40,16 @@ const NOTICES = {
       from: '2026-12-29',
       until: '2026-12-29',
     },
+    {
+      id: 'uji-tarif',
+      level: 'penting',
+      title: 'Tarif Khusus Dua Hari',
+      body: 'Isi.\n- satu',
+      dates: ['2026-12-31', '2027-01-01'],
+      theme: 'tahunbaru',
+      from: '2026-12-29',
+      until: '2027-01-01',
+    },
   ],
 };
 const fakeTiles = async (c) => {
@@ -1315,14 +1325,28 @@ await check('Per Stasiun: KA bisa dibuka dan tetap terbuka saat papan diperbarui
 
 await check('pengumuman acara: jam KA per lin; spanduk mengecil setelah dibaca', async () => {
   const p = await fresh('17:10:00', '2026-12-29');
-  const h = async () => (await p.locator('#nban .nbn').boundingBox()).height;
+  const h = async () => (await p.locator('#nban .nbn').first().boundingBox()).height;
   const before = await h();
-  await p.click('#nban .nbn');
+  // Dua pengumuman tampil bertumpuk; yang kedua membuka kartunya sendiri. Sisanya hanya jumlahnya.
+  assert.equal(await p.locator('#nban .nbn').count(), 2);
+  assert.match(
+    await p.locator('#nban .nbn').nth(1).textContent(),
+    /\+1 lainnya.*Tarif Khusus Dua Hari/,
+  );
+  await p.locator('#nban .nbn').nth(1).click();
+  await p.waitForFunction(() => {
+    const r = document.querySelector('#nls .nt.tm-tahunbaru').getBoundingClientRect();
+    return r.top >= -1 && r.bottom <= innerHeight;
+  });
+  assert.match(
+    await p.locator('#nls .nt.tm-tahunbaru .nwh').textContent(),
+    /^31 Desember 2026 dan 1 Januari 2027$/,
+  );
   assert.equal(await p.locator('#nls .ntl').count(), 4);
   assert.equal(await p.locator('#nls .ntj b').count(), 13);
   assert.match(await p.textContent('#nls .nwh'), /Malam 26, 27, dan 29 Desember 2026/);
   assert.match(await p.textContent('#nls .ntl'), /Depok → Jakarta Kota23\.2723\.50/);
-  assert.equal(await p.locator('#nls .ntu li').count(), 2);
+  assert.equal(await p.locator('#nls .ntu li').count(), 3);
   await p.click('#mn [data-m="vc"]');
   assert.ok((await h()) <= 48 && (await h()) < before);
   await p.context().close();

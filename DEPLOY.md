@@ -21,16 +21,19 @@ npm run check          # lint + uji unit + build
 npm run serve          # buka http://127.0.0.1:8080
 ```
 
+> Repo `danoy7/jadwal-krl` dan situs `jalurbekasi.vercel.app` sudah berjalan. Langkah 1 sampai 4 hanya
+> perlu diulang bila memasang dari awal; untuk perubahan sehari-hari mulai dari langkah 5.
+
 ## 1. Buat repo di GitHub
 
 Lewat situs: https://github.com/new
 
-- Repository name: `jadwal-cl-jabodetabek` (repo lama `jadwal-krl` untuk Jalur Bekasi biarkan apa adanya)
+- Repository name: `jadwal-krl`
 - Public atau Private (keduanya bisa di-deploy Vercel)
 - **Jangan** centang Add README, .gitignore, atau license (sudah ada di proyek)
 - Create repository
 
-Atau lewat terminal: `gh repo create danoy7/jadwal-cl-jabodetabek --public --source=. --remote=origin`
+Atau lewat terminal: `gh repo create danoy7/jadwal-krl --public --source=. --remote=origin`
 
 ## 2. Push pertama ke GitHub
 
@@ -39,7 +42,7 @@ git init -b main --object-format=sha1
 git add .
 git status             # pastikan dist/ dan node_modules/ tidak ikut
 git commit -m "Jadwal Commuter Line: versi awal semua lin"
-git remote add origin https://github.com/danoy7/jadwal-cl-jabodetabek.git
+git remote add origin https://github.com/danoy7/jadwal-krl.git
 git push -u origin main
 ```
 
@@ -57,12 +60,12 @@ Mulai sekarang perubahan masuk ke `main` hanya lewat PR yang lolos CI.
 
 ## 4. Hubungkan ke Vercel
 
-1. https://vercel.com/new → **Import Git Repository** → pilih `jadwal-cl-jabodetabek`
+1. https://vercel.com/new → **Import Git Repository** → pilih `jadwal-krl`
    (bila tidak muncul: Adjust GitHub App Permissions → beri akses ke repo ini).
 2. Framework Preset: **Other**. Root Directory: `./` (biarkan).
    Build Command, Output Directory, dan Install Command otomatis terbaca dari `vercel.json`.
-3. Klik **Deploy**. Setelah selesai, situs ada di `https://jadwal-cl-jabodetabek.vercel.app`.
-4. Nama domain: Settings → Domains → tambah mis. `jalurjabodetabek.vercel.app` (bila tersedia) atau domain sendiri.
+3. Klik **Deploy**. Setelah selesai, situs ada di `https://jalurbekasi.vercel.app`.
+4. Nama domain: Settings → Domains → tambah domain sendiri bila ada.
 5. Opsional: Analytics → Enable Web Analytics (aplikasi sudah memuat `/_vercel/insights/script.js`).
 6. Settings → Git: pastikan Production Branch = `main`.
 
@@ -92,8 +95,8 @@ Setelah merge: `git switch main && git pull && git branch -d fitur/nama-perubaha
 ## 6. Periksa setelah deploy
 
 ```bash
-curl -sI https://jadwal-cl-jabodetabek.vercel.app/ | grep -iE "content-security|strict-transport|x-frame"
-curl -s https://jadwal-cl-jabodetabek.vercel.app/.well-known/security.txt
+curl -sI https://jalurbekasi.vercel.app/ | grep -iE "content-security|strict-transport|x-frame"
+curl -s https://jalurbekasi.vercel.app/.well-known/security.txt
 ```
 
 - https://securityheaders.com → masukkan alamat situs (target nilai A).
