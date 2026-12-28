@@ -3,7 +3,7 @@ const H0 = 4,
   H1 = 24; // jam yang digambar: 04.00 sampai 24.59
 const hw = (p) => (p.hw ? p.hw.avg : null);
 let LV = { day: DAY, trips: TK }; // jenis hari dan KA yang sedang diringkas
-let LDAWN = ''; // jenis hari yang dipilih di sini pada dini hari (lihat dawnDay)
+let LPICK = null; // { d, key }: jenis hari yang dipilih di sini; pencarian, papan, dan peta tidak ikut berubah
 
 // Grafik batang KA per jam untuk satu arah. Skala y dipakai bersama oleh kedua arah satu lin.
 const hourTxt = (h, v) => {
@@ -178,10 +178,12 @@ function lineCard(k) {
 }
 
 function lintas() {
-  const iso = dawnDay();
-  if (!iso) LDAWN = '';
-  const day = iso ? LDAWN || typeOf(iso) : DAY;
-  LV = { day, trips: iso ? forDay(T, day, day == typeOf(iso) ? iso : '') : TK };
+  const pagi = dawnDay();
+  const iso = pagi || viewDate();
+  const key = DAY + iso; // pilihan di sini berlaku sampai hari atau jenis harinya berganti
+  if (LPICK?.key != key) LPICK = null;
+  const day = LPICK ? LPICK.d : pagi ? typeOf(iso) : DAY;
+  LV = { day, key, trips: forDay(T, day, day == typeOf(iso) ? iso : '') };
   document
     .querySelectorAll('#lday button')
     .forEach((b) => b.classList.toggle('on', b.dataset.d == day));
@@ -200,8 +202,7 @@ $('lns').addEventListener('change', (e) => {
 $('lday').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-d]');
   if (!b || b.dataset.d == LV.day) return;
-  if (!dawnDay()) return setDay(b.dataset.d);
-  LDAWN = b.dataset.d;
+  LPICK = { d: b.dataset.d, key: LV.key };
   lintas();
 });
 $('lns').addEventListener(

@@ -147,6 +147,7 @@ const core = [
   'sha256',
   'validateJadwal',
   'esc',
+  'own',
   'loadJadwal',
   'showBootError',
   'bootSlow',

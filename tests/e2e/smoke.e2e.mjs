@@ -900,13 +900,13 @@ await check('tautan rute (#r=) langsung mencari', async () => {
 });
 
 // Halaman baru pada jam tertentu, dengan rute awal bawaan.
-const fresh = async (t, d, o = {}) => {
+const fresh = async (t, d, { hash = '', ...o } = {}) => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, ...o });
   await fakeTiles(c);
   const p = await c.newPage();
   p.on('pageerror', (e) => errors.push(String(e)));
   await p.clock.install({ time: at(t, d) });
-  await p.goto(server.url);
+  await p.goto(server.url + hash);
   await p.waitForSelector('main:not(.booting)');
   return p;
 };
@@ -1948,6 +1948,89 @@ await check(
       .evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
     assert.deepEqual(potong, []);
     await p.context().close();
+  },
+);
+
+await check(
+  'rute jauh: ke JIS dengan 4 KA, dan Tiba Sebelum untuk perjalanan lebih dari 3 jam',
+  async () => {
+    const p = await fresh('17:40:00', '2026-12-30', { hash: '#r=BOI-JIS' });
+    await p.waitForSelector('#o .r, #o .nila');
+    assert.ok((await p.locator('#o .r').count()) || (await p.locator('#o .nila button').count()));
+    assert.match(await p.innerText('#o'), /pukul \d\d\.\d\d|\d\d\.\d\d/);
+    await p.context().close();
+    const q = await fresh('04:30:00', '2026-12-30', { hash: '#r=RK-NMO' });
+    await openForm(q);
+    await q.click('#tmk [data-k="a"]');
+    await q.fill('#t3', '10:00');
+    await q.click('#go');
+    await q.waitForSelector('#o .r');
+    assert.match(await q.textContent('#o .r .kj'), /05\.34[\s\S]*08\.53/);
+    await q.context().close();
+  },
+);
+
+await check(
+  'waktu dikosongkan atau di-reset: kembali ke waktu sekarang, bukan pukul 00.00',
+  async () => {
+    const p = await fresh('17:40:00', '2026-12-30');
+    await jam(p);
+    await p.fill('#t1', '08:00');
+    assert.equal(await p.evaluate(() => document.getElementById('t1').defaultValue), '17:40');
+    await p.fill('#t1', '');
+    await p.click('#go');
+    assert.match(await p.innerText('#fsm'), /17\.40–18\.40/);
+    await openForm(p);
+    await p.click('#tmk [data-k="a"]');
+    await p.fill('#t3', '');
+    await p.click('#go');
+    assert.match(await p.innerText('#fsm'), /Tiba paling lambat pukul 19\.45/);
+    await p.context().close();
+  },
+);
+
+await check('dini hari: KA terakhir dari hasil pagi ini tetap pada tanggal yang sama', async () => {
+  const p = await fresh('01:00:00', '2026-12-30');
+  await jam(p);
+  await p.fill('#t1', '05:00');
+  await p.click('#go');
+  await p.click('#o .akhir');
+  assert.match(await p.innerText('#fsm'), /Hari Ini, 30 Desember · 00\.17–01\.17/);
+  assert.doesNotMatch(await p.innerText('#o'), /Sudah berangkat/);
+  await p.context().close();
+});
+
+await check('jenis hari di Daftar Lin tidak mengubah pencarian, papan, dan peta', async () => {
+  const p = await fresh('17:40:00', '2027-01-02'); // Sabtu
+  const papan = async () => {
+    await p.click('#mn [data-m="vs"]');
+    return p.locator('#pbd .fbr .ti').allTextContents();
+  };
+  const awal = await papan();
+  await p.click('#mn [data-m="vl"]');
+  await p.click('#lday [data-d="K"]');
+  assert.equal(await p.textContent('#lday .on'), 'Hari Kerja');
+  assert.deepEqual(await papan(), awal);
+  await p.click('#mn [data-m="vc"]');
+  assert.equal(await p.getAttribute('#day [data-d="L"]', 'aria-pressed'), 'true');
+  assert.equal(await p.locator('#aw .r').count(), 3);
+  // Jenis hari yang diganti di Cari Jadwal pun tidak mengubah papan, yang selalu tentang saat ini.
+  await p.click('#dyd summary');
+  await p.click('#day [data-d="K"]');
+  assert.deepEqual(await papan(), awal);
+  await p.context().close();
+});
+
+await check(
+  'browser terlalu lama: ada penjelasan, tidak berhenti di "Memuat jadwal…"',
+  async () => {
+    const c = await browser.newContext({ serviceWorkers: 'block' });
+    await c.addInitScript('delete Array.prototype.flatMap');
+    const p = await c.newPage();
+    await p.goto(server.url);
+    await p.waitForSelector('#bootRetry');
+    assert.match(await p.textContent('#boot'), /perbarui browser/);
+    await c.close();
   },
 );
 

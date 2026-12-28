@@ -2,6 +2,8 @@
 // Berkas ini kecil dan tidak di-cache lama; diubah di src/data/ lalu di-deploy.
 // Validasi ketat; isi selalu ditampilkan lewat esc(), tidak pernah sebagai markup.
 
+import { own } from './escape.js';
+
 export const LEVELS = {
   info: 'Informasi',
   penting: 'Penting',
@@ -27,7 +29,7 @@ const str = (v, max, what, min = 0) =>
 export function validateNotice(n, lines = [], events = []) {
   if (!n || typeof n !== 'object' || Array.isArray(n)) bad('butir');
   if (!ID.test(n.id || '')) bad('id');
-  if (!Object.hasOwn(LEVELS, n.level)) bad('tingkat ' + n.id);
+  if (!own(LEVELS, n.level)) bad('tingkat ' + n.id);
   str(n.title, 90, 'judul ' + n.id, 1);
   str(n.short || '', 32, 'judul singkat ' + n.id);
   str(n.body || '', 600, 'isi ' + n.id);

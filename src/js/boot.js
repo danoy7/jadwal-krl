@@ -25,6 +25,13 @@ export function installErrorBanner() {
     d.textContent = 'Terjadi kesalahan pada aplikasi. Muat ulang halaman ini.';
     document.body.insertBefore(d, document.body.firstChild);
   });
+  // Gagal saat antarmuka disusun (mis. browser terlalu lama): tanpa ini layar berhenti di "Memuat jadwal…".
+  window.addEventListener('unhandledrejection', () =>
+    bootMsg(
+      'Aplikasi belum bisa ditampilkan',
+      'Muat ulang halaman ini. Jika tetap gagal, perbarui browser Anda.',
+    ),
+  );
 }
 
 // Vercel Web Analytics (dimuat sesudah berkas ini) mengirim alamat halaman. Rute di belakang tanda #

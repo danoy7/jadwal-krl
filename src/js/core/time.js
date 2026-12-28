@@ -10,17 +10,13 @@ export const fm = (m) => {
 // Jam untuk isian <input type="time"> (wajib titik dua: 07:14).
 export const fmIn = (m) => fm(m).replace('.', ':');
 
-const jakarta = (now) => new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+// WIB selalu UTC+7 tanpa waktu musim panas, jadi cukup digeser. Hasilnya sama di perangkat dengan zona
+// waktu apa pun, dan tidak bergantung pada cara browser menulis atau membaca tanggal.
+const WIB = 420;
+const dayMs = (now) => (now.getTime() + WIB * 6e4) % 864e5;
 
-export const nowMin = (now = new Date()) => {
-  const d = jakarta(now);
-  return d.getHours() * 60 + d.getMinutes();
-};
-
-export function nowF(now = new Date()) {
-  const d = jakarta(now);
-  return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
-}
+export const nowMin = (now = new Date()) => Math.floor(dayMs(now) / 6e4);
+export const nowF = (now = new Date()) => Math.floor(dayMs(now) / 1e3) / 60;
 
 export const dm = (m) =>
   m > 59 ? ((m / 60) | 0) + ' jam' + (m % 60 ? ' ' + (m % 60) + ' menit' : '') : m + ' menit';
@@ -53,13 +49,8 @@ export const HOLIDAYS = {
 };
 
 // Tanggal hari operasi (YYYY-MM-DD, WIB): sebelum 03.00 masih ikut hari sebelumnya.
-export function opDate(now = new Date()) {
-  const d = jakarta(now);
-  if (d.getHours() * 60 + d.getMinutes() < DAY_CUT) d.setDate(d.getDate() - 1);
-  return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
-    .map((x, i) => (i ? String(x).padStart(2, '0') : x))
-    .join('-');
-}
+export const opDate = (now = new Date()) =>
+  new Date(now.getTime() + (WIB - DAY_CUT) * 6e4).toISOString().slice(0, 10);
 
 // Hitungan tanggal YYYY-MM-DD memakai UTC agar tidak bergeser oleh zona waktu perangkat.
 export const isIso = (s) =>

@@ -114,6 +114,7 @@ const dayUi = () => {
   dateErr('');
   $('dt').min = opDate();
   $('dt').max = DMAX;
+  $('dt').defaultValue = opDate(); // tujuan tombol "Reset" di pemilih tanggal iPhone
   if (document.activeElement != $('dt')) $('dt').value = v;
   const auto = autoDay();
   const why = reasonOf(v);

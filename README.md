@@ -6,7 +6,7 @@ Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** ber
 
 Fitur:
 
-- **Cari Jadwal** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, atau 4 kali dari ujung Lin Bandara, Merak, dan Walahar; minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan rute awal Bekasi–Manggarai (atau pencarian terakhir). Rute tidak ditulis di alamat; tautan lama (`#r=BKS-THB`) tetap bisa dibuka, lalu alamatnya dibersihkan. KA Bandara (tiketnya berbeda) hanya ditawarkan untuk rute bandara atau bila menjadi satu-satunya KA langsung, mis. Sudirman Baru–Bogor. Saringan "Semua Rute / Langsung / Pindah KA" hanya muncul bila rute itu punya keduanya.
+- **Cari Jadwal** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, atau 4 kali dari ujung Lin Bandara, Merak, dan Walahar serta untuk pasangan yang tidak terjangkau dengan 2 kali pindah, mis. Lin Tangerang ke JIS; minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan rute awal Bekasi–Manggarai (atau pencarian terakhir). Rute tidak ditulis di alamat; tautan lama (`#r=BKS-THB`) tetap bisa dibuka, lalu alamatnya dibersihkan. KA Bandara (tiketnya berbeda) hanya ditawarkan untuk rute bandara atau bila menjadi satu-satunya KA langsung, mis. Sudirman Baru–Bogor. Saringan "Semua Rute / Langsung / Pindah KA" hanya muncul bila rute itu punya keduanya.
 - **KA berikutnya di layar awal**: sebelum mencari, tiga KA berikutnya untuk rute yang tertera sudah tampil; ketuk untuk melihat semua jadwal.
 - **Stasiun terdekat**: di pemilih stasiun, jarak lurus dari lokasi pengguna (`core/jarak.js`, koordinat dari `geo.json`).
 - **Rute favorit**: bintang di atas hasil menyimpan rute di perangkat (localStorage `jkrl_rute`, tanpa server); satu ketukan mencari KA dari sekarang, dengan tombol arah pulang.
@@ -23,8 +23,8 @@ Fitur:
 - **Per Stasiun**: "Berangkat terdekat" (papan keberangkatan langsung per lin dan arah) dan "Jadwal seharian" (dibuka dari KA berikutnya, dengan lompatan per jam).
 - **Peta**: jalur rel dan stasiun di atas OpenStreetMap, dengan rangkaian KRL tampak atas (8 sampai 12 kereta menurut lin, diatur di `src/js/core/rangkaian.js`) yang bergerak menurut jadwal (bukan GPS) dan saringan per lin.
 - **Tampilan**: selalu terang, biru sebagai warna aplikasi, warna lin untuk informasi. Aturannya ada di `docs/panduan-merek.md`. Ikon layanan bercincin: B, C, R, T, TP, A, LM, LW, M, S, BK, CB.
-- **Daftar Lin**: jumlah KA, KA pertama/terakhir per arah, daftar stasiun termasuk cabang.
-- **Jenis hari**: KA di daftar `weekdayOnly` (bertanda "Hanya Hari Kerja") tidak beroperasi pada Sabtu, Minggu, dan Libur Nasional. Dipilih otomatis dari tanggal, termasuk libur nasional (daftar `HOLIDAYS` di `src/js/core/time.js`, dari SKB 3 Menteri 2026 dan 2027; cuti bersama tetap hari kerja). Perbarui daftar itu setiap SKB baru terbit.
+- **Daftar Lin**: jumlah KA, KA pertama/terakhir per arah, daftar stasiun termasuk cabang. Pilihan jenis harinya hanya berlaku di layar itu; Per Stasiun dan Peta selalu memakai jadwal hari ini.
+- **Jenis hari**: KA di daftar `weekdayOnly` (bertanda "Hanya Hari Kerja") tidak beroperasi pada Sabtu, Minggu, dan Libur Nasional. Dipilih otomatis dari tanggal, termasuk libur nasional (daftar `HOLIDAYS` di `src/js/core/time.js`, dari SKB 3 Menteri 2026 dan 2027; cuti bersama tetap hari kerja). Perbarui daftar itu setiap SKB baru terbit. Waktu dihitung sebagai UTC+7 tetap, jadi tidak terpengaruh zona waktu perangkat.
 - Full Racket dan KA yang berganti nomor (mis. 2115 → 5776 di Duri) ditampilkan sebagai satu perjalanan "tetap di kereta".
 
 ## Deploy

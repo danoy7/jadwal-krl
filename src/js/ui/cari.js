@@ -63,8 +63,9 @@ const plus2 = () => {
 let AUTO = true;
 function syncNow() {
   const m = nowMin();
-  t1.value = fmIn(m);
-  t2.value = fmIn(m + SPAN);
+  // defaultValue: tujuan tombol "Reset" di pemilih waktu iPhone.
+  t1.value = t1.defaultValue = fmIn(m);
+  t2.value = t2.defaultValue = fmIn(m + SPAN);
 }
 [t1, t2].forEach((x) => x.addEventListener('input', () => (AUTO = false)));
 t1.addEventListener('input', plus2);
@@ -420,7 +421,7 @@ function upcoming(a, b, n, max = 3) {
     if (j.legs.length > 1) R.push({ x: j.dep, y: j.arr, jn: j });
     else if (!all.some((z) => z.x == j.dep)) R.push({ x: j.dep, y: j.arr, t: j.legs[0].t });
   R.sort((p, q) => p.x - q.x || p.y - q.y);
-  const z = R.at(-1);
+  const z = R[R.length - 1];
   if (z && z.x >= endOf(a, b, all).x && !late.some((j) => j.dep > z.x))
     z.badge = ['lo', 'KA Terakhir'];
   return R.slice(0, max);
@@ -479,6 +480,10 @@ function saveRoute() {
 
 function go() {
   clearTimeout(RERUN);
+  // Waktu yang dikosongkan (tombol Hapus di pemilih waktu Android) diisi lagi, bukan dibaca pukul 00.00.
+  if (!$('tma').hidden) setMode('a');
+  else if (AUTO || !t1.value) syncNow();
+  else if (!t2.value) plus2();
   if (dawnDate() && LZ) return;
   const a = ca(),
     b = cb(),
@@ -492,7 +497,6 @@ function go() {
     return;
   }
   const AR = !!t3.value;
-  if (AUTO && !AR) syncNow();
   const T3 = AR ? opMin(mn(t3.value.replace(':', ''))) : 0;
   let [lo, hi] = windowMin();
   let clip = false;
@@ -528,7 +532,7 @@ function go() {
   ];
   const direct1 = all.filter((z) => (AR ? z.y <= T3 && z.y >= T3 - SPAN : z.x >= lo && z.x <= hi));
   const semua = AR
-    ? jr(T3 - (far.legs ? 600 : 240), T3, far).filter((x) => x.arr <= T3)
+    ? jr(T3 - 600, T3, far).filter((x) => x.arr <= T3)
     : jr(lo, hi, { keepDominated: true, ...far });
   const pindah = semua.filter((x) => x.legs.length > 1);
   // Saringan hanya muncul bila pada waktu ini memang ada KA langsung dan juga rute dengan pindah KA.
@@ -735,6 +739,7 @@ function refreshStale() {
 function jumpTo(x) {
   if (x.dataset.at) {
     if (x.dataset.date) setDate(x.dataset.date);
+    GESER = false; // tanggalnya kini pilihan pengguna: KA lewat tengah malam tetap pada tanggal itu
     setMode('d');
     AUTO = false;
     t1.value = fmIn(+x.dataset.at);

@@ -1,4 +1,6 @@
 // Pencocokan nama stasiun yang memaafkan salah ketik ringan dan mengenali singkatan umum.
+import { own } from './escape.js';
+
 export const norm = (s) =>
   s
     .toLowerCase()
@@ -28,7 +30,7 @@ export const expand = (q) =>
   q
     .toLowerCase()
     .split(/[^a-z0-9]+/)
-    .map((w) => (Object.hasOwn(SHORT, w) ? SHORT[w] : w))
+    .map((w) => (own(SHORT, w) ? SHORT[w] : w))
     .join('');
 
 // Jumlah huruf yang salah bila q dianggap awalan s (huruf hilang, lebih, tertukar, atau keliru).
@@ -59,7 +61,7 @@ export function matchName(query, name) {
   const n = norm(name);
   const qs = [...new Set([norm(query), expand(query)])].filter(Boolean);
   if (!qs.length) return norm(query) ? Infinity : 0;
-  const also = Object.hasOwn(ALIAS, name) ? ALIAS[name] : [];
+  const also = own(ALIAS, name) ? ALIAS[name] : [];
   if (qs.some((q) => n.includes(q) || (q.length > 2 && also.some((x) => x.startsWith(q)))))
     return 0;
   const words = name.split(/[^A-Za-z0-9]+/).filter(Boolean);

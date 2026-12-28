@@ -6,3 +6,5 @@ export function esc(v) {
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' })[c],
   );
 }
+// Milik objek itu sendiri, bukan warisan prototipe. (Object.hasOwn belum ada di Safari sebelum 15.4.)
+export const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

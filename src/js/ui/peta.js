@@ -94,7 +94,9 @@ function mapReady() {
   MWAIT.catch(() => {
     clearTimeout(slow);
     MWAIT = null;
-    $('mpm').innerHTML = 'Peta belum bisa dimuat. <button type="button">Coba Lagi</button>';
+    // Tab lama setelah versi baru terbit: berkas petanya sudah tidak ada, hanya muat ulang yang menolong.
+    $('mpm').innerHTML =
+      'Peta belum bisa dimuat. Coba lagi atau muat ulang halaman ini.<br><button type="button">Coba Lagi</button>';
     $('mpm').querySelector('button').onclick = mapUpd;
   });
   return MWAIT;
@@ -396,6 +398,7 @@ function mapInfo(no, P) {
   if (p) {
     const t = p.t;
     const s = t.st.filter((z) => z[1] != null);
+    const end = s[s.length - 1];
     const nx = p.next;
     // Stasiun berikutnya disebut sekali; tujuan akhir ada di judul, jadi di sini cukup jam tibanya.
     const go = `<b>${esc(N[nx[0]])}</b>, tiba <b>${fm(nx[1])}</b>`;
@@ -403,7 +406,7 @@ function mapInfo(no, P) {
       (p.at
         ? `Berhenti di <b>${esc(N[p.at])}</b> · berikutnya ${go}`
         : `Dari <b>${esc(N[p.a])}</b> menuju ${go}`) +
-      (nx[0] == s.at(-1)[0] ? '' : ` · tujuan akhir <b>${fm(s.at(-1)[1])}</b>`);
+      (nx[0] == end[0] ? '' : ` · tujuan akhir <b>${fm(end[1])}</b>`);
     h = `<div class="mic" style="--lc:${lc(t.line)}"><div class="mih">${ico(t.line, 'sm')}<b>KA ${esc(t.no)}</b><span>${esc(N[s[0][0]])} → ${esc(dst(t))}</span>${close}</div>
 <div class="mib">${way}</div>${tags(t)}</div>`;
   }

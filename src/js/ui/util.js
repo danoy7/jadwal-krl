@@ -49,8 +49,8 @@ const autoDay = () => typeOf(viewDate());
 const isToday = () => !VDATE && DAY == dayType();
 // KLB hanya tampil bila jenis harinya sesuai dengan tanggal yang dilihat.
 const evDate = () => (DAY == autoDay() ? viewDate() : '');
-// Papan keberangkatan dan peta selalu tentang saat ini, walau pencarian memakai tanggal lain.
-const nowTrips = () => (VDATE ? forDay(T, dayType(), opDate()) : TK);
+// Papan keberangkatan dan peta selalu tentang saat ini, walau pencarian memakai tanggal atau jenis hari lain.
+const nowTrips = () => (isToday() ? TK : forDay(T, dayType(), opDate()));
 let TK = forDay(T, DAY, evDate());
 let TCK = forDay(TC, DAY, evDate());
 // Lin bertiket khusus (KA Bandara) hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu;
@@ -71,9 +71,19 @@ function netOf(a, b, av = detour(a, b)) {
   return NETS.get(key);
 }
 // Dari ujung Lin Merak, Lin Walahar, dan Lin Bandara sebagian stasiun butuh lebih dari 3 KA. Terbanyak 5: ke JIS,
-// yang hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu.
-const legsFor = (a, b) =>
-  [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].extra) ? { legs: 5 } : {};
+// yang hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu. Ke sana dari Lin Tangerang
+// dan Lin Rangkasbitung pun perlu 4 KA, jadi batasnya juga dinaikkan bila dengan 3 KA tidak ada rute.
+const FARS = new Map();
+function legsFor(a, b) {
+  const k = a + b;
+  if (!FARS.has(k))
+    FARS.set(
+      k,
+      [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].extra) ||
+        !lastJourney(netOf(a, b), a, b),
+    );
+  return FARS.get(k) ? { legs: 5 } : {};
+}
 // KA sesudah semua pilihan lain habis, untuk rute yang menghindari salah satu cabang.
 const LAST = new Map();
 function lateOf(a, b, Z) {
@@ -87,7 +97,7 @@ const ENDS = new Map();
 function endOf(a, b, direct1) {
   const k = a + b;
   if (!ENDS.has(k)) {
-    const z = direct1.at(-1);
+    const z = direct1[direct1.length - 1];
     const j = lastJourney(netOf(a, b), a, b, legsFor(a, b));
     const last = j && (!z || j.dep > z.x) ? { x: j.dep, y: j.arr, n: j.legs.length } : null;
     ENDS.set(k, last || (z ? { x: z.x, y: z.y, n: 1 } : null));
@@ -103,6 +113,7 @@ function setDay(d) {
   NETS.clear();
   LAST.clear();
   ENDS.clear();
+  FARS.clear();
   DAYCB.forEach((f) => f());
 }
 function setDate(iso, geser = false) {
@@ -119,7 +130,7 @@ const dateTxt = (iso) => `${weekday(iso)}, ${fdate(iso)}`;
 const dateShort = (iso) => dateTxt(iso).replace(/ \d{4}$/, '');
 
 // Kode stasiun yang sah (milik sendiri, bukan warisan prototipe seperti "__proto__").
-const isSt = (c) => typeof c === 'string' && Object.hasOwn(STL, c);
+const isSt = (c) => typeof c === 'string' && own(STL, c);
 const lc = (k) => LINES[k].color;
 // Ikon layanan: lingkaran bercincin warna dengan huruf (B, C, R, T, TP, A, M, S, BK, CB).
 const icoRaw = (txt, color, title, cls = '') =>
