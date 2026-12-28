@@ -485,7 +485,7 @@ await check(
     await p5.fill('#t2', '08:16');
     await p5.click('#go');
     await p5.waitForSelector('#o details.r');
-    assert.equal(await p5.locator('#g [data-v="1"]').isDisabled(), true);
+    assert.equal(await p5.isVisible('#g'), false, 'tidak ada pilihan, tidak ada saringan');
     await p5.locator('#o details.r').first().locator(':scope > summary').click();
     await p5.waitForTimeout(200);
     assert.equal(await p5.locator('#o details[open] li.lw').count(), 0, 'tidak ada stasiun pudar');
@@ -1042,7 +1042,8 @@ await check('layar awal ringkas: tombol Lihat Jadwal terlihat tanpa menggulir', 
   });
   assert.notEqual(warna[0], warna[1], 'tulisan tombol utama harus terbaca');
   await p.click('#go');
-  assert.equal(await p.isVisible('#g'), true);
+  await p.waitForSelector('#o > details.r');
+  assert.equal(await p.isVisible('#g'), false, 'Bekasi-Sudirman hanya punya KA langsung');
   // Menu Bantuan: bagian dilipat, yang pertama terbuka
   await p.locator('#vc [data-go="vh"]').click();
   assert.equal(await p.locator('.bts').count(), 5);
@@ -1506,7 +1507,7 @@ await check(
 );
 
 await check(
-  'Lin Bandara: ditemukan dengan sebutan umum, hanya ditawarkan untuk bandara',
+  'Lin Bandara: ditemukan dengan sebutan umum, ditawarkan untuk bandara atau bila satu-satunya KA langsung',
   async () => {
     const p = await fresh('13:30:00', '2026-12-28');
     await p.click('#b');
@@ -1519,6 +1520,24 @@ await check(
     await p.goto(server.url + '#r=MRI-DU');
     await p.waitForSelector('#o details.r');
     assert.doesNotMatch(await p.textContent('#o'), /KA 8\d\d\/8\d\d/);
+    // Sudirman Baru-Bogor: KA Bandara satu-satunya yang langsung, tampil bersama rute KRL
+    await p.clock.setFixedTime(at('18:34:00', '2026-12-28'));
+    await p.goto(server.url + '#r=SUDB-BOO');
+    await p.reload();
+    await p.waitForSelector('#o > details.r');
+    const ka = p.locator('#o > details.r', { hasText: 'KA 899/900' });
+    assert.match(await ka.textContent(), /18\.38[\s\S]*19\.46[\s\S]*Memakai tiket KA Bandara/);
+    assert.ok((await p.locator('#o > details.j').count()) > 1, 'rute KRL tetap tampil');
+    assert.equal(await p.locator('#o .kb', { hasText: 'KA Terakhir' }).count(), 0);
+    await p.click('#g [data-v="1"]');
+    assert.equal(await p.locator('#o > details.r').count(), 1);
+    // Pindah ke rute tanpa pilihan: saringan hilang dan kembali ke semua rute
+    for (const x of ['BKS-BOO', 'MRI-BOO']) {
+      await p.goto(server.url + '#r=' + x);
+      await p.reload();
+      await p.waitForSelector('#o > details.r');
+      assert.equal(await p.isVisible('#g'), false, x);
+    }
     await p.context().close();
   },
 );

@@ -7,6 +7,7 @@ let MGEO = null; // { stations: { kode: [lintang, bujur] }, tracks: { 'A-B': [[l
 let MWAIT = null; // janji pemuatan peta, dipakai bersama
 const MLN = []; // garis rel: { line, el }
 const MTRN = new Map(); // nomor KA -> penanda KA
+const MOWN = LK.filter((k) => LINES[k].extra); // lin di luar KRL: tempat transitnya diberi ikon
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 // Stasiun yang namanya tetap tampil saat peta diperkecil.
@@ -148,7 +149,7 @@ function drawMap() {
   }
   for (const [c, at] of Object.entries(MGEO.stations)) {
     const on = STL[c] || [];
-    const air = on.length > 1 && on.includes('A') ? ico('A', 'xs') : '';
+    const own = on.length > 1 ? on.filter((k) => MOWN.includes(k)).map((k) => ico(k, 'xs')) : [];
     const open = on.length
       ? () => {
           showStation(c);
@@ -167,7 +168,7 @@ function drawMap() {
     const name = L.marker(at, {
       icon: L.divIcon({
         className: `ml${BOLD.has(c) ? ' bd' : ''}${FARL.has(c) ? ' mj' : ''} ${LBL[c] || ''}${on.length ? '' : ' fd'}`,
-        html: `<span>${esc(N[c])}${air}</span>`,
+        html: `<span>${esc(N[c])}${own.join('')}</span>`,
         iconSize: [0, 0],
       }),
       keyboard: false,
@@ -233,7 +234,9 @@ $('mlg').innerHTML =
   `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st"/></svg>Stasiun</span>` +
   `<span class="k-tr">${krlSvg}KA berjalan (ukuran ilustrasi)</span>` +
   `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st fd"/></svg>Pudar: tidak dilayani</span>` +
-  `<span>${ico('A', 'xs')}Transit Lin Bandara</span>`;
+  `<span>${MOWN.map((k) => ico(k, 'xs')).join('')}Transit Lin ${MOWN.map((k) => LINES[k].short)
+    .join(', ')
+    .replace(/,( \w+)$/, ', dan$1')}</span>`;
 
 async function mapUpd() {
   if ($('vp').hidden) return;
