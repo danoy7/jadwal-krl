@@ -98,7 +98,7 @@ export function earliest(net, a, b, t0, { mt = MIN_TRANSFER, maxLegs = 3 } = {})
 
 // Pilih jumlah KA paling sedikit yang tibanya tidak lebih dari `slack` menit dari yang tercepat.
 export function bestJourney(net, a, b, t0, opt = {}, slack = 10) {
-  const r = [1, 2, 3].map((k) => earliest(net, a, b, t0, { ...opt, maxLegs: k }));
+  const r = (opt.legs || [1, 2, 3]).map((k) => earliest(net, a, b, t0, { ...opt, maxLegs: k }));
   const ok = r.filter(Boolean);
   if (!ok.length) return null;
   const fast = Math.min(...ok.map((j) => j.arr));

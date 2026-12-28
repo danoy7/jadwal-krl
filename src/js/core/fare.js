@@ -1,5 +1,5 @@
 // Perkiraan jarak antarstasiun (km, rute terpendek di jaringan) dan tarif.
-import { KM } from './data.js';
+import { KM, LINES } from './data.js';
 
 const G = new Map();
 for (const [a, b, d] of KM) {
@@ -38,5 +38,27 @@ export function dist(a, b) {
 
 // Rp3.000 untuk 25 km pertama, +Rp1.000 tiap 10 km berikutnya.
 export const fare = (d) => (d <= 25 ? 3000 : 3000 + 1000 * Math.ceil((d - 25) / 10));
+
+// Tarif satu perjalanan; legs: [{ line, a, b }]. Lin dengan `fare` memakai tiket sendiri: angka = tarif
+// tetap, 0 = tarif khusus yang tidak dihitung di sini. Ruas KRL yang berurutan dihitung satu kali jalan.
+export function tripFare(legs) {
+  let sum = 0;
+  const own = []; // lin bertiket sendiri
+  let from = null;
+  legs.forEach((l, n) => {
+    const f = LINES[l.line].fare;
+    if (f !== undefined) {
+      sum += f;
+      own.push(l.line);
+      return;
+    }
+    from ??= l.a;
+    const nx = legs[n + 1];
+    if (nx && LINES[nx.line].fare === undefined) return;
+    sum += fare(dist(from, l.b));
+    from = null;
+  });
+  return { sum, own, unknown: own.filter((k) => !LINES[k].fare) };
+}
 
 export const rp = (n) => 'Rp' + n.toLocaleString('id-ID');

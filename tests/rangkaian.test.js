@@ -29,7 +29,15 @@ test('jumlah kereta mengikuti lin, tetap untuk tiap nomor KA, dan semua variasin
     Object.entries(used).map(([k, v]) => [k, [...v].sort((a, b) => a - b)]),
   );
   assert.deepEqual(sorted, CARS);
-  assert.deepEqual(CARS, { B: [8, 10, 12], K: [10, 12], R: [10], T: [8, 10], P: [8] });
+  assert.deepEqual(CARS, {
+    B: [8, 10, 12],
+    K: [10, 12],
+    R: [10],
+    T: [8, 10],
+    P: [8],
+    A: [6],
+    L: [8],
+  });
   assert.equal(carCount('B', '1207F'), carCount('B', '1207F'));
   const t = K.find((x) => x.line == 'P');
   const [p] = positions([t], t.st[0][1] + 1, DWELL);

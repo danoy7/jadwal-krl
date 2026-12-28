@@ -5,7 +5,7 @@ import kode from '../../data/kode.json' with { type: 'json' };
 
 export const INFO = jadwal.updated; // tanggal versi berkas jadwal
 export const EFF = jadwal.effective || ''; // tanggal Gapeka mulai berlaku
-export const LINES = jadwal.lines; // kode lintas -> { name, short, color, route }
+export const LINES = jadwal.lines; // kode lintas -> { name, short, color, route, fare?, only? }
 export const LK = Object.keys(jadwal.lines); // urutan lintas
 export const N = jadwal.stations; // kode stasiun -> nama
 export const PAT = jadwal.patterns; // pola lintasan: urutan stasiun per lintas dan arah
@@ -16,7 +16,7 @@ export const WD = jadwal.weekdayOnly; // KA yang batal Sabtu/Minggu/Libur Nasion
 export const NT = jadwal.notes; // catatan khusus per KA
 export const EV = jadwal.events || []; // kereta luar biasa (KLB): hanya beroperasi pada tanggal tertentu
 export const ROWS = jadwal.rows; // baris Gapeka mentah
-export const LNM = transit.lines; // moda lain (MRT, LRT, KA Bandara)
+export const LNM = transit.lines; // moda lain (MRT, LRT)
 export const TRN = transit.stations; // moda lain per stasiun
 export const HIDEL = transit.hideLineIcon || {}; // ikon lin yang disembunyikan per stasiun
 export const MCODE = kode.codes; // kode -> { lintas: 'B9' } nomor stasiun peta resmi

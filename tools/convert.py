@@ -1,7 +1,8 @@
 """Ubah hasil ekstraksi PDF (raw.json) menjadi src/data/jadwal.json aplikasi.
 
 Pemakaian: python3 -I convert.py raw.json jadwal.json [jadwal-lama.json]
-Lin yang tabelnya tidak ada di PDF diambil dari jadwal-lama.json.
+Lin yang tabelnya tidak ada di PDF diambil dari jadwal-lama.json. Lin Bandara dan Lin Merak
+ditambahkan sesudahnya dengan tools/lin-tambahan.py.
 """
 import json
 import re
@@ -215,10 +216,10 @@ def main(src, dst, old=None):
     if prev:
         have = {t["line"] for t in trips}
         for k, p in prev["patterns"].items():
-            if p["line"] not in have:
+            if p["line"] in LINES and p["line"] not in have:
                 patterns[k] = p
                 used.update(p["st"])
-        keep = [r for r in prev["rows"] if prev["patterns"][r.split()[1]]["line"] not in have]
+        keep = [r for r in prev["rows"] if prev["patterns"][r.split()[1]]["line"] in set(LINES) - have]
         print("dari berkas lama:", len(keep), "KA", sorted(set(LINES) - have))
         rows += keep
         kept = {r.split()[0] for r in keep}

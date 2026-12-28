@@ -47,13 +47,21 @@ export function prefixDist(q, s) {
   return Math.min(...p);
 }
 
+// Sebutan lain yang umum dipakai penumpang.
+const ALIAS = {
+  'Bandara Soekarno-Hatta': ['soetta', 'cgk', 'cengkareng', 'airport', 'basoetta'],
+  'Sudirman Baru': ['bnicity'],
+};
+
 // 0 = memuat kata kunci, 1 atau 2 = jumlah salah ketik, Infinity = tidak cocok.
 // Kurang dari 4 huruf harus tepat; mulai 8 huruf boleh salah dua.
 export function matchName(query, name) {
   const n = norm(name);
   const qs = [...new Set([norm(query), expand(query)])].filter(Boolean);
   if (!qs.length) return norm(query) ? Infinity : 0;
-  if (qs.some((q) => n.includes(q))) return 0;
+  const also = Object.hasOwn(ALIAS, name) ? ALIAS[name] : [];
+  if (qs.some((q) => n.includes(q) || (q.length > 2 && also.some((x) => x.startsWith(q)))))
+    return 0;
   const words = name.split(/[^A-Za-z0-9]+/).filter(Boolean);
   let best = Infinity;
   for (const q of qs) {

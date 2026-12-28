@@ -50,7 +50,7 @@ function stopsAfter(no) {
   const end = t.st.length - 1;
   const li = t.st.slice(i).map(([c, m], k) => {
     const n = i + k;
-    if (m == null && !STL[c]) return ''; // Gambir selalu dilewati
+    if (m == null && !serves(t.line, c)) return ''; // selalu dilewati, mis. Gambir
     const cls = `in${n == i ? ' e o' : n == end ? ' e x' : ''}${m == null ? ' ls' : ''}`;
     const note =
       m == null

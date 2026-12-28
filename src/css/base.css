@@ -319,7 +319,7 @@ main.booting > :not(#boot) {
 .sel b {
   font-size: min(var(--f-xl), 8vw);
   font-weight: 500;
-  padding: 4px 0;
+  margin: 4px 0; /* bukan padding: baris ketiga akan mengintip di sana */
   overflow: hidden;
   overflow-wrap: anywhere;
   text-overflow: ellipsis;

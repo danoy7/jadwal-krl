@@ -10,7 +10,7 @@ const html = readFileSync(dist('index.html'), 'utf8');
 
 test('index.html: kerangka kecil, tanpa penanda tersisa, merujuk aset berhash yang ada', () => {
   assert.ok(!html.includes('{{'));
-  assert.ok(r.html < 18_000, `kerangka ${r.html} byte`); // isi Bantuan ikut di HTML
+  assert.ok(r.html < 19_000, `kerangka ${r.html} byte`); // isi Bantuan ikut di HTML
   for (const id of [
     'vc',
     'vs',
@@ -51,7 +51,7 @@ test('data jadwal dipisah: tidak tertanam di JavaScript, dirujuk lewat version.j
   const ver = JSON.parse(readFileSync(dist('data/version.json'), 'utf8'));
   assert.match(ver.file, /^jadwal\.[0-9a-f]{8}\.json$/);
   const data = JSON.parse(readFileSync(dist('data/' + ver.file), 'utf8'));
-  assert.equal(data.rows.length, 1186);
+  assert.equal(data.rows.length, 1270);
   assert.ok(readFileSync(dist('data/version.json')).length < 130);
 });
 
