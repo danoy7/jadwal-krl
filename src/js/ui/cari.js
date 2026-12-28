@@ -305,6 +305,9 @@ function legBody(t, i, j, withPre, next) {
   return h;
 }
 
+// KA yang memutar tetapi menjadi satu-satunya pilihan pada larut malam (lihat lastResort).
+const altNote = (z) => (z.alt ? `<span class="lsw">Memutar lewat ${z.alt}</span>` : '');
+
 function directCard(z) {
   const t = z.t;
   const lines = legLines(t);
@@ -312,7 +315,7 @@ function directCard(z) {
     z.badge && z.badge[0] == 'lo' ? ' last' : z.badge && z.badge[1] == 'KA Pertama' ? ' first' : '';
   const no = t.legs ? t.legs.map((x) => x.no).join(' → ') : t.no;
   const info = `${lines.map((k) => ico(k, 'sm')).join('')}<span><b>KA ${esc(no)}</b>${t.legs ? ' · arah' : '<span class="sr"> tujuan</span> →'} ${esc(signDst(t))}</span>`;
-  return `<details class="r${cls}${z.dom ? ' hid' : ''}" style="--lc:${lc(t.line)}" data-no="${esc(t.no)}"><summary>${times(z.x, z.y, z.fast)}${infoRow(info, z)}${z.dom ? tip(z.dom, z.y) : ''}${lsWarn(t, z.i, z.j)}</summary>
+  return `<details class="r${cls}${z.dom ? ' hid' : ''}" style="--lc:${lc(t.line)}" data-no="${esc(t.no)}"><summary>${times(z.x, z.y, z.fast)}${infoRow(info, z)}${z.dom ? tip(z.dom, z.y) : ''}${lsWarn(t, z.i, z.j)}${altNote(z)}</summary>
 ${tags(t)}${legBody(t, z.i, z.j, true)}</details>`;
 }
 
@@ -332,7 +335,7 @@ function journeyCard(j) {
     })
     .join('');
   const info = `<span class="kch">${chain}</span><span class="kwt"><span class="sr">${j.legs.length - 1} kali pindah, </span>${IC.clock}${w.length > 1 ? 'Total tunggu' : 'Tunggu'} ${dm(w.reduce((s, x) => s + x, 0))}</span>`;
-  return `<details class="r j${j.dom ? ' hid' : ''}" style="--lc:${lc(j.legs[0].t.line)}"><summary>${times(j.dep, j.arr, j.fast)}${infoRow(info, j)}${j.late || j.dom ? tip(j.late || j.dom, j.arr) : ''}</summary>${j.late ? `<div class="nila">${atBtn('Lihat Keberangkatan', j.late.dep)}</div>` : ''}${body}</details>`;
+  return `<details class="r j${j.dom ? ' hid' : ''}" style="--lc:${lc(j.legs[0].t.line)}"><summary>${times(j.dep, j.arr, j.fast)}${infoRow(info, j)}${j.late || j.dom ? tip(j.late || j.dom, j.arr) : ''}${altNote(j)}</summary>${j.late ? `<div class="nila">${atBtn('Lihat Keberangkatan', j.late.dep)}</div>` : ''}${body}</details>`;
 }
 
 // Ikon petir (waktu tempuh paling singkat) bila durasi berbeda-beda.
@@ -393,6 +396,18 @@ function go() {
   const net = netOf(a, b);
   const far = legsFor(a, b);
   const all = markSlower(direct(a, b, TK.filter(ok), TCK.filter(ok)));
+  // Pilihan terakhir larut malam; dicari di siang hari, KA ini tidak disebut.
+  const alt = detour(a, b).has('MRI') ? N.MRI : N.PSE;
+  const LT = lateOf(a, b, all)
+    .filter((j) => j.after <= (AR ? T3 : hi))
+    .map((j, n, l) => ({ ...j, alt: alt + (n == l.length - 1 ? ': pilihan terakhir' : '') }));
+  for (const j of LT)
+    if (j.legs.length == 1) all.push({ ...j.legs[0], x: j.dep, y: j.arr, alt: j.alt });
+  // Rute pindah KA dalam rentang m-n, termasuk pilihan terakhir.
+  const jr = (m, n, opt) => [
+    ...journeys(net, a, b, m, n, opt),
+    ...LT.filter((j) => j.legs.length > 1 && j.dep >= m && j.dep <= n),
+  ];
   const gb = document.querySelector('#g [data-v="1"]');
   gb.disabled = !all.length;
   gb.title = all.length ? '' : 'Tidak ada KA langsung untuk rute ini';
@@ -401,10 +416,10 @@ function go() {
     if (AR) R = all.filter((z) => z.y <= T3 && z.y >= T3 - SPAN).sort((p, q) => q.y - p.y);
     else R = all.filter((z) => z.x >= lo && z.x <= hi);
   }
-  // KA yang memutar lewat Pasar Senen tidak ditawarkan; gantinya rute pindah KA yang tiba lebih cepat
+  // KA yang memutar lewat cabang lain (lihat detour) tidak ditawarkan; gantinya rute pindah KA yang tiba lebih cepat
   // daripada menunggu KA langsung berikutnya (mis. dari Cikarang, pindah di Bekasi).
   if (GV == '' && R.length && detour(a, b).size) {
-    const X = journeys(net, a, b, AR ? T3 - 240 : lo, AR ? T3 : hi, far)
+    const X = jr(AR ? T3 - 240 : lo, AR ? T3 : hi, far)
       .filter((j) => j.legs.length > 1 && (!AR || (j.arr <= T3 && j.arr >= T3 - SPAN)))
       .map((j) => ({ x: j.dep, y: j.arr, jn: j }));
     R = [...R, ...X].sort((p, q) => (AR ? q.y - p.y : p.x - q.x || p.y - q.y));
@@ -412,11 +427,11 @@ function go() {
   let J = [];
   if (GV == '2' || (GV == '' && !R.length)) {
     J = AR
-      ? journeys(net, a, b, T3 - (far.legs ? 600 : 240), T3, far)
+      ? jr(T3 - (far.legs ? 600 : 240), T3, far)
           .filter((x) => x.arr <= T3)
           .slice(-5)
           .reverse()
-      : journeys(net, a, b, lo, hi, { keepDominated: true, ...far }).slice(0, 10);
+      : jr(lo, hi, { keepDominated: true, ...far }).slice(0, 10);
     if (GV == '2') J = J.filter((x) => x.legs.length > 1);
     if (!AR)
       for (const j of J)
@@ -439,7 +454,7 @@ function go() {
     R.forEach((r) => {
       if (r.badge) return;
       if (r === f) r.badge = ['', 'KA Pertama'];
-      if (r === l) r.badge = ['lo', 'KA Terakhir'];
+      if (r === l && !LT.some((j) => j.dep > l.x)) r.badge = ['lo', 'KA Terakhir'];
     });
     S.textContent = AR
       ? `${R.length} jadwal · tiba sebelum pukul ${fm(T3)}, dari yang paling dekat`
@@ -479,7 +494,12 @@ function go() {
     );
     o.innerHTML = listHead + cards.join('');
   } else {
-    const deps = AR ? [] : departuresOf(a, b, all, net);
+    const deps = AR
+      ? []
+      : [
+          ...departuresOf(a, b, all, net),
+          ...LT.filter((j) => (GV == '1' ? 0 : GV != '2' || j.legs.length > 1)),
+        ];
     const nx = deps.find((x) => x.dep > hi);
     const ed = nx || !deps.length ? {} : nextFirst(a, b);
     const last = deps.length ? deps[deps.length - 1].dep : null;

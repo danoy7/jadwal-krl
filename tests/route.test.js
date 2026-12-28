@@ -11,6 +11,7 @@ import {
   revisit,
   latest,
   detour,
+  lastResort,
   MIN_TRANSFER,
 } from '../src/js/core/route.js';
 
@@ -148,7 +149,6 @@ test('tidak memutar lewat Pasar Senen untuk stasiun di cabang Manggarai', () => 
   assert.ok(J.some((j) => j.legs.length > 1 && j.legs[0].t.st.some((s) => s[0] == 'PSE')));
   // Rute lain tidak berubah
   for (const [a, b] of [
-    ['BKS', 'PSE'],
     ['BKS', 'KPB'],
     ['MRI', 'PSE'],
     ['BOO', 'KMO'],
@@ -156,4 +156,40 @@ test('tidak memutar lewat Pasar Senen untuk stasiun di cabang Manggarai', () => 
     ['THB', 'GST'],
   ])
     assert.equal(detour(a, b).size, 0, a + b);
+});
+
+test('tidak memutar lewat Manggarai antara Rajawali-Pondok Jati dan Jatinegara-Cikarang', () => {
+  const X = 'RJW KMO PSE GST KMT POK'.split(' ');
+  const Y = 'JNG KLD BUA KLDB CUK KRI BKS BKST TB CIT TLM CKR'.split(' ');
+  const mri = (l) => l.t.st.slice(l.i, l.j + 1).some((s) => s[0] == 'MRI');
+  const cut = network([...K, ...KC], detour('PSE', 'BKS'));
+  for (const [a, b] of X.flatMap((x) =>
+    Y.flatMap((y) => [
+      [x, y],
+      [y, x],
+    ]),
+  )) {
+    assert.ok(detour(a, b).has('MRI') && !detour(a, b).has('PSE'), a + b);
+    const Z = direct(a, b, K, KC);
+    // Dari Pasar Senen KRL hanya berhenti ke arah Kampung Bandan: harus pindah KA.
+    assert.ok(a == 'PSE' ? !Z.length : Z.length > 15, a + b);
+    assert.ok(!Z.some(mri), a + b);
+    const J = journeys(cut, a, b, h('06:00'), h('09:00'));
+    assert.ok(J.length && !J.some((j) => j.legs.some(mri)), a + b);
+  }
+});
+
+test('lastResort: KA memutar hanya sesudah semua pilihan lain habis', () => {
+  const late = (a, b) =>
+    lastResort(network([...K, ...KC], detour(a, b)), net, a, b, direct(a, b, K, KC));
+  const [j] = late('KMO', 'BKS');
+  assert.deepEqual([j.dep, j.arr, j.legs.length], [h('22:48'), h('23:55'), 1]);
+  const [c] = late('RJW', 'CKR'); // sambungannya di Kampung Bandan
+  assert.deepEqual([c.dep, c.arr, c.legs.length], [h('22:51'), h('24:42'), 2]);
+  // Sebaliknya ke Kampung Bandan: lewat Pasar Senen, sesudah KA biasa pukul 22.49
+  const M = late('MRI', 'KPB');
+  assert.deepEqual([M[0].after, M.at(-1).dep, M.at(-1).arr], [h('22:49'), h('23:52'), h('24:35')]);
+  assert.deepEqual(late('BKS', 'THB'), []);
+  assert.deepEqual(late('POK', 'BKS'), []); // masih ada KA biasa sampai akhir
+  assert.deepEqual(late('BKS', 'KMO'), []);
 });

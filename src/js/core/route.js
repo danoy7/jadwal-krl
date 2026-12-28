@@ -5,21 +5,25 @@
 import { PAT } from './data.js';
 
 // Lin Cikarang bercabang di Jatinegara: lewat Manggarai atau lewat Pasar Senen, lalu bertemu lagi di
-// Kampung Bandan. Untuk pasangan stasiun di cabang Manggarai, KA lewat Pasar Senen hanya memutar.
+// Kampung Bandan. Untuk pasangan stasiun di satu cabang, KA lewat cabang lainnya hanya memutar.
 const has = (p, ...c) => c.every((x, n) => p.st.indexOf(x) > (n ? p.st.indexOf(c[n - 1]) : -1));
 const VIA_MRI = Object.values(PAT).find((p) => has(p, 'JNG', 'MRI', 'THB', 'KPB')).st;
 const SENEN = (() => {
   const s = Object.values(PAT).find((p) => has(p, 'JNG', 'PSE', 'KPB')).st;
   return new Set(s.slice(s.indexOf('JNG') + 1, s.indexOf('KPB')));
 })();
+const MANGGARAI = new Set(VIA_MRI.slice(VIA_MRI.indexOf('JNG') + 1, VIA_MRI.indexOf('KPB')));
 const NONE = new Set();
 
 // Stasiun yang tidak boleh dilewati untuk rute a-b (dua arah): cabang Pasar Senen bila rutenya
 // di dalam Manggarai-Kampung Bandan, atau antara Cikarang-Jatinegara dan Manggarai-Tanah Abang.
-// Matraman, di antara Jatinegara dan Manggarai, mengikuti keduanya.
+// Matraman, di antara Jatinegara dan Manggarai, mengikuti keduanya. Sebaliknya, antara
+// Rajawali-Pondok Jati dan Jatinegara-Cikarang cabang Manggarai yang tidak boleh dilewati.
 export function detour(a, b) {
   const at = (c) => VIA_MRI.indexOf(c);
   const [x, y] = [at(a), at(b)].sort((p, q) => p - q);
+  const toJng = (c) => at(c) >= 0 && at(c) <= at('JNG');
+  if ((SENEN.has(a) && toJng(b)) || (SENEN.has(b) && toJng(a))) return MANGGARAI;
   if (x < 0) return NONE;
   const inner = x >= at('MRI');
   const across = x <= at('MTR') && y >= at('MTR') && y <= at('THB');
@@ -243,6 +247,15 @@ export function latest(net, a, b, j, opt = {}) {
     if (o && o.arr <= j.arr && o.legs.length <= j.legs.length) return o;
   }
   return null;
+}
+
+// Pilihan terakhir: rute memutar yang biasanya disembunyikan (detour), khusus yang berangkat sesudah
+// semua pilihan lain habis, agar penumpang larut malam tidak mengira sudah tidak ada KA.
+// `after`: berangkatnya pilihan biasa yang terakhir. Z: KA langsung; net: jaringan tanpa cabang yang dihindari; full: jaringan lengkap.
+export function lastResort(net, full, a, b, Z, opt = {}) {
+  const L = Math.max(...Z.map((z) => z.x), ...journeys(net, a, b, 0, 3000, opt).map((j) => j.dep));
+  if (!Number.isFinite(L)) return [];
+  return journeys(full, a, b, L + 1, 3000, opt).map((j) => ({ ...j, after: L }));
 }
 
 // Waktu tunggu di setiap perpindahan.
