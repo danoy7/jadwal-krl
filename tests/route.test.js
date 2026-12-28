@@ -10,6 +10,7 @@ import {
   waits,
   revisit,
   latest,
+  detour,
   MIN_TRANSFER,
 } from '../src/js/core/route.js';
 
@@ -45,7 +46,7 @@ test('direct: tidak ada KA langsung antarlintas yang tidak tersambung', () => {
 
 test('markSlower: KA langsung yang kalah menunjuk keberangkatan yang lebih baik', () => {
   const L = forDay(T, 'L');
-  const Z = markSlower(direct('BKS', 'THB', L, forDay(TC, 'L')));
+  const Z = markSlower(direct('BKS', 'THB', L, forDay(TC, 'L'), new Set()));
   const slow = Z.find((z) => z.t.no.startsWith('6057'));
   assert.equal(slow.x, h('16:45'));
   assert.deepEqual(slow.dom, { dep: h('16:51'), arr: h('17:34') });
@@ -120,4 +121,39 @@ test('hari libur: KA berakhiran F tidak dipakai', () => {
   assert.ok(L.every((t) => !t.wd));
   assert.ok(!direct('BOO', 'JAKK', L, forDay(TC, 'L')).some((z) => z.t.no == '1149F'));
   assert.ok(direct('BOO', 'JAKK', K, KC).some((z) => z.t.no == '1149F'));
+});
+
+test('tidak memutar lewat Pasar Senen untuk stasiun di cabang Manggarai', () => {
+  const V = 'CKR TLM CIT TB BKST BKS KRI CUK KLDB BUA KLD JNG MTR MRI SUD SUDB THB DU AK KPB'.split(
+    ' ',
+  );
+  const seg = (x, y) => V.slice(V.indexOf(x), V.indexOf(y) + 1);
+  const pairs = new Set();
+  const both = (X, Y) =>
+    X.forEach((a) => Y.forEach((b) => a != b && pairs.add(a + ' ' + b).add(b + ' ' + a)));
+  both(seg('MRI', 'AK'), seg('SUD', 'KPB'));
+  both(seg('CKR', 'JNG'), seg('MTR', 'THB'));
+  const senen = (l) => l.t.st.slice(l.i, l.j + 1).some((s) => s[0] == 'PSE');
+  const cut = network([...K, ...KC], detour('BKS', 'THB'));
+  for (const p of pairs) {
+    const [a, b] = p.split(' ');
+    assert.ok(detour(a, b).has('PSE'), p);
+    const Z = direct(a, b, K, KC);
+    assert.ok(Z.length > 30 && !Z.some(senen), p);
+    const J = journeys(cut, a, b, h('05:00'), h('09:00'));
+    assert.ok(J.length && !J.some((j) => j.legs.some(senen)), p);
+  }
+  // KA arah Pasar Senen tetap boleh dipakai sampai Jatinegara
+  const J = journeys(cut, 'CKR', 'THB', h('05:00'), h('23:00'));
+  assert.ok(J.some((j) => j.legs.length > 1 && j.legs[0].t.st.some((s) => s[0] == 'PSE')));
+  // Rute lain tidak berubah
+  for (const [a, b] of [
+    ['BKS', 'PSE'],
+    ['BKS', 'KPB'],
+    ['MRI', 'PSE'],
+    ['BOO', 'KMO'],
+    ['BKS', 'DU'],
+    ['THB', 'GST'],
+  ])
+    assert.equal(detour(a, b).size, 0, a + b);
 });

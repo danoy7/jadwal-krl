@@ -2,6 +2,30 @@
 // Rute pindah KA memakai Connection Scan Algorithm (CSA): semua ruas antar-perhentian diurutkan
 // menurut jam berangkat lalu dipindai sekali untuk mendapatkan waktu tiba paling awal.
 
+import { PAT } from './data.js';
+
+// Lin Cikarang bercabang di Jatinegara: lewat Manggarai atau lewat Pasar Senen, lalu bertemu lagi di
+// Kampung Bandan. Untuk pasangan stasiun di cabang Manggarai, KA lewat Pasar Senen hanya memutar.
+const has = (p, ...c) => c.every((x, n) => p.st.indexOf(x) > (n ? p.st.indexOf(c[n - 1]) : -1));
+const VIA_MRI = Object.values(PAT).find((p) => has(p, 'JNG', 'MRI', 'THB', 'KPB')).st;
+const SENEN = (() => {
+  const s = Object.values(PAT).find((p) => has(p, 'JNG', 'PSE', 'KPB')).st;
+  return new Set(s.slice(s.indexOf('JNG') + 1, s.indexOf('KPB')));
+})();
+const NONE = new Set();
+
+// Stasiun yang tidak boleh dilewati untuk rute a-b (dua arah): cabang Pasar Senen bila rutenya
+// di dalam Manggarai-Kampung Bandan, atau antara Cikarang-Jatinegara dan Manggarai-Tanah Abang.
+// Matraman, di antara Jatinegara dan Manggarai, mengikuti keduanya.
+export function detour(a, b) {
+  const at = (c) => VIA_MRI.indexOf(c);
+  const [x, y] = [at(a), at(b)].sort((p, q) => p - q);
+  if (x < 0) return NONE;
+  const inner = x >= at('MRI');
+  const across = x <= at('MTR') && y >= at('MTR') && y <= at('THB');
+  return inner || across ? SENEN : NONE;
+}
+
 // Waktu minimal untuk pindah KA di stasiun yang sama (menit).
 export const MIN_TRANSFER = 4;
 
@@ -12,7 +36,7 @@ const stopAt = (t, c, from = 0) => {
 
 // KA langsung dari a ke b. Perjalanan gabungan (tc) hanya dipakai bila naik di KA pertama dan
 // turun di KA lanjutannya; selain itu KA tunggalnya sudah mencukupi.
-export function direct(a, b, trips, tc = []) {
+export function direct(a, b, trips, tc = [], avoid = detour(a, b)) {
   const Z = [];
   const add = (t, comb) => {
     const i = stopAt(t, a);
@@ -22,6 +46,7 @@ export function direct(a, b, trips, tc = []) {
     if (comb && (i >= t.cut - 1 || j < t.cut)) return;
     // KA lanjutannya melewati stasiun naik lagi: cukup naik di sana, tidak perlu ikut memutar.
     if (comb && stopAt(t, a, t.cut) >= 0 && stopAt(t, a, t.cut) < j) return;
+    if (avoid.size && t.st.slice(i, j).some((s) => avoid.has(s[0]))) return;
     Z.push({ t, i, j, x: t.st[i][1], y: t.st[j][1] });
   };
   trips.forEach((t) => add(t, false));
@@ -42,11 +67,20 @@ export function markSlower(Z) {
 }
 
 // Jaringan untuk CSA: daftar ruas [indeks KA, indeks stop asal, indeks stop tujuan, jam, jam tiba].
-export function network(trips) {
+// avoid: stasiun yang tidak boleh dilewati. KA yang melewatinya dipotong menjadi dua bagian terpisah,
+// sehingga bagian sebelum dan sesudahnya tetap bisa dipakai untuk pindah KA.
+export function network(all, avoid = NONE) {
   const C = [];
-  trips.forEach((t, ti) => {
+  const trips = [];
+  all.forEach((t) => {
+    let ti = trips.push(t) - 1;
     let pk = -1;
     t.st.forEach((s, k) => {
+      if (avoid.has(s[0])) {
+        if (pk >= 0) ti = trips.push(t) - 1;
+        pk = -1;
+        return;
+      }
       if (s[1] == null) return;
       if (pk >= 0) C.push([ti, pk, k, t.st[pk][1], s[1]]);
       pk = k;

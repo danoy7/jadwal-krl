@@ -1,4 +1,4 @@
-/* Spanduk & pemberitahuan */
+/* Baris pengumuman & pemberitahuan */
 .lv-info {
   --nc: var(--pri);
 }
@@ -31,109 +31,71 @@
   font-weight: 700;
 }
 .nbn {
-  --nbg: var(--nc);
-  --nfg: var(--on);
+  --nc: var(--tx);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  text-align: left;
-  margin: 2px 0 14px;
-  padding: 12px 12px 12px 14px;
+  min-height: 44px;
+  margin: 2px 0 12px;
+  padding: 6px 14px;
   border: 0;
-  background: var(--nbg);
-  color: var(--nfg);
+  background: linear-gradient(100deg, var(--yel-m), var(--yel));
+  color: var(--tx);
   box-shadow: var(--lift);
+  font-size: var(--f-md);
+  text-align: left;
   cursor: pointer;
-  /* garis miring tipis seperti papan pengumuman di stasiun */
-  background-image: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--tx) 8%, transparent) 0 8px,
-    transparent 8px 16px
-  );
 }
-.nmg {
+.nbn svg {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: var(--nfg);
-  color: var(--nbg);
-}
-.nmg svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
   fill: none;
-  stroke: currentColor;
+  stroke: var(--nc);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.nmg svg path:first-child {
-  fill: currentColor;
+.nbn svg path:first-child {
+  fill: var(--nc);
 }
-.nbn.new .nmg {
-  animation: nring 1.1s ease-in-out 0.4s 3;
-}
-@keyframes nring {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  20% {
-    transform: rotate(-14deg) scale(1.08);
-  }
-  40% {
-    transform: rotate(10deg) scale(1.08);
-  }
-  60% {
-    transform: rotate(-6deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nbn.new .nmg {
-    animation: none;
-  }
-}
-.nbx {
+.nbn b {
   flex: 1;
   min-width: 0;
-}
-.nbx small {
-  display: block;
-  font-size: var(--f-xs);
-  font-weight: 700;
-}
-.nbx em {
-  font-style: normal;
-  background: var(--nfg);
-  color: var(--nbg);
-  border-radius: var(--r-s);
-  padding: 0 6px;
-  margin-left: 4px;
-  font-size: var(--f-2xs);
-}
-.nbx b {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-top: 2px;
-  font-size: var(--f-lg);
-  font-weight: 700;
-  line-height: 1.25;
-}
-.nbg {
-  flex: none;
-  padding: 8px 10px;
-  border-radius: var(--r-s);
-  background: var(--nfg);
-  color: var(--nbg);
-  font-size: var(--f-xs);
-  font-weight: 700;
+  text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 600;
+}
+.nbn i {
+  flex: none;
+  min-width: 22px;
+  padding: 2px 6px;
+  border-radius: var(--r-l);
+  background: var(--nc);
+  color: var(--on);
+  font-size: var(--f-xs);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+.nbn .chv {
+  margin: 0;
+  transform: rotate(-45deg);
+}
+/* Sudah dibaca: kuningnya melembut */
+.nbn.lama {
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--yel-m) 45%, var(--card)),
+    color-mix(in srgb, var(--yel) 45%, var(--card))
+  );
+  box-shadow: none;
+}
+.nbn.lama b {
+  font-weight: 500;
 }
 .nt {
   background: var(--card);
@@ -223,76 +185,6 @@
   color: var(--mu);
 }
 
-/* ===== Spanduk pengumuman: ringkas untuk info, mencolok untuk penting & gangguan ===== */
-.nbn.lv-info {
-  --nbg: var(--card);
-  --nfg: var(--tx);
-  gap: 10px;
-  padding: 10px 12px;
-  background-image: none;
-  box-shadow: var(--lift);
-}
-.nbn.lv-info .nmg {
-  width: 30px;
-  height: 30px;
-  background: var(--soft);
-  color: var(--pri);
-}
-.nbn.lv-info .nmg svg {
-  width: 17px;
-  height: 17px;
-}
-.nbn.lv-info .nbx small {
-  color: var(--mu);
-}
-.nbn.lv-info .nbx em {
-  background: var(--pri);
-  color: var(--on);
-}
-.nbn.lv-info .nbx b {
-  font-size: var(--f-md);
-  font-weight: 700;
-  -webkit-line-clamp: 2;
-}
-.nbn.lv-info .nbg {
-  background: transparent;
-  color: var(--hl);
-  padding: 4px 0 4px 4px;
-}
-/* Sudah dibaca: satu baris saja */
-.nbn.lama {
-  gap: 10px;
-  min-height: 44px;
-  margin-bottom: 12px;
-  padding: 4px 12px;
-  border-radius: var(--r-m);
-  background-image: none;
-}
-.nbn.lama .nmg {
-  width: 26px;
-  height: 26px;
-}
-.nbn.lama .nmg svg {
-  width: 15px;
-  height: 15px;
-}
-.nbn.lama .nbx small {
-  display: none;
-}
-.nbn.lama .nbx b {
-  -webkit-line-clamp: 1;
-  margin: 0;
-  font-size: var(--f-md);
-  font-weight: 600;
-}
-.nbn.lama .nbg {
-  padding: 4px 0;
-  background: transparent;
-  color: var(--nfg);
-}
-.nbn.lama.lv-info .nbg {
-  color: var(--hl);
-}
 .vt {
   margin: 4px 2px 10px;
   font-size: var(--f-lg);
@@ -325,20 +217,6 @@
     var(--t4) 60% 80%,
     var(--t5) 80%
   );
-}
-.nbn.tm {
-  background-image: var(--pita), linear-gradient(110deg, var(--t5), var(--t4));
-  background-position: bottom, center;
-  background-repeat: no-repeat;
-  background-size:
-    100% 6px,
-    100% 100%;
-  padding-bottom: 16px;
-}
-.nbn.lama.tm {
-  background-image: linear-gradient(110deg, var(--t5), var(--t4));
-  background-size: 100% 100%;
-  padding-bottom: 4px;
 }
 .nt.tm {
   background-image: var(--pita);

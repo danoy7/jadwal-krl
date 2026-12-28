@@ -3,7 +3,7 @@
 // Validasi ketat; isi selalu ditampilkan lewat esc(), tidak pernah sebagai markup.
 
 export const LEVELS = {
-  info: 'Info',
+  info: 'Informasi',
   penting: 'Penting',
   gangguan: 'Gangguan',
 };
@@ -29,6 +29,7 @@ export function validateNotice(n, lines = [], events = []) {
   if (!ID.test(n.id || '')) bad('id');
   if (!Object.hasOwn(LEVELS, n.level)) bad('tingkat ' + n.id);
   str(n.title, 90, 'judul ' + n.id, 1);
+  str(n.short || '', 32, 'judul singkat ' + n.id);
   str(n.body || '', 600, 'isi ' + n.id);
   const ln = n.lines || [];
   if (!Array.isArray(ln) || ln.some((k) => !lines.includes(k))) bad('lintas ' + n.id);
@@ -46,6 +47,7 @@ export function validateNotice(n, lines = [], events = []) {
     id: n.id,
     level: n.level,
     title: n.title.trim(),
+    short: (n.short || '').trim(), // dipakai bila ada beberapa pengumuman sekaligus
     body: (n.body || '').trim(),
     lines: ln,
     event: n.event || '',

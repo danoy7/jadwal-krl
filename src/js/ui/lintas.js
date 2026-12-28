@@ -70,7 +70,7 @@ function relRows(d) {
   };
   const top = d.rel.slice(0, 4),
     more = d.rel.slice(4);
-  return `<div class="rel"><p class="relh">Jam = keberangkatan pertama dan terakhir dari stasiun awal.</p><ul>${top.map(row).join('')}</ul>${
+  return `<div class="rel"><p class="relh">Waktu di bawah rute: keberangkatan pertama dan terakhir dari stasiun awal.</p><ul>${top.map(row).join('')}</ul>${
     more.length
       ? `<details><summary>${more.length} rute lainnya · ${more.reduce((n, r) => n + r.n, 0)} KA</summary><ul>${more.map(row).join('')}</ul></details>`
       : ''
@@ -110,7 +110,7 @@ function dirBlock(k, d, ymax, n) {
   const verb = d.arrive ? 'tiba di' : 'berangkat dari';
   // KA sedikit (mis. Lin Merak dan Lin Walahar): daftar jamnya lebih jelas daripada rata-rata selang.
   if (d.counted <= SPARSE)
-    return `<div class="hd2" data-l="${k}"${n ? ' hidden' : ''}><p class="hflat">${d.counted} dari ${d.trips} KA arah ini ${verb} <b>Stasiun ${esc(N[d.ref])}</b>, pukul <b>${d.times.map(fm).join(', ')}</b>.${
+    return `<div class="hd2" data-l="${k}"${n ? ' hidden' : ''}><p class="hflat">Sebanyak ${d.counted} dari ${d.trips} KA arah ini ${verb} <b>Stasiun ${esc(N[d.ref])}</b>, pukul <b>${d.times.map(fm).join(', ')}</b>.${
       want && d.auto ? ` Tidak ada KA arah ini di Stasiun ${esc(N[want])}.` : ''
     }</p>${fold('r', `Rute KA Arah Ini (${d.rel.length})`, relRows(d))}</div>`;
   const src =
@@ -123,7 +123,7 @@ function dirBlock(k, d, ymax, n) {
   const same = flat && new Set(d.periods.map((p) => p.hw && p.hw.avg + '|' + p.hw.max)).size == 1;
   const chart = flat
     ? ''
-    : `${hourBars(d, ymax, LINES[k].color)}<p class="hcap">${DAY == 'K' ? 'Area arsir = jam sibuk. ' : ''}Ketuk batang atau pakai tombol panah untuk angkanya.</p>`;
+    : `${hourBars(d, ymax, LINES[k].color)}<p class="hcap">${DAY == 'K' ? 'Area yang diarsir: jam sibuk. ' : ''}Ketuk batang atau gunakan tombol panah untuk melihat angkanya.</p>`;
   return `<div class="hd2" data-l="${k}"${n ? ' hidden' : ''}>${flat}${same ? '' : `<div class="hw4">${cells}</div>`}${flat ? '' : `<p class="hsrc">Rata-rata selang antar-KA. ${src}</p>`}${flat ? '' : fold('g', 'Grafik KA per Jam', chart)}${fold('r', `Rute KA Arah Ini (${d.rel.length})`, relRows(d))}</div>`;
 }
 

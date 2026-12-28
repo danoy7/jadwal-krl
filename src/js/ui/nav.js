@@ -95,7 +95,7 @@ const dayUi = () => {
   dn.classList.toggle('warn', DAY != auto);
   dn.innerHTML =
     DAY == auto
-      ? esc(`Dipilih otomatis: ${hari} ${why || 'hari kerja'}.`) +
+      ? esc(`Dipilih secara otomatis: ${hari} ${why || 'hari kerja'}.`) +
         (VDATE ? ' Pukul 00.00–02.59 berarti sesudah tengah malam pada tanggal itu.' : '')
       : `<b>Bukan jadwal ${esc(hari)}.</b> Anda melihat jadwal ${nm(DAY)}, sedangkan ${esc(hari)} ${esc(
           why || 'hari kerja',

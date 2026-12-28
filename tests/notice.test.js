@@ -91,3 +91,9 @@ test('masa tampil dengan jam: hilang tepat pada menitnya (WIB)', () => {
     assert.throws(() => validateNotice({ ...ok, until }, LK), /until/, until);
   assert.throws(() => validateNotice({ ...ok, from: '2026-12-30T04:00' }, LK), /from/);
 });
+
+test('judul singkat: opsional, paling panjang 32 huruf', () => {
+  assert.equal(validateNotice({ ...ok, short: ' Tarif Rp1 ' }, LK).short, 'Tarif Rp1');
+  assert.equal(validateNotice(ok, LK).short, '');
+  assert.throws(() => validateNotice({ ...ok, short: 'x'.repeat(33) }, LK), /judul singkat/);
+});

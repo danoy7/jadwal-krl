@@ -8,6 +8,7 @@ Fitur:
 
 - **Cari Jadwal** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, atau 4 kali dari ujung Lin Bandara, Merak, dan Walahar; minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan tautan rute (`#r=BKS-THB`).
 - **Rute favorit**: bintang di atas hasil menyimpan rute di perangkat (localStorage `jkrl_rute`, tanpa server); satu ketukan mencari KA dari sekarang, dengan tombol arah pulang.
+- **Tidak memutar lewat Pasar Senen**: untuk rute di dalam Manggarai–Kampung Bandan, atau antara Cikarang–Jatinegara (dan Matraman) dan Manggarai–Tanah Abang, dua arah, KA lewat Pasar Senen tidak ditawarkan (`detour` di `core/route.js`). Rute pindah KA yang lebih cepat ikut tampil di Semua Rute.
 - **Selalu terkini**: jam formulir mengikuti waktu sampai diubah pengguna; hasil dan jenis hari diperbarui saat aplikasi dilihat lagi atau hari operasi berganti pukul 03.00 (`dayCheck` di `nav.js`, `refreshStale` di `cari.js`).
 - **Pencarian stasiun** menerima singkatan ("jkt kota") dan salah ketik ringan ("mangarai"). Daftar singkatan ada di `src/js/core/cocok.js`.
 - **Tombol Kembali**: pindah menu dan pemilih stasiun masuk riwayat browser (`histPush` di `util.js`, `popstate` di `nav.js`).
@@ -104,7 +105,7 @@ Catatan dari PDF versi 26 Desember 2026 (dibuat KAI Commuter untuk konser BTS):
 ## Pemberitahuan (info gangguan, perubahan jadwal)
 
 Pemberitahuan dibaca dari `data/pemberitahuan.json` setiap aplikasi dibuka (nama tetap, tanpa cache
-lama). Tampil sebagai spanduk di Cari Jadwal; mengetuknya membuka halaman
+lama). Tampil sebagai satu baris di Cari Jadwal; mengetuknya membuka halaman
 Pemberitahuan. Hanya yang berlaku pada tanggal hari ini (WIB) yang tampil; Gangguan dan Penting di atas.
 
 Cara memperbarui (tidak ada menu pengelola; semua lewat deploy berkas):
@@ -117,7 +118,8 @@ Isi (`body`): tiap baris menjadi paragraf; baris berawalan `- ` menjadi daftar. 
 `"event"` dengan nama acara di `jadwal.json` (mis. `"KLB Konser BTS"`): tanggal dan jam KA ditampilkan
 otomatis, jadi tidak perlu diketik ulang. `"theme": "bts"` memberi warna ungu konser BTS,
 `"theme": "tahunbaru"` warna merah Tahun Baru. Bila acaranya tidak sama dengan masa tampil pengumuman, isi `"dates"`
-(mis. `["2026-12-31", "2027-01-01"]`): tanggal itu yang ditulis di kartu. Dua pengumuman teratas tampil sebagai spanduk.
+(mis. `["2026-12-31", "2027-01-01"]`): tanggal itu yang ditulis di kartu. Bila ada beberapa pengumuman, judulnya digabung dalam satu
+baris di Cari Jadwal; isi `"short"` (maks. 32 huruf, mis. `"Tarif Rp1"`) agar judul itu ringkas.
 
 Contoh satu butir di dalam `items`:
 
