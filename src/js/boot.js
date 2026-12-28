@@ -7,6 +7,12 @@ import { validateJadwal } from './core/validate.js';
 
 let loadedFile = null;
 
+// Pemberitahuan (kecil) diminta bersamaan dengan jadwal, supaya sudah siap saat halaman tampil.
+export let noticeReq = null;
+export function requestNotices() {
+  noticeReq = fetch('data/pemberitahuan.json', { cache: 'no-cache' }).catch(() => null);
+}
+
 // Pesan error kecil untuk pengguna. Teks error SENGAJA tidak ditampilkan (bisa membocorkan detail).
 export function installErrorBanner() {
   window.addEventListener('error', () => {
@@ -15,7 +21,7 @@ export function installErrorBanner() {
     d.id = 'errBanner';
     d.setAttribute('role', 'alert');
     d.style.cssText =
-      'background:#fff3cd;color:#664d03;padding:10px;margin:10px;border-radius:8px;font:13px system-ui';
+      'background:var(--card,#fff);color:var(--bad,#d23434);padding:10px;margin:10px;border-radius:12px;font:600 13px system-ui';
     d.textContent = 'Terjadi kesalahan pada aplikasi. Muat ulang halaman ini.';
     document.body.insertBefore(d, document.body.firstChild);
   });
@@ -25,7 +31,7 @@ const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart
 export const sha256 = async (buf) => hex(await crypto.subtle.digest('SHA-256', buf));
 
 export async function loadJadwal(fetchImpl = fetch, base = 'data/', digest = sha256) {
-  const v = await fetchImpl(base + 'version.json', { cache: 'no-store' });
+  const v = await fetchImpl(base + 'version.json', { cache: 'no-cache' });
   if (!v.ok) throw new Error('version.json ' + v.status);
   const ver = await v.json();
   if (!ver || typeof ver.file !== 'string' || !/^jadwal\.[0-9a-z-]{4,32}\.json$/.test(ver.file)) {
@@ -69,7 +75,7 @@ export function bootDone() {
     if (document.visibilityState !== 'visible' || Date.now() - last < 30 * 60 * 1000) return;
     last = Date.now();
     try {
-      const v = await fetch('data/version.json', { cache: 'no-store' });
+      const v = await fetch('data/version.json', { cache: 'no-cache' });
       const ver = await v.json();
       if (ver.file && ver.file !== loadedFile) location.reload();
     } catch {

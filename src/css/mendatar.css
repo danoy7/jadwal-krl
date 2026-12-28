@@ -1,0 +1,52 @@
+/* Ponsel mendatar: tinggi layar kecil, jadi kepala halaman dan menu dipendekkan dan tidak ada tombol
+   yang menempel menutupi isi. min-width mencegah aturan ini aktif saat papan ketik terbuka di ponsel
+   tegak. */
+@media (max-height: 30rem) and (min-width: 30rem) and (max-width: 999px) {
+  :root {
+    --mnb: max(6px, calc(env(safe-area-inset-bottom) - 12px));
+    --mnh: calc(var(--mnb) + 50px);
+  }
+  #mn {
+    max-width: 560px;
+    padding: 2px 4px;
+  }
+  #mn::before {
+    top: 2px;
+    bottom: 2px;
+  }
+  .hd {
+    padding: calc(6px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 6px
+      max(16px, env(safe-area-inset-left));
+  }
+  .hd .lg {
+    width: 34px;
+    height: 34px;
+  }
+  .hi i {
+    display: none;
+  }
+  main {
+    padding-top: 14px;
+    padding-right: max(16px, env(safe-area-inset-right));
+    padding-bottom: calc(var(--mnh) + 14px);
+    padding-left: max(16px, env(safe-area-inset-left));
+  }
+  #mn button {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 6px;
+  }
+  #mn svg {
+    width: 20px;
+    height: 20px;
+  }
+  #go {
+    position: static;
+  }
+  #mpbox {
+    height: clamp(180px, calc(100vh - 150px), 640px);
+    height: clamp(180px, calc(100dvh - 150px), 640px);
+  }
+}

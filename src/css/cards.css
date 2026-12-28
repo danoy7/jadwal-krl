@@ -1,0 +1,446 @@
+/* Kartu hasil yang ringkas dan formulir yang menciut. Dimuat paling akhir. */
+
+/* Teks khusus pembaca layar */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ===== Formulir menciut menjadi satu baris setelah ada hasil ===== */
+.fsm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 10px 12px 10px 16px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow: var(--lift);
+  text-align: left;
+  cursor: pointer;
+}
+#fsmt {
+  flex: 1;
+  min-width: 0;
+}
+#fsmt b,
+#fsmt small {
+  display: block;
+  line-height: 1.3;
+}
+#fsmt b {
+  font-size: var(--f-lg);
+}
+#fsmt small {
+  margin-top: 1px;
+  font-size: var(--f-sm);
+  color: var(--mu);
+}
+.fsm.warn #fsmt small {
+  color: var(--warn);
+  font-weight: 600;
+}
+.fsme {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: var(--r-p);
+  background: var(--soft);
+  color: var(--hl);
+  font-size: var(--f-md);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+#vc.fold #form,
+#vc.fold #tour,
+#vc.fold #favs {
+  display: none;
+}
+
+/* ===== Kartu hasil =====
+   Kolom jam dibuat tetap agar jam sejajar dari kartu ke kartu dan dengan judul kolomnya. */
+#o {
+  --kt: 4rem;
+  --kc: 0rem;
+  container-type: inline-size;
+}
+#o.cdx {
+  --kc: 4.625rem;
+}
+.kj,
+.oh {
+  display: grid;
+  grid-template-columns: var(--kt) minmax(0, 1fr) var(--kt) var(--kc);
+  column-gap: 8px;
+  align-items: center;
+}
+.oh {
+  padding: 0 14px 6px;
+  font-size: var(--f-xs);
+  color: var(--mu);
+}
+.oh span:nth-child(2) {
+  text-align: center;
+}
+.kjt {
+  font-size: var(--f-3xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Garis perjalanan dengan lama tempuh di tengahnya */
+.kjd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.kjd::before,
+.kjd::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  border-radius: var(--r-s);
+  background: var(--bd);
+}
+.kjd small {
+  font-size: var(--f-sm);
+  font-weight: 600;
+  color: var(--mu);
+  white-space: nowrap;
+}
+.cdn {
+  justify-self: end;
+  font-size: var(--f-sm);
+  font-weight: 600;
+  color: var(--mu);
+  white-space: nowrap;
+}
+.cdn.on {
+  color: var(--hl);
+}
+.ki {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: var(--f-md);
+  line-height: 1.35;
+  color: var(--mu);
+}
+.kix {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.kix > span:not(.ic) {
+  min-width: 0;
+}
+.kix > .ic + span {
+  flex: 1;
+}
+.kix b {
+  color: var(--tx);
+  font-weight: 600;
+}
+.ki .kb {
+  flex: none;
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Rantai pindah KA: (B) Manggarai › (C) Duri › (T) */
+.kch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.kch > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.kch .ar {
+  font-style: normal;
+}
+.kwt {
+  flex-basis: 100%;
+}
+.chv {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 4px 2px;
+  border-right: 2px solid var(--mu);
+  border-bottom: 2px solid var(--mu);
+  transform: rotate(45deg);
+}
+.r[open] > summary .chv {
+  transform: rotate(-135deg);
+  margin-bottom: -4px;
+}
+.r .hidn {
+  margin: 6px 0 0;
+}
+
+/* Layar sangat sempit: hitung mundur turun ke baris sendiri */
+@container (max-width: 20rem) {
+  .kj,
+  .oh {
+    grid-template-columns: var(--kt) minmax(0, 1fr) var(--kt);
+  }
+  .cdn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+/* Huruf sangat besar: jam di baris pertama, lama tempuh dan hitung mundur di baris kedua */
+@container (max-width: 17rem) {
+  .oh {
+    display: none;
+  }
+  .kj {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+  .kj .kjd {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .kj .cdn {
+    grid-row: 3;
+  }
+}
+
+/* Kartu yang kalah atau sudah berangkat: diredupkan lewat warna, bukan opacity, agar tetap terbaca */
+.r.hid .kjt,
+.r.hid .kix b,
+.r.gone .kjt,
+.r.gone .kix b {
+  color: var(--mu);
+  font-weight: 600;
+}
+.r.gone {
+  --lc: var(--bd) !important;
+  opacity: 1;
+  background: color-mix(in srgb, var(--card) 70%, var(--bg));
+}
+
+/* Baris ringkas: ubah pencarian + bintang favorit */
+.fsr {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  scroll-margin-top: 12px;
+}
+.star {
+  flex: none;
+  width: 52px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow: var(--lift);
+  color: var(--hl);
+  cursor: pointer;
+}
+.star svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linejoin: round;
+}
+.star[aria-pressed='true'] svg {
+  fill: var(--yel);
+  stroke: var(--warn);
+}
+
+/* ===== Rute favorit ===== */
+.favs {
+  margin-bottom: 10px;
+  padding: 12px 8px 4px 16px;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.favs > b {
+  font-size: var(--f-md);
+}
+.favs > b small {
+  margin-left: 4px;
+  font-size: var(--f-xs);
+  font-weight: 400;
+  color: var(--mu);
+}
+.favs ul {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.favs li {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.favs li + li {
+  border-top: 1px solid var(--bd);
+}
+.favs li button {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--hl);
+  font-size: var(--f-lg);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.favs li .fvr {
+  flex: 0 0 48px;
+  font-size: var(--f-xl);
+  text-align: center;
+}
+
+/* ===== Ukuran sentuh: minimal 44 px untuk tombol, 40 px untuk chip yang berjajar ===== */
+.thb,
+.sw,
+.pkx {
+  width: 44px;
+  height: 44px;
+}
+.seg:not(#mn) button,
+.seg.sm button,
+.tour button,
+.fsme,
+.pxb,
+.ntt button,
+.hsel select,
+.lst li button,
+li.more button {
+  min-height: 44px;
+}
+.ard > summary,
+.lsd > summary,
+.rel details > summary,
+details.pre > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+}
+.ard > summary small {
+  color: var(--mu);
+  font-weight: 500;
+  font-size: var(--f-xs);
+  margin-left: 6px;
+}
+#dayr {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hl);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  min-height: 44px;
+  margin-top: 0;
+}
+#mpf button,
+.hj button {
+  min-height: 40px;
+}
+
+/* Ponsel: nama asal dan tujuan sebisanya satu baris agar sejajar */
+@media (max-width: 400px) {
+  .route .sel b {
+    font-size: var(--f-lg);
+  }
+}
+@media (max-width: 350px) {
+  .route .sel b {
+    font-size: var(--f-md);
+  }
+}
+
+/* Panduan awal: satu baris dengan tombol tutup */
+.tour p {
+  flex: 1;
+  margin: 0;
+  line-height: 1.35;
+}
+
+/* Tombol utama selalu terlihat: menempel di atas menu bawah selama formulir belum habis digulir */
+#go {
+  position: sticky;
+  bottom: calc(var(--mnh) + 10px);
+  z-index: 5;
+  /* tepi sewarna halaman agar isi formulir tidak mengintip di sekeliling tombol */
+  box-shadow:
+    var(--lift-btn),
+    0 0 0 8px var(--bg);
+}
+
+/* Hasil kosong: penjelasan dan tombol menuju jadwal yang ada */
+.n.nil {
+  color: var(--tx);
+  font-size: var(--f-md);
+}
+.nila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nila button {
+  flex: 1 1 auto;
+  width: auto;
+  min-height: 48px;
+  border-radius: var(--r-l);
+}
+
+/* "Sabtu, Minggu, dan Libur" lebih panjang, jadi mendapat tempat lebih */
+#day,
+#lday {
+  grid-auto-flow: row;
+  grid-template-columns: 2fr 3fr;
+}
+#day button,
+#lday button {
+  padding-inline: 4px;
+}
+
+/* Filter lin di peta: kelimanya terlihat, dua baris di ponsel */
+#mpf button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--r-p);
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--mu);
+  font-weight: 600;
+  box-shadow: none;
+  padding: 4px 10px 4px 6px;
+  font-size: var(--f-sm);
+}

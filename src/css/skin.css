@@ -1,0 +1,657 @@
+/* Gaya bersama lintas menu: bentuk tombol dan kartu, pilihan (.seg), menu utama, waktu, papan. */
+.go,
+#go {
+  border-radius: var(--r-s);
+  letter-spacing: 0.01em;
+}
+
+/* Papan keberangkatan: kepala papan gelap seperti papan peron */
+
+.fbh .ic {
+  background: var(--card);
+}
+.ntt button,
+.nkx button,
+.ghost {
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--hl);
+  border-radius: var(--r-m);
+  padding: 8px 12px;
+  font-size: var(--f-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+.ovf,
+.hnote {
+  margin: 10px 0 0;
+  font-size: var(--f-xs);
+  color: var(--mu);
+}
+#lns + .lnk,
+#vl > .n {
+  margin-top: 0;
+}
+
+/* Saring lin di pemilih stasiun: kisi rapi 2 kolom, rata kiri */
+@media (min-width: 560px) {
+  #pkf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+#pkf button {
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  min-width: 0;
+  font-size: var(--f-md);
+  white-space: nowrap;
+}
+#pkf button .ic {
+  flex: none;
+}
+
+/* Perjalanan yang kalah (berangkat lebih awal tapi tidak tiba lebih cepat): tetap tampil, diredupkan */
+.r.hid {
+  --lc: var(--bd) !important;
+  background: color-mix(in srgb, var(--card) 70%, var(--bg));
+}
+.hidn {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: -2px 0 8px;
+  font-size: var(--f-sm);
+  line-height: 1.35;
+  color: var(--tx);
+}
+.hidn .si {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--hl);
+}
+
+/* Hierarki tombol: hanya "Lihat jadwal" yang biru penuh; "Sekarang" tombol sekunder */
+.route .sw {
+  align-self: center;
+}
+
+/* ===== Menu utama: kapsul mengambang di bawah layar, mudah dijangkau jempol =====
+   --i (menu ke berapa) diisi js/ui/nav.js; sorotannya bergeser ke menu yang dibuka. */
+#mn {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: var(--mnb);
+  left: max(12px, env(safe-area-inset-left));
+  z-index: var(--z-nav);
+  --i: 0;
+  width: auto;
+  max-width: 440px;
+  margin: 0 auto;
+  justify-content: center;
+  gap: 0;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--tx) 9%, transparent);
+  border-radius: var(--r-p);
+  background: color-mix(in srgb, var(--card) 97%, transparent);
+  box-shadow: var(--lift-nav);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  #mn {
+    background: color-mix(in srgb, var(--card) 84%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+  }
+}
+#mn::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 4);
+  border-radius: var(--r-p);
+  background: var(--pilih);
+  transform: translateX(calc(var(--i) * 100%));
+}
+#mn:not(:has(.on))::before {
+  opacity: 0; /* Pemberitahuan dan Bantuan bukan bagian menu */
+}
+#mn button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 52px;
+  padding: 4px 2px;
+  border-radius: var(--r-p);
+  color: var(--mu);
+  font-size: min(var(--f-xs), 3.4vw);
+  font-weight: 600;
+  box-shadow: none;
+  background: transparent;
+}
+#mn svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#mn .on {
+  color: var(--hl);
+  font-weight: 700;
+}
+#mn .on svg {
+  stroke-width: 2.3;
+}
+
+/* Pindah menu: isi lama memudar sambil menyingkir, isi baru masuk dari arah menu yang diketuk.
+   --arah: 1 dari kanan, -1 dari kiri. Geserannya tidak melebihi tepi halaman (16px). */
+@media (prefers-reduced-motion: no-preference) {
+  #mn::before {
+    transition:
+      transform 0.36s cubic-bezier(0.3, 1.2, 0.4, 1),
+      opacity 0.2s;
+  }
+  #mn button {
+    transition: color 0.2s;
+  }
+  #mn svg {
+    transition: transform 0.2s ease-out;
+  }
+  #mn button:active svg {
+    transform: scale(0.86);
+  }
+  .masuk,
+  .keluar {
+    --arah: 1;
+  }
+  .masuk {
+    animation: masuk 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) 0.07s both;
+  }
+  .keluar[hidden] {
+    display: block !important;
+    position: fixed;
+    pointer-events: none;
+    animation: keluar 0.11s ease-out both;
+  }
+}
+@keyframes masuk {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--arah) * 16px));
+  }
+}
+@keyframes keluar {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--arah) * -16px));
+  }
+}
+
+/* ===== Formulir waktu yang ringkas ===== */
+#tml {
+  grid-column: 1 / -1;
+  font-weight: 700;
+  color: var(--tx);
+}
+#tmk button {
+  padding-inline: 4px;
+}
+#tmk {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.tmd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-column: 1 / -1;
+  gap: 10px;
+}
+#tma {
+  grid-column: 1 / -1;
+}
+#g {
+  margin-top: 12px;
+}
+/* Bantuan: tiap bagian dilipat, judulnya cukup besar untuk diketuk */
+.bts {
+  border-bottom: 1px solid var(--bd);
+}
+.bts > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--hl);
+}
+.bts > summary::-webkit-details-marker {
+  display: none;
+}
+.bts > summary h3 {
+  margin: 0;
+}
+.bts > summary::after {
+  content: '+';
+  font-size: var(--f-xl);
+  line-height: 1;
+}
+.bts[open] > summary::after {
+  content: '−';
+}
+.bts[open] {
+  padding-bottom: 12px;
+}
+.ard > summary {
+  list-style: none;
+  cursor: pointer;
+  color: var(--hl);
+  font-weight: 600;
+  font-size: var(--f-md);
+}
+.ard > summary::-webkit-details-marker {
+  display: none;
+}
+.ard > summary::before {
+  content: '+';
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: var(--f-md);
+  line-height: 1;
+}
+.ard[open] > summary::before {
+  content: '−';
+}
+.ard[open] > summary {
+  margin-bottom: 8px;
+}
+
+/* ===== Satu gaya untuk semua pilihan: pilihan aktif = latar biru muda + garis biru =====
+   Tombol biru penuh hanya untuk aksi utama (Lihat jadwal, Mengerti). */
+.seg:not(#mn) .on {
+  color: var(--hl);
+  font-weight: 700;
+  box-shadow: none;
+  background: var(--pilih);
+}
+.seg:not(#mn) .on .ic {
+  opacity: 1;
+}
+
+/* Pilihan dengan lebar sama */
+#day,
+#tmk,
+#g,
+#pm,
+#nfl {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+#day button,
+#tmk button,
+#g button,
+#pm button,
+#nfl button {
+  white-space: normal;
+  line-height: 1.2;
+  min-height: 40px;
+  text-align: center;
+}
+
+/* ===== Gaya halus: sudut bulat, bayangan lembut, tanpa garis keras ===== */
+.f,
+.fb,
+.tour,
+.r,
+.nbn,
+.lnc,
+.mpw {
+  border-radius: var(--r-l);
+}
+.f,
+.fb,
+.r {
+  border: 0;
+  box-shadow: var(--lift);
+}
+
+.r[open] {
+  box-shadow: var(--lift-2);
+}
+.sel,
+.tm input,
+.sw {
+  border-radius: var(--r-m);
+}
+.go,
+#go,
+.tour button {
+  border-radius: var(--r-l);
+}
+
+/* Label huruf biasa, lencana dan status berbentuk pil */
+.lsw,
+.tg span {
+  border-radius: var(--r-m);
+}
+
+/* Kepala papan stasiun: warna lin yang dimudakan */
+.fbh b,
+.fbc {
+  color: var(--tx);
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+/* ===== Kejelasan kartu rute ===== */
+
+/* Tempat pindah di bawah nama stasiun: ikon + nama */
+.xl {
+  font-size: var(--f-xs);
+  color: var(--mu);
+}
+.xc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px 1px 2px;
+  border-radius: var(--r-p);
+  background: var(--soft);
+  color: var(--tx);
+  font-size: var(--f-xs);
+  font-weight: 600;
+}
+
+/* Stasiun singgah dilipat */
+ol.d.fold > li.in:not(.e):not(.more),
+ol.d.fold > li.post {
+  display: none;
+}
+ol.d > li.more {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.d li.more::after {
+  display: none;
+}
+li.more button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 0;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  border-radius: var(--r-p);
+  background: var(--soft);
+  color: var(--hl);
+  font: inherit;
+  font-size: var(--f-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+li.more .si {
+  width: 16px;
+  height: 16px;
+}
+
+/* Satu gaya untuk semua instruksi (peron, pindah, tiba); ikonnya yang membedakan */
+.pk2,
+.tz,
+.tz.end {
+  background: var(--soft);
+  color: var(--tx);
+  border-radius: var(--r-m);
+}
+.pk2 .si {
+  color: var(--hl);
+}
+
+/* Peringatan jenis hari yang dipilih manual */
+.dayn.warn {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-m);
+  background: var(--warnbg);
+  color: var(--tx);
+  font-size: var(--f-sm);
+  line-height: 1.45;
+}
+.dayn.warn b {
+  color: var(--warn);
+}
+
+/* Pilihan yang tidak tersedia */
+.seg button:disabled {
+  opacity: var(--o-mati);
+  cursor: not-allowed;
+}
+
+/* Seharian: lencana di baris sendiri di bawah nama tujuan, tidak menempel */
+.tbt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.tb .tbt .kb,
+.tb .tbt .lsw {
+  margin: 0;
+}
+.tb .tbt .lsw {
+  display: inline-block;
+}
+
+/* Catatan kaki: tiga paragraf pendek berlabel */
+[data-foot] p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+[data-foot] p:last-child {
+  margin-bottom: 0;
+}
+[data-foot] p > b:first-child {
+  color: var(--tx);
+  margin-right: 4px;
+}
+
+/* ===== Per Stasiun ===== */
+.sti .sb.tx {
+  margin-top: 4px;
+}
+.sti .kd {
+  margin-left: auto;
+  text-align: right;
+  opacity: var(--o-samar);
+}
+.sti .kd b {
+  font-size: var(--f-sm);
+}
+
+/* Satu jam untuk semua papan */
+.pclk {
+  margin: 0 2px 10px;
+  font-size: var(--f-sm);
+  color: var(--mu);
+}
+.pclk b {
+  color: var(--tx);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* Baris papan: nomor KA dan jam tiba satu baris; keterangan menempel di bawahnya */
+.thx {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--hl);
+}
+.dn .tbt {
+  margin-top: 6px;
+}
+
+/* Pilihan arah di Jadwal seharian: dikelompokkan per lin */
+#pg {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.pgl {
+  display: grid;
+  gap: 4px;
+}
+.pgn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--f-sm);
+  font-weight: 700;
+}
+.pgl .seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.pgl .seg button {
+  white-space: normal;
+  line-height: 1.2;
+  min-height: 40px;
+}
+
+/* Lompat ke jam */
+.hj {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 -16px 10px;
+  padding: 2px 16px;
+  scrollbar-width: none;
+}
+.hj::-webkit-scrollbar {
+  display: none;
+}
+.hj button {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid var(--bd);
+  border-radius: var(--r-p);
+  background: var(--card);
+  color: var(--tx);
+  font: inherit;
+  font-size: var(--f-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  min-width: 44px;
+}
+.pxb {
+  display: block;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 10px;
+  border: 1px dashed var(--bd);
+  border-radius: var(--r-m);
+  background: transparent;
+  color: var(--hl);
+  font: inherit;
+  font-size: var(--f-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Tujuan biasa tampil normal; tujuan yang berbeda dari biasanya ditekankan */
+.tb .dn b {
+  color: var(--tx);
+  font-weight: 500;
+}
+.tb > div.odd .dn b {
+  color: var(--hl);
+  font-weight: 700;
+}
+.tb > div > *:nth-child(3) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Judul kecil dan label tingkat: huruf kapital di awal kata (PUEBI), bukan huruf kapital semua */
+.vt,
+.nlv,
+#pkl .gh,
+.bh {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ===== Peta ===== */
+
+/* Saring lin: chip kecil; turun ke baris berikutnya bila perlu (tidak terpotong) */
+#mpf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+#mpf button .ic {
+  opacity: var(--o-mati);
+}
+#mpf button.on {
+  color: var(--tx);
+  background: var(--pilih);
+}
+#mpf button.on .ic {
+  opacity: 1;
+}
+
+/* Bilah atas peta: jumlah KA + keterangan perkiraan */
+.mpc b {
+  color: var(--tx);
+  font-weight: 700;
+}
+.mpc small {
+  font-size: var(--f-xs);
+  color: var(--mu);
+}
+
+/* Keterangan di dalam bingkai peta */
+.mkey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--bd);
+  font-size: var(--f-sm);
+  color: var(--mu);
+}
+.mkey > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mkey svg {
+  width: 20px;
+  height: 16px;
+}
+.mkey .k-st {
+  fill: var(--card);
+  stroke: var(--mu);
+  stroke-width: 5;
+}
+.mkey .k-st.fd {
+  opacity: var(--o-mati);
+}

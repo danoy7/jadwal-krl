@@ -1,2 +1,3 @@
-src/index.html
-dist/
+# Pustaka pihak ketiga dan data hasil skrip
+src/vendor/
+src/data/geo.json

@@ -1,19 +1,18 @@
 {
-  "name": "jadwal-cl-bekasi",
-  "version": "1.0.0",
+  "name": "jadwal-cl-jabodetabek",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Jadwal Commuter Line Bekasi tujuan Bekasi/Cikarang (Gapeka 2026), hemat kuota, perlu internet",
+  "description": "Jadwal KRL Jabodetabek semua lin (Gapeka 2026): cari rute dengan pindah KA, papan per stasiun, peta posisi KA. Hemat kuota, perlu internet",
   "scripts": {
     "build": "node scripts/build.js",
     "test": "node --test --test-concurrency=1",
-    "lint": "eslint src scripts tests",
-    "format": "prettier --write src scripts tests",
+    "lint": "eslint src scripts tests middleware.js",
+    "format": "prettier --write src scripts tests middleware.js",
     "test:e2e": "node tests/e2e/smoke.e2e.mjs",
     "check": "npm run lint && npm test && npm run build",
-    "format:check": "prettier --check src scripts tests",
+    "format:check": "prettier --check src scripts tests middleware.js",
     "serve": "node scripts/serve.js",
-    "ubah": "node scripts/ubah.js",
     "audit": "npm audit --audit-level=high"
   },
   "devDependencies": {

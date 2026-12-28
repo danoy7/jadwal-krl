@@ -1,103 +1,163 @@
-# Jadwal Commuter Line Bekasi tujuan Bekasi/Cikarang
+# Jadwal KRL Jabodetabek
 
-Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KAI Commuter berdasarkan Gapeka 2026 (update 1 Desember 2026): Cari Jadwal, Per Stasiun (papan keberangkatan dan jadwal seharian), dan Peta Lin Cikarang dengan posisi KA menurut jadwal. Sengaja **tidak bisa dipakai offline** dan dirancang hemat kuota data (lihat bagian Jaringan dan kuota).
+> Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter.
+
+Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** berdasarkan Gapeka 2026 (update 3 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, dan Tanjung Priok. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota, sengaja tidak offline).
+
+Fitur:
+
+- **Cari Rute** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan tautan rute (`#r=BKS-THB`).
+- **Rute favorit**: bintang di atas hasil menyimpan rute di perangkat (localStorage `jkrl_rute`, tanpa server); satu ketukan mencari KA dari sekarang, dengan tombol arah pulang.
+- **Selalu terkini**: jam formulir mengikuti waktu sampai diubah pengguna; hasil dan jenis hari diperbarui saat aplikasi dilihat lagi atau hari operasi berganti pukul 03.00 (`dayCheck` di `nav.js`, `refreshStale` di `cari.js`).
+- **Bagikan** mengirim tautan rute.
+- **Pencarian stasiun** menerima singkatan ("jkt kota") dan salah ketik ringan ("mangarai"). Daftar singkatan ada di `src/js/core/cocok.js`.
+- **Tombol Kembali**: pindah menu dan pemilih stasiun masuk riwayat browser (`histPush` di `util.js`, `popstate` di `nav.js`).
+- **Layar lebar** (mulai 1000 px, `src/css/wide.css`): menu di kiri, isi menu di sebelahnya, dan peta selalu tampil di kanan. Di ponsel peta tetap menu tersendiri.
+- **Per Stasiun**: "Berangkat terdekat" (papan keberangkatan langsung per lin dan arah) dan "Jadwal seharian" (dibuka dari KA berikutnya, dengan lompatan per jam).
+- **Peta**: jalur rel dan stasiun di atas OpenStreetMap, dengan rangkaian KRL tampak atas (8 sampai 12 kereta menurut lin, diatur di `src/js/core/rangkaian.js`) yang bergerak menurut jadwal (bukan GPS) dan saringan per lin.
+- **Tampilan**: selalu terang, biru sebagai warna aplikasi, warna lin untuk informasi. Aturannya ada di `docs/panduan-merek.md`. Ikon layanan bercincin: B, C, R, T, TP, A, M, S, BK, CB.
+- **Daftar Lin**: jumlah KA, KA pertama/terakhir per arah, daftar stasiun termasuk cabang.
+- **Jenis hari**: KA berakhiran F batal pada Sabtu, Minggu, dan Libur Nasional. Dipilih otomatis dari tanggal, termasuk libur nasional (daftar `HOLIDAYS` di `src/js/core/time.js`, dari SKB 3 Menteri 2026 dan 2027; cuti bersama tetap hari kerja). Perbarui daftar itu setiap SKB baru terbit.
+- Full Racket dan KA yang berganti nomor (mis. 2115 → 5776 di Duri) ditampilkan sebagai satu perjalanan "tetap di kereta".
+
+## Deploy
+
+Langkah lengkap dari membuat repo GitHub, pull request, sampai deploy ke Vercel ada di `DEPLOY.md`.
 
 ## Struktur
 
 ```
 src/
-  index.html            kerangka halaman ({{CSS}}, {{JS}}, {{LOGO}} diisi saat build)
+  index.html            kerangka halaman ({{CSS_URL}}, {{JS_URL}}, {{LOGO_URL}}, {{CSP}} diisi saat build)
   data/
-    jadwal.json         Gapeka (baris mentah), stasiun, urutan, jarak, Full Racket, catatan KA
-    transit.json        moda transit per stasiun
-    peta.json           koordinat stasiun di peta
+    jadwal.json         lin, pola lintasan, stasiun, jarak, Full Racket, lanjutan, KA batal libur, baris Gapeka
+    transit.json        moda lain per stasiun (MRT, LRT, KA Bandara)
+    geo.json            koordinat stasiun dan jalur rel dari OpenStreetMap (dibuat oleh tools/geo.py)
+    kode.json           kode dan nomor stasiun peta resmi
+    peta.json           peta skematik lama, tidak dipakai lagi (dibuat oleh tools/layout.py)
+  vendor/               Leaflet 1.9.4 (BSD-2), dimuat hanya di menu Peta
   js/core/              logika murni tanpa DOM, diuji otomatis
-    data.js  time.js  trips.js  fare.js  transfers.js  board.js
-  js/ui/                lapisan tampilan (DOM): cari, station, map, nav, extras, trainpos, misc
-  css/                  base, board, map, components
-  assets/logo.png
-public/                 manifest.webmanifest, ikon, sw.js (kill-switch), vercel.json dan _headers (header cache)
-scripts/build.js        membangun dist/ (aset berhash, data terpisah; minifikasi bila esbuild ada)
-scripts/serve.js        server statis lokal dengan header cache seperti produksi
-tests/                  uji unit (node:test) dan uji e2e (Playwright)
+    data.js  time.js  trips.js  fare.js  route.js  board.js  position.js  validate.js  escape.js
+  js/ui/                lapisan tampilan: util, picker, cari, stasiun, peta, lintas, nav
+  css/                  base (token), components, board, map, skin, pemberitahuan, daftar-lin, cards, wide, mendatar, huruf-besar
+tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), geo.py (jalur rel dari OSM), layout.py (peta skematik lama), merek.mjs (ikon dan gambar pratinjau)
+docs/                   panduan-merek.md
+public/                 manifest, ikon, og.png (pratinjau tautan), sw.js (kill-switch)
+scripts/                build.js, headers.js, serve.js
+tests/                  uji unit (node:test) dan e2e (Playwright)
 ```
 
 ## Perintah
 
-| Perintah               | Fungsi                                                             |
-| ---------------------- | ------------------------------------------------------------------ |
-| `npm run build`        | membuat `dist/` (kerangka HTML, aset berhash, data terpisah)       |
-| `npm run serve`        | melayani `dist/` di http://127.0.0.1:8080 untuk dicoba lokal       |
-| `npm test`             | uji unit logika inti dan validasi data (tanpa browser)             |
-| `npm run test:e2e`     | uji di browser sungguhan (butuh `playwright`, jalankan build dulu) |
-| `npm run lint`         | ESLint                                                             |
-| `npm run format:check` | cek format Prettier                                                |
-| `npm run check`        | lint, tes, lalu build                                              |
+| Perintah           | Fungsi                                                       |
+| ------------------ | ------------------------------------------------------------ |
+| `npm run build`    | membuat `dist/` (kerangka HTML, aset berhash, data terpisah) |
+| `npm run serve`    | melayani `dist/` di http://127.0.0.1:8080                    |
+| `npm test`         | uji unit logika inti dan validasi data                       |
+| `npm run test:e2e` | uji di browser sungguhan (jalankan build dulu)               |
+| `npm run lint`     | ESLint                                                       |
+| `npm run check`    | lint, tes, lalu build                                        |
 
-## Jaringan dan kuota
+## Format data
 
-Hasil build (`dist/`):
+Baris Gapeka: `<no KA> <pola> <stasiun awal> <jam HHMM atau Ls ...>`, misalnya `1125 B1 DP 0405 0409 ... Ls ... 0504`.
+`patterns` berisi urutan stasiun tiap pola (per lin dan arah); jam di baris dipetakan berurutan mulai dari stasiun awal. `Ls` berarti KA tidak berhenti. Jam yang lebih kecil dari sebelumnya berarti lewat tengah malam.
+
+## Memperbarui Gapeka dari PDF KAI Commuter
 
 ```
-index.html                   kerangka kecil (~3 KB terkompresi), selalu divalidasi ulang
-assets/app.<hash>.js|css     kode dan gaya, cache 1 tahun (nama berhash)
-assets/logo.<hash>.png
-data/version.json            ~30 byte, TIDAK di-cache: penunjuk berkas data terbaru
-data/jadwal.<hash>.json      Gapeka, cache 1 tahun, diunduh ulang hanya jika isinya berubah
+python3 -I tools/extract.py Jadwal.pdf /tmp/raw.json     # butuh pdfplumber
+python3 -I tools/convert.py /tmp/raw.json src/data/jadwal.json
+npm test && npm run build
 ```
 
-- **Kunjungan pertama:** sekitar 35 KB terkompresi gzip.
-- **Kunjungan berikutnya:** hanya `version.json` (~30 byte) dan validasi `index.html`; aset dan data diambil dari cache peramban.
-- **Tidak offline:** setiap dibuka, aplikasi meminta `version.json` dengan `cache: 'no-store'`. Bila gagal, muncul pesan "perlu internet" dan tombol coba lagi. `sw.js` sengaja berisi _kill-switch_ yang menghapus service worker dan cache lama di perangkat yang pernah memasangnya.
-- Tab yang dibiarkan terbuka lama mengecek `version.json` lagi saat kembali aktif (paling cepat tiap 30 menit) dan memuat ulang bila Gapeka berganti.
-- Header cache dan keamanan dibuat otomatis saat build dari `scripts/headers.js` menjadi `dist/vercel.json` dan `dist/_headers` (Vercel, Netlify, Cloudflare Pages). Hosting lain perlu aturan setara: `index.html` no-cache, `/assets/*` dan `/data/jadwal.*` immutable, `/data/version.json` no-store, serta kompresi gzip/brotli.
+`extract.py` membaca posisi setiap jam di halaman dan memetakannya ke kolom stasiun terdekat, sehingga sel kosong (stasiun yang tidak dilalui) tidak menggeser data. `convert.py` memeriksa jam tidak mundur, relasi cocok dengan stasiun awal/akhir, dan setiap ruas punya jarak. Bila jumlah KA berubah, sesuaikan angka di `tests/data.test.js`, `tests/build.test.js`, dan `tests/boot.test.js`.
+
+Cukup unggah dua berkas baru: `dist/data/jadwal.<hash>.json` dan `dist/data/version.json`.
+
+Catatan dari PDF update 3 Desember 2026:
+
+- KA 1175F tertulis relasi `Clt - Jakk`, tetapi jamnya mulai dari kolom Bogor (06.11). Aplikasi mengikuti jam di tabel.
+- KA 5707 tertulis relasi `Mri-Ak`, tetapi ada jam di Kampung Bandan (06.44). Aplikasi mengikuti jam di tabel.
+- Catatan lanjutan KA Tangerang tercetak di antara dua baris; pasangannya ditetapkan di `convert.py` (2115 → 5776, 5747 → 2124).
+
+## Pemberitahuan (info gangguan, perubahan jadwal)
+
+Pemberitahuan dibaca dari `data/pemberitahuan.json` setiap aplikasi dibuka (nama tetap, tanpa cache
+lama). Tampil sebagai spanduk di Cari Jadwal, angka pada ikon lonceng, dan daftar di halaman
+Pemberitahuan. Hanya yang berlaku pada tanggal hari ini (WIB) yang tampil; Gangguan dan Penting di atas.
+
+Cara memperbarui:
+
+1. Buka `/pengelola` (mis. `https://jadwal-cl-jabodetabek.vercel.app/pengelola`) dan masuk dengan
+   nama pengguna dan sandi pengelola. Halaman ini tidak ditautkan dari aplikasi penumpang.
+2. Tambah, ubah, atau hapus pemberitahuan (judul, isi, tingkat Info/Penting/Gangguan, lin terkait,
+   tanggal berlaku). Perubahan tersimpan sebagai draf di perangkat itu saja.
+3. Ketuk **Unduh pemberitahuan.json** (atau **Salin JSON**).
+4. Ganti `src/data/pemberitahuan.json` di proyek lalu deploy (`npm run build`). Bisa juga langsung
+   mengganti `data/pemberitahuan.json` di hosting tanpa build ulang.
+
+Login pengelola dijaga `middleware.js` (Vercel Routing Middleware, HTTP Basic Auth). Atur di Vercel:
+Settings → Environment Variables → `ADMIN_USER` dan `ADMIN_PASSWORD` (minimal 12 karakter) untuk
+Production dan Preview, lalu deploy ulang. Tanpa keduanya, `/pengelola` tertutup (503). Menu
+pengelola tetap tidak bisa mengubah apa yang dilihat orang lain sampai berkasnya di-deploy.
+
+Mencoba lokal: `ADMIN_USER=admin ADMIN_PASSWORD=sandi-panjang-sekali npm run serve`, lalu buka
+http://127.0.0.1:8080/pengelola. Isi divalidasi ketat (`src/js/core/notice.js`) dan selalu ditampilkan sebagai teks.
+
+## Daftar Lin dan headway
+
+Daftar Lin menghitung headway (selang antar-KA) dari Gapeka, per lin dan arah
+(`src/js/core/headway.js`): rata-rata dan selang terlama untuk sibuk pagi 06.00–09.00, siang
+10.00–15.00, sibuk sore 16.00–19.00, dan malam 20.00–24.00, ditambah grafik jumlah KA per jam.
+
+Supaya transparan:
+
+- Bawaannya dihitung di stasiun yang paling banyak keberangkatan KA lin itu, dan nama stasiunnya
+  selalu ditulis ("Dihitung di St. Citayam: 181 dari 194 KA arah ini berangkat dari sini").
+- Pengguna bisa memilih stasiun lain. Di stasiun ujung (mis. Bogor untuk arah Bogor) yang dihitung
+  adalah kedatangan.
+- Daftar relasi (stasiun awal → akhir) menunjukkan jumlah KA tiap relasi dan menandai relasi yang
+  tidak lewat stasiun hitung, mis. KA Depok → Jakarta Kota tidak terhitung di Citayam.
+
+## Jaringan, kuota, dan banyak pengguna sekaligus
+
+Aplikasi ini sepenuhnya statis: tidak ada server aplikasi, basis data, atau API yang bisa kewalahan.
+Semua berkas dilayani CDN Vercel dari lokasi terdekat pengguna, jadi lonjakan pengguna (jam sibuk,
+gangguan besar) ditangani CDN, bukan oleh satu server.
+
+- Kunjungan pertama sekitar 65 KB terkompresi (data jadwal ~32 KB).
+- Aset dan data jadwal berhash di-cache satu tahun (`immutable`): dari browser yang sama tidak
+  diminta lagi sampai Gapeka/aplikasi berubah.
+- `index.html`, `version.json` (~100 byte), dan `pemberitahuan.json` divalidasi ulang dengan ETag
+  (`no-cache`); bila tidak berubah, jawabannya 304 tanpa isi.
+- Menu Peta mengunduh Leaflet dan jalur rel (~52 KB, sekali saja) serta gambar peta OpenStreetMap sesuai area yang dilihat. Di ponsel, halaman awal tidak memuatnya; di layar lebar peta langsung dimuat.
+- Server gambar OSM gratis tanpa jaminan layanan ([aturan pemakaian](https://operations.osmfoundation.org/policies/tiles/)). Bila pengguna sudah banyak, ganti `OSM` di `src/js/ui/peta.js` dan `img-src` di `scripts/headers.js` ke penyedia berbayar.
+- Pencarian rute, papan, peta, dan headway dihitung di perangkat pengguna, tidak ada beban di server.
+- Tab yang lama terbuka hanya mengecek `version.json` paling sering tiap 30 menit.
+
+Header cache dan keamanan dibuat dari `scripts/headers.js` menjadi `dist/vercel.json` dan `dist/_headers`.
 
 ## Keamanan
 
-Lapisan yang ada (semuanya diuji di `tests/security.test.js`, `tests/validate.test.js`, `tests/boot.test.js`, dan e2e):
+Ringkasnya (rincian di `SECURITY.md`):
 
-- **CSP ketat** (header dan `<meta>`): `script-src 'self'` tanpa inline script dan tanpa eval, `connect-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'none'`. Inline hanya diizinkan untuk **gaya** (atribut `style`), itulah sisa kelemahan CSP.
-- **Header lain:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, COOP, CORP, HSTS.
-- **Validasi data fail-closed** (`src/js/core/validate.js`): nama, catatan, kode, dan setiap baris Gapeka harus cocok pola ketat; karakter markup ditolak sebelum dipakai.
-- **`esc()`** untuk teks data yang masuk ke `innerHTML`; isi `localStorage` (pencarian terakhir) divalidasi terhadap kode stasiun yang dikenal.
-- **Keutuhan data:** `version.json` memuat SHA-256 berkas data; pemuat menolak data yang hash-nya tidak cocok.
-- **Penanganan error:** pesan error teknis tidak ditampilkan ke pengguna.
+- **SQL injection tidak berlaku**: tidak ada basis data, server, atau kueri. Data hanya berkas JSON
+  statis yang dibaca, divalidasi ketat (fail-closed), dan tidak pernah dieksekusi.
+- **XSS**: CSP ketat (`script-src 'self'`, `script-src-attr 'none'`, tanpa `eval`/inline script),
+  semua teks data lewat `esc()`, masukan alamat (`#r=`) dan `localStorage` dicek terhadap kode stasiun
+  yang sah (termasuk menolak `__proto__`).
+- **Clickjacking & penyusupan bingkai**: `frame-ancestors 'none'` dan `X-Frame-Options: DENY`.
+- **Data rusak/diubah**: hash SHA-256 jadwal dicek sebelum dipakai; pemberitahuan divalidasi per kolom.
+- **Transport**: HSTS satu tahun, `upgrade-insecure-requests`, `Referrer-Policy: no-referrer`,
+  `Permissions-Policy` mematikan kamera, mikrofon, lokasi, dll.
+- **Rantai pasok**: satu pustaka runtime, Leaflet, disimpan di repo (`src/vendor/`) dan disajikan dari situs sendiri; npm hanya untuk alat build dan uji.
+- **Satu-satunya pihak luar**: gambar peta dari `tile.openstreetmap.org`, hanya saat menu Peta dibuka. Server OSM menerima alamat IP pengguna, area peta yang dilihat, dan nama situs (tanpa `#r=`).
+- **Pelaporan celah**: `/.well-known/security.txt`.
 
-Batasan yang perlu diketahui:
+## Batasan
 
-- Hash di `version.json` melindungi dari berkas rusak atau diubah sebagian, **bukan** dari penyerang yang menguasai hosting (ia bisa mengganti kedua berkas sekaligus, atau kodenya). Perlindungan penuh butuh tanda tangan digital (mis. Ed25519) dengan kunci privat yang disimpan di luar hosting.
-- Aktifkan autentikasi dua langkah di akun hosting dan domain, dan batasi siapa yang boleh mengunggah.
-- Skrip analitik `/_vercel/insights/script.js` hanya ada di Vercel. Hapus tag-nya di `src/index.html` bila tidak diperlukan.
-- **Dependensi build** dipatok ke versi tepat di `package.json`, tetapi `package-lock.json` belum ada karena dibuat tanpa akses registry. Jalankan `npm install` sekali dengan internet, commit `package-lock.json`, lalu rutin `npm run audit`. Aplikasi hasil build sendiri tidak punya dependensi runtime.
-
-## Memperbarui Gapeka (tanpa mengganti aplikasi)
-
-1. Edit baris di `src/data/jadwal.json` (`rows`). Format: `<no KA> <jenis M|P|N|Q> <stasiun awal> <jam HHMM atau Ls ...>`.
-2. Jalankan `npm test`. Uji data memeriksa kode stasiun, urutan jam, nomor KA ganda, serta rujukan Full Racket, catatan, peta, dan transit.
-3. Jika jumlah baris berubah sengaja, perbarui angka di `tests/trips.test.js`, `tests/data.test.js`, dan `tests/build.test.js`.
-4. `npm run build`. Nama berkas kode tidak berubah karena data tidak ada di dalamnya, jadi cukup unggah dua berkas: `dist/data/jadwal.<hash baru>.json` dan `dist/data/version.json`. Pengguna langsung mendapat jadwal baru, tanpa mengunduh ulang kode.
-
-## Catatan arsitektur
-
-- Modul `core` adalah ESM murni dan bisa diuji di Node. Saat build, modul digabung berurutan menjadi satu skrip (import dibuang, export dilepas, JSON diinline).
-- Lapisan `ui` masih berbagi satu lingkup skrip (variabel seperti `A`, `B`, `V`, `LZ`). Ini warisan versi awal dan menjadi langkah refaktor berikutnya (modul state dan komponen).
-- Posisi KA di peta adalah perkiraan berdasarkan Gapeka, bukan GPS.
-- Data jadwal dimuat saat berjalan lewat `src/js/boot.js` (`loadJadwal`); modul inti membacanya dari variabel `jadwal`. Saat uji unit, `core/data.js` mengimpor JSON langsung.
-
-## Pengumuman perubahan jadwal
-
-Isi `pembaruan` di `src/data/jadwal.json` (`id`, `tanggal`, `judul`, `poin` maksimal 6 butir). Setiap kali `id` diganti, pengguna lama melihat kotak kuning di bagian atas satu kali sampai menekan "Mengerti". Pengguna baru tidak melihatnya. Penanda tersimpan di localStorage (`krl_upd`). Teks hanya boleh huruf, angka, spasi, titik, koma, dan tanda hubung.
-
-## Mengubah informasi tanpa menyunting JSON
-
-Jalankan `npm run ubah`, lalu pilih menu dengan mengetik angka:
-
-1. Pengumuman perubahan jadwal (muncul satu kali di layar pengguna)
-2. Catatan pada KA tertentu
-3. KA yang baru melayani penumpang dari stasiun tertentu
-4. Tautan CCTV stasiun (boleh menempel tautan lengkap)
-5. Jadwal KA: lihat, tambah, ubah, atau hapus satu baris
-
-Setiap perubahan divalidasi lebih dulu dan baru disimpan ke `src/data/jadwal.json` jika benar.
-Setelah selesai: `npm run build && npm test`, lalu `git add -A`, `git commit`, `git push`.
-Teks catatan dan pengumuman hanya boleh berisi huruf, angka, spasi, titik, koma, dan tanda hubung.
+- Jarak dan tarif adalah perkiraan (jarak terpendek di jaringan; beberapa ruas, seperti Maja–Rangkasbitung dan Lin Tanjung Priok, memakai nilai perkiraan).
+- Posisi KA di peta adalah perkiraan dari Gapeka, bukan GPS. KA dianggap melaju rata di antara dua perhentian.
+- Gangguan dan keterlambatan hari ini tidak tampil.
+- Daftar libur nasional diisi manual sampai akhir 2027; tambahkan tahun berikutnya setelah SKB terbit.

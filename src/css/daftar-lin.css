@@ -1,0 +1,421 @@
+/* Daftar Lin: ringkasan headway */
+.ov,
+.lnc {
+  position: relative;
+  background: var(--card);
+  border-radius: var(--r-l);
+  box-shadow: var(--lift);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.ovh b,
+.lnc header b {
+  display: block;
+  font-size: var(--f-lg);
+}
+.ovh small,
+.lnc header small {
+  color: var(--mu);
+  font-size: var(--f-sm);
+}
+.ovr {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 5.25rem;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: var(--f-md);
+}
+.ovt {
+  height: 12px;
+  border-radius: var(--r-s);
+  background: var(--soft);
+}
+.ovt i {
+  display: block;
+  height: 100%;
+  width: var(--w);
+  border-radius: 0 var(--r-s) var(--r-s) 0;
+  background: var(--lc);
+}
+.lnc header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--bd);
+}
+.hd2 {
+  padding: 10px 0 2px;
+}
+.hdh {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--f-md);
+}
+.hdh span {
+  color: var(--mu);
+  font-size: var(--f-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hb {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  overflow: visible;
+}
+.hb:focus-visible {
+  border-radius: var(--r-s);
+}
+.hb .pk {
+  fill: var(--soft);
+}
+.hb .bl {
+  stroke: var(--bd);
+  stroke-width: 1;
+}
+.hb text {
+  font-size: var(--f-svg);
+  fill: var(--tx);
+  text-anchor: middle;
+  font-weight: 700;
+}
+.hb text.ax {
+  fill: var(--mu);
+  font-weight: 400;
+}
+.hb .hit {
+  fill: transparent;
+}
+.hb g {
+  cursor: pointer;
+}
+.hb g path {
+  transition: opacity 0.15s;
+}
+.hb:hover g path,
+.hb:has(g.on) g path {
+  opacity: var(--o-mati);
+}
+.hb:hover g:hover path,
+.hb:has(g.on) g.on path {
+  opacity: 1;
+}
+.hcap {
+  margin: 2px 0 6px;
+  font-size: var(--f-xs);
+  color: var(--mu);
+  min-height: 1.3em;
+}
+.hw4 > div + div {
+  border-left: 1px solid var(--bd);
+}
+.hw4 small {
+  display: block;
+  font-size: var(--f-xs);
+  color: var(--mu);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hw4 b {
+  font-size: var(--f-xl);
+  font-variant-numeric: tabular-nums;
+}
+.hw4 b i {
+  font-style: normal;
+  font-size: var(--f-xs);
+  font-weight: 500;
+  color: var(--mu);
+}
+.lsd {
+  margin-top: 10px;
+  border-top: 1.5px dashed var(--bd);
+}
+.lsd > summary {
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: var(--f-md);
+  color: var(--hl);
+}
+.lsd > summary::-webkit-details-marker {
+  display: none;
+}
+.lsd .chev {
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.lsd[open] .chev {
+  transform: rotate(-135deg);
+}
+
+/* Daftar Lin: sumber hitungan, pilihan stasiun, relasi */
+.ovn > span {
+  min-width: 0;
+}
+.ovn {
+  display: inline-flex;
+  gap: 6px;
+  font-weight: 600;
+  align-items: flex-start;
+  white-space: normal;
+}
+.ovn .ic {
+  margin-top: 2px;
+}
+.hsel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: var(--f-sm);
+  color: var(--mu);
+}
+.hsel span {
+  flex: none;
+}
+.hsel select {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--bdk);
+  border-radius: var(--r-m);
+  background: var(--bg);
+  color: var(--tx);
+  padding: 8px 8px;
+  font: inherit;
+  font-size: var(--f-lg);
+}
+.hsrc {
+  margin: 4px 0 0;
+  font-size: var(--f-sm);
+  color: var(--mu);
+}
+.hsrc b {
+  color: var(--tx);
+  font-weight: 600;
+}
+.hw4 small.mx {
+  font-size: var(--f-xs);
+  margin-top: 1px;
+  white-space: normal;
+  line-height: 1.25;
+}
+.rel {
+  margin-top: 10px;
+  font-size: var(--f-sm);
+}
+.relh {
+  font-weight: 600;
+  font-size: var(--f-sm);
+  margin-bottom: 4px;
+}
+.relh small {
+  font-weight: 400;
+  color: var(--mu);
+}
+.rel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rel li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4rem 3.125rem;
+  gap: 2px 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-top: 1px solid var(--bd);
+}
+.rel li small {
+  grid-column: 1 / -1;
+  color: var(--mu);
+  font-size: var(--f-xs);
+  font-variant-numeric: tabular-nums;
+}
+.rel li.nv {
+  opacity: var(--o-redup);
+}
+.rn {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rb {
+  height: 8px;
+  background: var(--soft);
+  border-radius: var(--r-s);
+}
+.rb i {
+  display: block;
+  height: 100%;
+  width: var(--w);
+  background: var(--lc);
+  border-radius: 0 var(--r-s) var(--r-s) 0;
+}
+.rel li > b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.rel details > summary {
+  cursor: pointer;
+  color: var(--hl);
+  font-weight: 600;
+  font-size: var(--f-sm);
+}
+
+/* ===== Daftar Lin ===== */
+#lday {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-bottom: 8px;
+}
+#lday button {
+  white-space: normal;
+  line-height: 1.2;
+  min-height: 40px;
+}
+
+/* Ringkasan: tiap baris bisa diketuk untuk membuka lin */
+button.ovr {
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  margin-top: 4px;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  font-size: var(--f-md);
+  cursor: pointer;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+}
+.ovr > b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--f-sm);
+  white-space: nowrap;
+  display: grid;
+  justify-items: end;
+}
+.ovr > b small {
+  font-weight: 500;
+  font-size: var(--f-xs);
+  color: var(--mu);
+}
+.ovn small {
+  font-size: var(--f-xs);
+  font-weight: 400;
+  color: var(--mu);
+  line-height: 1.3;
+  display: block;
+  white-space: normal;
+}
+
+/* Kartu lin dilipat */
+details.lnc > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.lnc > summary::-webkit-details-marker {
+  display: none;
+}
+details.lnc > summary header {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+details.lnc[open] > summary header {
+  border-bottom: 1px solid var(--bd);
+  padding-bottom: 10px;
+}
+details.lnc > summary header > span:not(.ic) {
+  flex: 1;
+  min-width: 0;
+}
+details.lnc .lsum {
+  display: block;
+  margin-top: 2px;
+  color: var(--tx);
+  font-weight: 600;
+}
+details.lnc > summary .chev {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--mu);
+  border-bottom: 2px solid var(--mu);
+  transform: rotate(45deg);
+  margin: 0 6px 4px 0;
+  transition: transform 0.2s;
+}
+details.lnc[open] > summary .chev {
+  transform: rotate(-135deg);
+  margin-bottom: -4px;
+}
+.lnb .lsd {
+  margin: 10px 0;
+}
+.ldir {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 4px 0 10px;
+}
+.ldir button {
+  white-space: normal;
+  line-height: 1.2;
+  min-height: 40px;
+}
+.hd2 + .hd2 {
+  border-top: 0;
+  margin-top: 0;
+}
+.hw4 small.pr {
+  display: block;
+  font-size: var(--f-xs);
+  color: var(--mu);
+  font-variant-numeric: tabular-nums;
+}
+.hflat {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-m);
+  background: var(--soft);
+  font-size: var(--f-md);
+}
+.hw4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: var(--r-m);
+  gap: 1px;
+  background: var(--bd);
+  border: 1px solid var(--bd);
+  overflow: hidden;
+}
+
+/* Kotak periode: 2 x 2 di layar sempit agar jam dan angka tidak terpotong */
+.hw4 > div {
+  padding: 6px 8px;
+  background: var(--card);
+  border: 0 !important;
+}
+@container (max-width: 32.5rem) {
+  .hw4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 32.5rem) {
+  .hw4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
