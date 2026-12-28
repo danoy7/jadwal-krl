@@ -487,15 +487,20 @@ details.pre .d {
   inset: 0;
   z-index: var(--z-jendela);
   background: var(--tirai);
+  container: pk / size;
+  box-shadow: 0 0 0 100vmax var(--tirai); /* sisa layar saat papan ketik bergerak */
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 .pkb {
   background: var(--card);
   width: 100%;
   max-width: 560px;
-  height: 88vh;
+  /* persen dari .pk, yang tingginya mengikuti bagian layar yang terlihat (lihat pkFit) */
+  height: max(90%, min(100%, 480px));
+  outline: none;
   border-radius: var(--r-l) var(--r-l) 0 0;
   display: flex;
   flex-direction: column;
@@ -513,7 +518,7 @@ details.pre .d {
     align-items: center;
   }
   .pkb {
-    height: 80vh;
+    height: max(80%, min(100%, 480px));
     border-radius: var(--r-l);
   }
 }
@@ -532,8 +537,7 @@ details.pre .d {
   cursor: pointer;
 }
 .pkh,
-#pkq,
-#pkf {
+#pkq {
   flex: none;
 }
 #pkq {
@@ -549,12 +553,28 @@ details.pre .d {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px;
 }
+/* ponsel mendatar dengan papan ketik terbuka: hanya tersisa sekitar 200 px */
+@container pk (max-height: 300px) {
+  .pkb {
+    padding-top: 6px;
+  }
+  .pkh {
+    margin-bottom: 4px;
+  }
+}
+/* saringan ikut tergulir bersama daftar, supaya daftar tetap terlihat di layar pendek */
+.pks {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -14px;
+  padding: 0 14px calc(20px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 #pkl {
   list-style: none;
   margin: 0 -14px;
-  padding: 0 0 20px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  padding: 0;
 }
 #pkl li[data-c] {
   display: flex;

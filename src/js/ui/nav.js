@@ -195,7 +195,7 @@ function hashRoute() {
 
 // Rute awal: tautan (#r=BKS-THB), pencarian terakhir, atau bawaan.
 {
-  let r = { a: 'BOO', b: 'JAKK' };
+  let r = { a: 'BKS', b: 'SUD' };
   const l = LS.get('last', null);
   if (l && isSt(l.a) && isSt(l.b) && l.a != l.b) r = { a: l.a, b: l.b };
   r = hashRoute() || r;

@@ -430,7 +430,7 @@ await check('tombol utama selalu terlihat dan hasil kosong punya jalan keluar', 
   assert.match(await p.textContent('#s'), /Tidak ada jadwal/);
   assert.equal(await p.textContent('#sum'), '');
   await p.click('.nila .go');
-  assert.match(await p.locator('#o details.r .kjt').first().textContent(), /04\.00/);
+  assert.match(await p.locator('#o details.r .kjt').first().textContent(), /04\.25/);
   assert.equal(await p.locator('#form').isVisible(), false);
   // jam tiba yang mustahil: tombol melepas batasnya
   await p.click('#fsm');
@@ -534,7 +534,8 @@ await check('masukan berbahaya di alamat & penyimpanan lokal diabaikan dengan am
   });
   await p4.goto(server.url + '#r=%3Cimg%20src=x%20onerror=alert(1)%3E');
   await p4.waitForSelector('main:not(.booting)');
-  assert.equal(await p4.getAttribute('#a', 'data-c'), 'BOO');
+  assert.equal(await p4.getAttribute('#a', 'data-c'), 'BKS'); // rute bawaan
+  assert.equal(await p4.getAttribute('#b', 'data-c'), 'SUD');
   assert.equal(await p4.locator('img[src="x"]').count(), 0);
   await p4.close();
 });
@@ -1034,6 +1035,146 @@ await check('layar awal ringkas: tombol Lihat Jadwal terlihat tanpa menggulir', 
   await p.context().close();
 });
 
+// Ukuran layar (piksel CSS) yang benar-benar terlihat: ponsel kecil sampai laptop, tegak dan mendatar,
+// termasuk iPhone 17 dengan bilah alamat Chrome (402 × 690).
+const LAYAR = [
+  [320, 568],
+  [344, 882],
+  [360, 640],
+  [375, 667],
+  [390, 664],
+  [393, 852],
+  [402, 690],
+  [402, 874],
+  [412, 915],
+  [440, 956],
+  [568, 320],
+  [667, 375],
+  [874, 402],
+  [956, 440],
+  [600, 960],
+  [768, 1024],
+  [1024, 768],
+  [1024, 1366],
+  [1280, 720],
+  [1920, 1080],
+];
+const layar = async ([width, height]) => {
+  const touch = width < 1100;
+  const nama = `${width}x${height}`;
+  const c = await browser.newContext({
+    viewport: { width, height },
+    hasTouch: touch,
+    isMobile: touch,
+  });
+  await fakeTiles(c);
+  const p = await c.newPage();
+  await p.clock.install({ time: at('07:20:00') });
+  await p.goto(server.url);
+  await p.waitForSelector('main:not(.booting)');
+  const lebar = async (di) =>
+    assert.deepEqual(
+      await p.evaluate(() => {
+        const W = document.documentElement.clientWidth;
+        const luar = [...document.querySelectorAll('button, summary, h2, h3, p, b, small, input')]
+          .filter((e) => e.checkVisibility() && !e.closest('.sr, .hj, #mpf, .leaflet-container'))
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width && (r.right > W + 1 || r.left < -1);
+          })
+          .map((e) => (e.id || e.className || e.textContent).toString().slice(0, 30));
+        return document.documentElement.scrollWidth > W ? ['halaman melebar', ...luar] : luar;
+      }),
+      [],
+      `${nama} ${di}`,
+    );
+  // Judul, tombol tutup, kolom cari, dan daftar harus utuh di dalam bagian layar yang terlihat.
+  const pemilih = (di, atas, tinggi) =>
+    p.evaluate(
+      ([di, atas, tinggi]) => {
+        const kotak = (id) => document.getElementById(id).getBoundingClientRect();
+        for (const id of ['pkt', 'pkx', 'pkq']) {
+          const r = kotak(id);
+          if (
+            r.top < atas - 1 ||
+            r.bottom > atas + tinggi + 1 ||
+            r.left < 0 ||
+            r.right > innerWidth + 1
+          )
+            throw new Error(`${di}: #${id} terpotong ${JSON.stringify(r)}`);
+        }
+        const d = kotak('pks');
+        if (d.bottom > atas + tinggi + 1 || d.height < 90)
+          throw new Error(`${di}: daftar terpotong ${JSON.stringify(d)}`);
+        const s = document.getElementById('pks');
+        s.scrollTop = 1e6;
+        const akhir = [...document.querySelectorAll('#pkl li')].at(-1).getBoundingClientRect();
+        if (akhir.bottom > d.bottom + 1)
+          throw new Error(`${di}: stasiun terakhir tidak terjangkau`);
+        s.scrollTop = 0;
+      },
+      [`${nama} ${di}`, atas, tinggi],
+    );
+  await lebar('awal');
+  for (const btn of ['#a', '#b']) {
+    await p.click(btn);
+    // tunggu gerakan membuka selesai
+    await p.evaluate(() =>
+      Promise.all(
+        document
+          .getElementById('pkb')
+          .getAnimations()
+          .map((x) => x.finished),
+      ),
+    );
+    await p.waitForTimeout(60);
+    await lebar('pemilih');
+    await pemilih('pemilih', 0, height);
+    // di layar sentuh papan ketik tidak langsung menutupi daftar
+    const fokus = await p.evaluate(() => document.activeElement.id);
+    assert.equal(fokus, touch ? 'pkb' : 'pkq', nama);
+    if (touch) {
+      // papan ketik terbuka: iPhone mengecilkan dan menggeser bagian yang terlihat
+      const lihat = Math.max(200, Math.round(height * 0.55));
+      await p.focus('#pkq');
+      const ubah = (h, y) =>
+        p.evaluate(
+          ([h, y]) => {
+            Object.defineProperty(visualViewport, 'height', { value: h, configurable: true });
+            Object.defineProperty(visualViewport, 'offsetTop', { value: y, configurable: true });
+            visualViewport.dispatchEvent(new Event('resize'));
+          },
+          [h, y],
+        );
+      await ubah(lihat, 60);
+      await pemilih('papan ketik', 60, lihat);
+      // tertutup lagi, tetapi iOS masih melaporkan geseran lama
+      await ubah(height, 60);
+      await pemilih('papan ketik ditutup', 0, height);
+    }
+    await p.click('#pkx');
+    assert.equal(await p.evaluate(() => scrollY), 0, nama);
+  }
+  await p.click('#go');
+  await p.locator('#o details.r > summary').first().click();
+  await lebar('hasil');
+  for (const m of ['vs', 'vp', 'vl']) {
+    const t = p.locator(`#mn [data-m="${m}"]`);
+    if (!(await t.isVisible())) continue; // peta selalu tampil di layar lebar
+    await t.click();
+    await p.waitForTimeout(250);
+    if (m == 'vl') await p.click('#lns details.lnc > summary');
+    await lebar(m);
+  }
+  await p.click('#nbt');
+  await p.waitForTimeout(250);
+  await lebar('pemberitahuan');
+  await c.close();
+};
+await check('semua ukuran layar: pemilih stasiun utuh dan tidak ada yang terpotong', async () => {
+  for (let i = 0; i < LAYAR.length; i += 5) await Promise.all(LAYAR.slice(i, i + 5).map(layar));
+});
+
 await check('Bagikan menyalin tautan rute', async () => {
   const p = await fresh('07:20:00', undefined, {
     permissions: ['clipboard-read', 'clipboard-write'],
@@ -1042,7 +1183,7 @@ await check('Bagikan menyalin tautan rute', async () => {
   await p.click('#go');
   await p.click('#shr');
   await p.waitForFunction(() => /Disalin/.test(document.getElementById('shr').textContent));
-  assert.match(await p.evaluate(() => navigator.clipboard.readText()), /#r=BOO-JAKK$/);
+  assert.match(await p.evaluate(() => navigator.clipboard.readText()), /#r=BKS-SUD$/);
   await p.context().close();
 });
 
