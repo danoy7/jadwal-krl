@@ -1,5 +1,4 @@
 /* Daftar Lin: ringkasan headway */
-.ov,
 .lnc {
   position: relative;
   background: var(--card);
@@ -8,36 +7,14 @@
   padding: 12px 14px;
   margin-bottom: 12px;
 }
-.ovh b,
 .lnc header b {
   display: block;
   overflow-wrap: anywhere;
   font-size: var(--f-lg);
 }
-.ovh small,
 .lnc header small {
   color: var(--mu);
   font-size: var(--f-xs);
-}
-.ovr {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 5.25rem;
-  gap: 8px;
-  align-items: center;
-  margin-top: 10px;
-  font-size: var(--f-md);
-}
-.ovt {
-  height: 12px;
-  border-radius: var(--r-s);
-  background: var(--soft);
-}
-.ovt i {
-  display: block;
-  height: 100%;
-  width: var(--w);
-  border-radius: 0 var(--r-s) var(--r-s) 0;
-  background: var(--lc);
 }
 .lnc header {
   display: flex;
@@ -48,18 +25,6 @@
 }
 .hd2 {
   padding: 10px 0 2px;
-}
-.hdh {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: var(--f-md);
-}
-.hdh span {
-  color: var(--mu);
-  font-size: var(--f-xs);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 .hb {
   display: block;
@@ -159,19 +124,6 @@
 }
 
 /* Daftar Lin: sumber hitungan, pilihan stasiun, relasi */
-.ovn > span {
-  min-width: 0;
-}
-.ovn {
-  display: inline-flex;
-  gap: 6px;
-  font-weight: 600;
-  align-items: flex-start;
-  white-space: normal;
-}
-.ovn .ic {
-  margin-top: 2px;
-}
 .hsel {
   display: grid;
   text-align: left;
@@ -195,7 +147,7 @@
   font-size: var(--f-lg);
 }
 .hsrc {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
   font-size: var(--f-md);
   color: var(--mu);
 }
@@ -279,35 +231,6 @@
   white-space: normal;
   line-height: 1.2;
   min-height: 40px;
-}
-
-/* Ringkasan: tiap baris bisa diketuk untuk membuka lin */
-button.ovr {
-  min-height: 44px;
-  width: 100%;
-  border: 0;
-  background: none;
-  padding: 6px 0;
-  margin-top: 4px;
-  text-align: left;
-  color: inherit;
-  font: inherit;
-  font-size: var(--f-md);
-  cursor: pointer;
-  grid-template-columns: 8.25rem minmax(0, 1fr) auto;
-}
-.ovr > b {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  font-size: var(--f-xs);
-  white-space: nowrap;
-  display: grid;
-  justify-items: end;
-}
-.ovr > b small {
-  font-weight: 500;
-  font-size: var(--f-xs);
-  color: var(--mu);
 }
 
 /* Kartu lin dilipat */

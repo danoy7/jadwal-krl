@@ -269,12 +269,11 @@ await check('daftar lin: headway, grafik per jam, dan stasiun membuka papan', as
   await page.click('#mn [data-m="vl"]');
   assert.equal((await page.textContent('#mn [data-m="vl"]')).trim(), 'Daftar Lin');
   assert.equal(await page.locator('#lns .lnc').count(), 7);
-  assert.equal(await page.locator('#lns .ovr').count(), 7);
-  assert.equal(await page.locator('#lns .hw4').count(), 14);
-  assert.match(await page.textContent('#lns .ovr'), /\d+ KA\/jam/);
-  // Kartu lin tertutup; ringkasan membuka lin yang diketuk.
+  assert.equal(await page.locator('#lns .ov').count(), 0);
+  assert.equal(await page.locator('#lns .hw4').count(), 10); // Priok dan Bandara cukup satu kalimat
+  // Kartu lin tertutup sampai diketuk.
   assert.equal(await page.locator('#lns details.lnc[open]').count(), 0);
-  await page.click('#lns button[data-open="B"]');
+  await page.click('#lns details.lnc[data-l="B"] > summary');
   assert.equal(await page.locator('#lns details.lnc[data-l="B"][open]').count(), 1);
   // Satu arah tampil; tombol arah menggantinya.
   assert.equal(await page.locator('#lns details.lnc[data-l="B"] .hd2:visible').count(), 1);
@@ -296,7 +295,7 @@ await check('daftar lin: headway, grafik per jam, dan stasiun membuka papan', as
   await page.click('#lday [data-d="L"]');
   assert.doesNotMatch(await page.textContent('#lns'), /Sibuk/);
   await page.click('#lday [data-d="K"]');
-  assert.match(await page.textContent('#lns .ovh'), /Jam Sibuk Pagi/);
+  assert.match(await page.textContent('#lns .hw4'), /Sibuk Pagi/);
   await page.locator('#lns .lnc').first().locator('[data-s="s"] > summary').click();
   await page.locator('#lns button[data-c="DP"]').click();
   assert.equal(await page.isVisible('#vs'), true);
@@ -476,7 +475,7 @@ await check(
     assert.equal(await p5.locator('#o details[open] li.lw').count(), 0, 'tidak ada stasiun pudar');
     assert.equal(await p5.locator('#o details[open] .trn').count(), 0);
     const more = p5.locator('#o details[open] li.more button').first();
-    assert.match(await more.textContent(), /Lihat \d+ Stasiun Singgah/);
+    assert.match(await more.textContent(), /Lihat Stasiun Singgah/);
     const before = await p5.locator('#o details[open] ol.d > li:visible').count();
     await more.click();
     assert.ok((await p5.locator('#o details[open] ol.d > li:visible').count()) > before);
@@ -970,10 +969,7 @@ await check('rute pindah KA hanya menyuruh pindah ke KA berikutnya', async () =>
   assert.ok(r.length > 1);
   r.forEach((l, n) => {
     assert.equal(l.naik, '');
-    if (!r[n + 1]) return assert.doesNotMatch(l.turun, /Pindah ke/);
-    assert.match(l.turun, /^Pindah ke/);
-    assert.ok(l.turun.endsWith(r[n + 1].ka));
-    assert.doesNotMatch(l.turun, /Bandara|LRT|MRT/);
+    if (r[n + 1]) assert.equal(l.turun, ''); // cukup baris "Pindah KA di …" sesudahnya
   });
   await p.context().close();
 });

@@ -36,13 +36,6 @@
   .tr > summary > *:nth-child(3) {
     grid-area: 1 / 2;
   }
-  /* Daftar Lin: nama lin satu baris penuh, lalu batang dan angkanya */
-  button.ovr {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .ovn {
-    grid-column: 1 / -1;
-  }
   .hsel,
   .hw4 {
     grid-template-columns: minmax(0, 1fr);
