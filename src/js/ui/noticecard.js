@@ -10,7 +10,7 @@ const nWhen = (n) =>
     : n.dates.length
       ? fdates(n.dates)
       : n.from && n.until
-        ? `${fdate(n.from)} – ${fdate(n.until.slice(0, 10))}`
+        ? `${fdate(n.from)}–${fdate(n.until.slice(0, 10))}`
         : n.from
           ? `Mulai ${fdate(n.from)}`
           : n.until
@@ -49,5 +49,5 @@ const nPart = (x) =>
 function nCard(n) {
   const [first, ...rest] = bodyParts(n.body).map(nPart);
   const trips = nTrips(n);
-  return `<article class="nt lv-${n.level}${nTheme(n)}"><div class="nth"><span class="nlv"><i aria-hidden="true">${NLV_IC[n.level]}</i>${esc(LEVELS[n.level])}</span>${trips ? '' : `<span class="ics">${nLines(n)}</span>`}</div><h3>${esc(n.title)}</h3>${nWhen(n) ? `<p class="nwh">${IC.cal}${esc(nWhen(n))}</p>` : ''}${first || ''}${trips ? `<p class="ntk">Jam berangkat dari stasiun awal</p>${trips}` : ''}${rest.join('')}</article>`;
+  return `<article class="nt lv-${n.level}${nTheme(n)}"><div class="nth"><span class="nlv"><i aria-hidden="true">${NLV_IC[n.level]}</i>${esc(LEVELS[n.level])}</span>${trips ? '' : `<span class="ics">${nLines(n)}</span>`}</div><h3>${esc(n.title)}</h3>${nWhen(n) ? `<p class="nwh">${IC.cal}${esc(nWhen(n))}</p>` : ''}${first || ''}${trips ? `<p class="ntk">Waktu berangkat dari stasiun awal</p>${trips}` : ''}${rest.join('')}</article>`;
 }

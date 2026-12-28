@@ -128,8 +128,9 @@ details[open] > summary .dn > .thx::after {
   padding: 4px 8px;
   background: var(--soft);
   color: var(--hl);
-  white-space: nowrap;
   border-radius: var(--r-p);
+  white-space: nowrap;
+  text-align: center;
 }
 .stt.sg {
   background: var(--warnbg);

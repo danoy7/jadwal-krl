@@ -8,42 +8,42 @@
       "short": "Bogor",
       "icon": "B",
       "color": "#E21F26",
-      "route": "Jakarta Kota – Bogor/Nambo"
+      "route": "Jakarta Kota–Bogor/Nambo"
     },
     "K": {
       "name": "Lin Cikarang",
       "short": "Cikarang",
       "icon": "C",
       "color": "#27AAE1",
-      "route": "Kampung Bandan – Cikarang, lewat Manggarai atau Pasar Senen"
+      "route": "Kampung Bandan–Cikarang, melalui Manggarai atau Pasar Senen"
     },
     "R": {
       "name": "Lin Rangkasbitung",
       "short": "Rangkasbitung",
       "icon": "R",
       "color": "#8CC63F",
-      "route": "Tanah Abang – Rangkasbitung"
+      "route": "Tanah Abang–Rangkasbitung"
     },
     "T": {
       "name": "Lin Tangerang",
       "short": "Tangerang",
       "icon": "T",
       "color": "#B5651D",
-      "route": "Duri – Tangerang"
+      "route": "Duri–Tangerang"
     },
     "P": {
       "name": "Lin Tanjung Priok",
       "short": "Tanjung Priok",
       "icon": "TP",
       "color": "#E24A96",
-      "route": "Jakarta Kota – Tanjung Priok"
+      "route": "Jakarta Kota–Tanjung Priok"
     },
     "A": {
       "name": "Lin Bandara",
       "short": "Bandara",
       "icon": "A",
       "color": "#262262",
-      "route": "Manggarai/Bogor – Bandara Soekarno-Hatta",
+      "route": "Manggarai/Bogor–Bandara Soekarno-Hatta",
       "extra": true,
       "only": true
     },
@@ -52,7 +52,7 @@
       "short": "Merak",
       "icon": "LM",
       "color": "#00A651",
-      "route": "Rangkasbitung – Merak",
+      "route": "Rangkasbitung–Merak",
       "extra": true
     },
     "W": {
@@ -60,7 +60,7 @@
       "short": "Walahar",
       "icon": "LW",
       "color": "#7A3E9D",
-      "route": "Cikarang – Cikampek/Purwakarta",
+      "route": "Cikarang–Cikampek/Purwakarta",
       "extra": true
     }
   },
@@ -984,10 +984,10 @@
     "935F/936F"
   ],
   "notes": {
-    "2115": "Lanjut sebagai KA 5776 (Duri - Manggarai)",
-    "2124": "Sebelumnya dari KA 5747 (Manggarai - Duri)",
-    "5004": "Mulai melayani pengguna dari St. Matraman",
-    "5701": "Mulai melayani pengguna dari St. Sudirman",
+    "2115": "Lanjut sebagai KA 5776 (Duri–Manggarai)",
+    "2124": "Sebelumnya dari KA 5747 (Manggarai–Duri)",
+    "5004": "Mulai melayani penumpang dari Stasiun Matraman",
+    "5701": "Mulai melayani penumpang dari Stasiun Sudirman",
     "5747": "Lanjut sebagai KA 2124 tujuan Tangerang",
     "5776": "Sebelumnya sebagai KA 2115 dari Tangerang",
     "6089": "Lanjut ke Stasiun Jakarta Kota",

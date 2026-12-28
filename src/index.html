@@ -6,7 +6,7 @@
     <title>Jadwal Commuter Line · Cari Rute dan Posisi KA</title>
     <meta
       name="description"
-      content="Cari KRL berikutnya, lengkap dengan tempat pindahnya. Jadwal 8 lin menurut Gapeka 2026, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
+      content="Cari KRL berikutnya, lengkap dengan tempat pindahnya. Jadwal delapan lin menurut Gapeka 2026, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
     />
     <meta http-equiv="Content-Security-Policy" content="{{CSP}}" />
     <meta name="referrer" content="no-referrer" />
@@ -16,7 +16,7 @@
     <meta property="og:title" content="Jadwal Commuter Line" />
     <meta
       property="og:description"
-      content="Cari KRL berikutnya, lengkap dengan tempat pindahnya. Jadwal 8 lin menurut Gapeka 2026, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
+      content="Cari KRL berikutnya, lengkap dengan tempat pindahnya. Jadwal delapan lin menurut Gapeka 2026, papan tiap stasiun, dan peta posisi KA. Aplikasi tidak resmi."
     />
     <meta property="og:image" content="{{SITE}}og.jpg" />
     <meta property="og:image:width" content="1200" />
@@ -122,7 +122,7 @@
             <span class="lbl" id="tml">Waktu</span>
             <div class="seg" id="tmk" role="group" aria-labelledby="tml">
               <button class="on" data-k="n" type="button">Sekarang</button
-              ><button data-k="d" type="button">Pilih Jam</button
+              ><button data-k="d" type="button">Pilih Waktu</button
               ><button data-k="a" type="button">Tiba Sebelum</button>
             </div>
             <div class="tmd" id="tmd" hidden>
@@ -150,7 +150,7 @@
           </div>
           <button class="go" id="go" type="button">Lihat Jadwal</button>
         </div>
-        <div class="seg" id="g" role="group" aria-label="Filter rute" hidden>
+        <div class="seg" id="g" role="group" aria-label="Saring rute" hidden>
           <button class="on" data-v="" type="button">Semua Rute</button
           ><button data-v="1" type="button">Langsung</button
           ><button data-v="2" type="button">Pindah KA</button>
@@ -241,11 +241,11 @@
             <summary><h3>Cara Memakai</h3></summary>
             <ol>
               <li>
-                Pilih stasiun asal dan tujuan, lalu tekan <b>Lihat Jadwal</b>. Hasilnya memuat KA
-                dalam rentang 1 jam.
+                Pilih asal dan tujuan, lalu tekan <b>Lihat Jadwal</b>. Hasilnya memuat KA dalam 1
+                jam.
               </li>
               <li>
-                Berangkat nanti? Ketuk <b>Pilih Jam</b>. Harus sampai pada jam tertentu? Ketuk
+                Berangkat nanti? Ketuk <b>Pilih Waktu</b>. Harus tiba pada waktu tertentu? Ketuk
                 <b>Tiba Sebelum</b>. Untuk hari lain, buka <b>Tanggal</b>.
               </li>
               <li>Ketuk kartu jadwal untuk melihat stasiun singgah dan tempat pindah KA.</li>
@@ -259,7 +259,7 @@
                 melihat stasiun berikutnya.
               </li>
               <li>
-                <b>Peta</b>: perkiraan posisi KA saat ini. Ketuk kereta atau stasiun untuk
+                <b>Peta</b>: perkiraan posisi KA saat ini. Ketuk kereta atau stasiun untuk melihat
                 rinciannya.
               </li>
               <li><b>Daftar Lin</b>: daftar stasiun dan seberapa sering KA datang di tiap lin.</li>
@@ -269,11 +269,11 @@
             <summary><h3>Tanggal dan Jenis Hari</h3></summary>
             <p>
               KA bertanda <b>Hanya Hari Kerja</b> tidak beroperasi pada hari Sabtu, Minggu, dan
-              libur nasional. Jenis jadwal dipilih otomatis dari tanggal.
+              libur nasional. Jenis jadwal dipilih secara otomatis menurut tanggal.
             </p>
             <p>
-              Cuti bersama dihitung hari kerja karena Gapeka hanya menyebut libur nasional. Bila KAI
-              Commuter mengumumkan lain, buka <b>Tanggal</b> lalu pilih
+              Cuti bersama dihitung sebagai hari kerja karena Gapeka hanya menyebut libur nasional.
+              Jika KAI Commuter mengumumkan hal lain, buka <b>Tanggal</b>, lalu pilih
               <i>Sabtu, Minggu, dan Libur</i>.
             </p>
             <p>
@@ -296,29 +296,29 @@
                   Di Duri, hanya KA yang bertanda ini.
                 </dd>
                 <dt>Tidak Berhenti</dt>
-                <dd>KA melintas tanpa berhenti di stasiun itu. Jamnya ditulis “–”.</dd>
+                <dd>KA melintas tanpa berhenti di stasiun itu. Waktunya ditulis “–”.</dd>
                 <dt>Pindah KA</dt>
                 <dd>
-                  Turun lalu naik KA lain di stasiun yang sama. Waktu pindahnya dihitung minimal 4
-                  menit; sediakan lebih bila peron ramai.
+                  Turun, lalu naik KA lain di stasiun yang sama. Waktu pindahnya dihitung minimal 4
+                  menit; sediakan lebih jika peron ramai.
                 </dd>
                 <dt>Penanda Kuning ▼</dt>
                 <dd>Perkiraan posisi KA menurut jadwal, bukan GPS.</dd>
-                <dt>Segera, Berangkat, Sudah Lewat</dt>
+                <dt>Segera dan Berangkat</dt>
                 <dd>
-                  Segera: 3 menit lagi atau kurang. Berangkat: jamnya sudah tiba. Semuanya menurut
-                  jadwal, jadi KA yang terlambat mungkin belum datang.
+                  Segera: 3 menit lagi atau kurang. Berangkat: waktunya sudah tiba. Keduanya menurut
+                  jadwal sehingga KA yang terlambat mungkin belum datang.
                 </dd>
-                <dt>Tersingkat</dt>
-                <dd>Waktu tempuh paling singkat di daftar itu, belum tentu tiba paling awal.</dd>
+                <dt>Ikon Petir Hijau</dt>
+                <dd>Waktu tempuh tersingkat di daftar itu, tetapi belum tentu tiba paling awal.</dd>
                 <dt>Kotak Biru ⓘ</dt>
                 <dd>
                   Ada pilihan yang berangkat lebih akhir, tetapi tibanya sama atau lebih cepat.
                 </dd>
                 <dt>Selang Antar-KA</dt>
                 <dd>
-                  Rata-rata jarak waktu antara dua KA berurutan di satu stasiun. Jeda sebenarnya
-                  bisa lebih lama.
+                  Rata-rata jarak waktu dua KA berurutan di satu stasiun. Jeda sebenarnya bisa lebih
+                  lama.
                 </dd>
                 <dt>Jumlah KA</dt>
                 <dd>
@@ -342,14 +342,14 @@
             <summary><h3>Lin Bandara, Merak, dan Walahar</h3></summary>
             <p>
               <b>Lin Bandara</b> memakai tiket khusus. Di <b>Cari Jadwal</b>, KA-nya hanya
-              ditawarkan bila asal atau tujuan Anda Bandara Soekarno-Hatta.
+              ditawarkan jika asal atau tujuan Anda Bandara Soekarno-Hatta.
             </p>
             <p><b>Lin Merak</b>: pindah KA di Rangkasbitung.</p>
             <p>
               <b>Lin Walahar</b>: pindah KA di Cikarang. KA yang hanya melayani Cikarang–Cikampek
               bernama <b>Commuter Line Jatiluhur</b>.
             </p>
-            <p>Aplikasi ini tidak menampilkan tarif; cek di kanal resmi KAI Commuter.</p>
+            <p>Aplikasi ini tidak menampilkan tarif; lihat saluran resmi KAI Commuter.</p>
           </details>
           <details class="bts">
             <summary><h3>Sumber, Gangguan, dan Privasi</h3></summary>
@@ -358,13 +358,13 @@
               Gapeka 2026 (<span data-upd></span>) dan dapat berubah sewaktu-waktu.
             </p>
             <p>
-              Keterlambatan dan pembatalan hari ini <b>tidak terlihat</b> di aplikasi ini. Cek
+              Keterlambatan dan pembatalan hari ini <b>tidak terlihat</b> di aplikasi ini. Lihat
               <a href="https://www.kci.id/" target="_blank" rel="noopener">kci.id</a> atau akun
               resmi @commuterline.
             </p>
             <p>
-              Rute favorit hanya tersimpan di perangkat ini. Jumlah kunjungan dihitung lewat Vercel,
-              tanpa rute yang Anda cari. Gambar peta diambil dari OpenStreetMap.
+              Rute favorit hanya tersimpan di perangkat ini. Jumlah kunjungan dihitung melalui
+              Vercel, tanpa rute yang Anda cari. Gambar peta diambil dari OpenStreetMap.
             </p>
           </details>
         </div>

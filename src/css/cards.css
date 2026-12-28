@@ -75,17 +75,13 @@
 /* ===== Kartu hasil =====
    Kolom jam dibuat tetap agar jam sejajar dari kartu ke kartu dan dengan judul kolomnya. */
 #o {
-  --kt: 4rem;
-  --kc: 0rem;
+  --kt: 4.375rem;
   container-type: inline-size;
-}
-#o.cdx {
-  --kc: 4.75rem;
 }
 .kj,
 .oh {
   display: grid;
-  grid-template-columns: var(--kt) minmax(0, 1fr) var(--kt) var(--kc);
+  grid-template-columns: var(--kt) minmax(0, 1fr) var(--kt);
   column-gap: 8px;
   align-items: center;
 }
@@ -96,6 +92,10 @@
 }
 .oh span:nth-child(2) {
   text-align: center;
+}
+.oh span:last-child,
+.kjt:last-of-type {
+  text-align: right;
 }
 .kjt {
   font-size: var(--f-3xl);
@@ -127,12 +127,18 @@
   color: var(--mu);
   white-space: nowrap;
 }
+.kjd.fast small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ok);
+}
 .cdn {
-  justify-self: end;
+  grid-column: 1 / -1;
   font-size: var(--f-xs);
   font-weight: 600;
+  line-height: 1.3;
   color: var(--mu);
-  white-space: nowrap;
 }
 .cdn.on {
   color: var(--hl);
@@ -185,7 +191,9 @@
   font-style: normal;
 }
 .kwt {
-  flex-basis: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .chv {
   flex: none;
@@ -207,15 +215,14 @@
   margin: 10px 0 12px;
 }
 
-/* Layar sangat sempit: hitung mundur turun ke baris sendiri */
+/* Layar sangat sempit: ruang garis dipakai untuk lama perjalanan */
 @container (max-width: 20rem) {
-  .kj,
-  .oh {
-    grid-template-columns: var(--kt) minmax(0, 1fr) var(--kt);
+  .kjd {
+    justify-content: center;
   }
-  .cdn {
-    grid-column: 1 / -1;
-    justify-self: start;
+  .kjd::before,
+  .kjd::after {
+    display: none;
   }
 }
 /* Huruf sangat besar: jam di baris pertama, lama tempuh dan hitung mundur di baris kedua */
@@ -232,6 +239,9 @@
   }
   .kj .cdn {
     grid-row: 3;
+    /* tidak ikut menentukan lebar kolom; turun baris bila perlu */
+    width: 0;
+    min-width: 100%;
   }
 }
 

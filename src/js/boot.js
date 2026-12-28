@@ -65,7 +65,7 @@ export function showBootError(err) {
     '<b>' +
     (offline ? 'Tidak ada koneksi internet' : 'Jadwal belum bisa dimuat') +
     '</b><br>Aplikasi ini memerlukan internet untuk memuat jadwal terbaru. ' +
-    'Sambungkan ke internet, lalu coba lagi.<br><button id="bootRetry" type="button">Coba lagi</button>';
+    'Sambungkan ke internet, lalu coba lagi.<br><button id="bootRetry" type="button">Coba Lagi</button>';
   document.getElementById('bootRetry').onclick = () => location.reload();
   if (typeof console !== 'undefined') console.warn('Gagal memuat data:', err && err.message);
 }

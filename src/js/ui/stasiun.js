@@ -34,7 +34,7 @@ function ppr() {
 const dstHtml = (dst, thr) =>
   `<b>${esc(dst)}</b>${thr ? `<i class="thx"> → ${esc(thr.dst)}</i>` : ''}`;
 const thrNote = (thr) =>
-  thr ? `<span class="kb ol">Tetap di kereta · jadi KA ${esc(thr.no)}</span>` : '';
+  thr ? `<span class="kb ol">Tetap di kereta · menjadi KA ${esc(thr.no)}</span>` : '';
 
 // Satu KA bisa dibuka untuk melihat stasiun berikutnya. Isinya baru dibuat saat dibuka, dan KA yang
 // terbuka tetap terbuka saat papan digambar ulang.
@@ -102,7 +102,7 @@ function brd() {
       ? `<div class="pclk">Sekarang pukul <b class="fbc"></b></div>` +
         G.map(
           (g, q) =>
-            `<div class="fb" style="--lc:${lc(g.line)}"><div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm')}Lin ${esc(LINES[g.line].short)} · ke ${lab(g.lab)}</b></div>${q ? '' : '<div class="fbg"><span>Jam</span><span>Tujuan · Jam Tiba</span><span>Status</span></div>'}${
+            `<div class="fb" style="--lc:${lc(g.line)}"><div class="fbh"><b role="heading" aria-level="3">${ico(g.line, 'sm')}Lin ${esc(LINES[g.line].short)} · ke ${lab(g.lab)}</b></div>${q ? '' : '<div class="fbg"><span>Pukul</span><span>Tujuan · Waktu Tiba</span><span>Status</span></div>'}${
               g.rows.length
                 ? g.rows
                     .map((r) => {
@@ -116,11 +116,11 @@ function brd() {
                       return trainRow(
                         r.no,
                         'fbr',
-                        `<span class="fr1"><b class="ti">${r.k}</b><span class="dn">${dstHtml(r.dst, r.thr)}<small>KA ${esc(r.no)} · tiba ${r.ar}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span class="stt ${r.st[0]}">${r.st[1]}</span></span>`,
+                        `<span class="fr1"><b class="ti">${r.k}</b><span class="dn">${dstHtml(r.dst, r.thr)}<small>KA ${esc(r.no)} · tiba ${r.ar}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span class="stt ${r.st[0]}">${r.st[1].replace(' jam ', ' jam <br>')}</span></span>`,
                       );
                     })
                     .join('')
-                : `<div class="fbs">Tidak ada KA lagi hari ini. KA pertama <b>${fm(g.first)}</b>.</div>`
+                : `<div class="fbs">Tidak ada KA lagi hari ini. KA pertama pukul <b>${fm(g.first)}</b>.</div>`
             }</div>`,
         ).join('')
       : `<div class="n">Tidak ada KA yang berangkat dari ${esc(N[o])}.</div>`;
@@ -199,11 +199,11 @@ function daylist() {
   const hj = $('pp').querySelector('.hj')?.scrollLeft || 0;
   redraw(
     $('pp'),
-    `<div class="hj" role="group" aria-label="Lompat ke jam">${hours.map((h) => `<button type="button" data-j="${h}">${h}</button>`).join('')}</div>` +
+    `<div class="hj" role="group" aria-label="Lompat ke pukul">${hours.map((h) => `<button type="button" data-j="${h}">${h}</button>`).join('')}</div>` +
       (hide
         ? `<button type="button" class="pxb" id="pxb">Tampilkan ${nPast} KA yang Sudah Lewat</button>`
         : '') +
-      `<div class="tb"><div><span>Jam</span><span>Tujuan</span><span>Tiba di Tujuan</span></div>${rows}</div>`,
+      `<div class="tb"><div><span>Pukul</span><span>Tujuan</span><span>Tiba di Tujuan</span></div>${rows}</div>`,
   );
   $('pp').querySelector('.hj').scrollLeft = hj;
 }

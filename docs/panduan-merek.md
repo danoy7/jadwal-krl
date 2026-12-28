@@ -28,22 +28,23 @@ Tombol dan judul memakai huruf besar di awal kata: "Lihat Jadwal". Bila data ber
 Kode warna hanya ditulis di `:root` dalam `src/css/base.css`. Di tempat lain pakai tokennya; tes menolak kode warna
 langsung, token mati, dan pasangan warna yang kontrasnya kurang.
 
-| Token             | Warna                 | Dipakai untuk                                                 |
-| ----------------- | --------------------- | ------------------------------------------------------------- |
-| `--pri`           | `#0c6fd6`             | Tombol utama, tingkat Info                                    |
-| `--hl`            | `#0b5cc2`             | Teks tautan, teks pilihan aktif                               |
-| `--pilih`         | campuran `--pri` 14%  | Latar pilihan aktif: menu, tab, dan filter                    |
-| `--bg` / `--card` | `#eef6fb` / `#ffffff` | Latar halaman / kartu                                         |
-| `--soft`          | `#e9f4fb`             | Latar tenang di dalam kartu                                   |
-| `--tx` / `--mu`   | `#0a2340` / `#44617c` | Teks / teks sekunder                                          |
-| `--on`            | `#ffffff`             | Teks di atas warna penuh                                      |
-| `--ok`            | `#0b7a4c`             | Berangkat, tersingkat, tiba                                   |
-| `--warn`          | `#9c4f00`             | Tingkat Penting, KA terakhir, tidak berhenti                  |
-| `--bad`           | `#d23434`             | Tingkat Gangguan, kesalahan, hapus                            |
-| `--yel`           | `#ffb800`             | Posisi KA, bintang, angka baru; teks di atasnya selalu `--tx` |
-| `--ungu`          | `#6a4cc7`             | Lencana "Paling dekat" dengan jam tiba                        |
+| Token             | Warna                 | Dipakai untuk                                                      |
+| ----------------- | --------------------- | ------------------------------------------------------------------ |
+| `--pri`           | `#0c6fd6`             | Tombol utama, tingkat Info                                         |
+| `--hl`            | `#0b5cc2`             | Teks tautan, teks pilihan aktif                                    |
+| `--pilih`         | campuran `--pri` 14%  | Latar pilihan aktif: menu, tab, dan filter                         |
+| `--bg` / `--card` | `#eef6fb` / `#ffffff` | Latar halaman / kartu                                              |
+| `--soft`          | `#e9f4fb`             | Latar tenang di dalam kartu                                        |
+| `--tx` / `--mu`   | `#0a2340` / `#44617c` | Teks / teks sekunder                                               |
+| `--on`            | `#ffffff`             | Teks di atas warna penuh                                           |
+| `--ok`            | `#0b7a4c`             | Berangkat, tersingkat, tiba                                        |
+| `--warn`          | `#9c4f00`             | Tingkat Penting, KA terakhir, tidak berhenti                       |
+| `--bad`           | `#d23434`             | Tingkat Gangguan, kesalahan, hapus                                 |
+| `--yel`           | `#ffb800`             | Posisi KA, bintang, angka baru; teks di atasnya selalu `--tx`      |
+| `--yel-m`         | `#ffe38f`             | Awal gradasi baris pengumuman (ke `--yel`); teks di atasnya `--tx` |
+| `--ungu`          | `#6a4cc7`             | Lencana "Paling dekat" dengan jam tiba                             |
 
-Satu makna satu warna: pemberitahuan Penting berwarna `--warn` di spanduk maupun di daftarnya.
+Satu makna satu warna: pemberitahuan Penting berwarna `--warn` di daftarnya; baris pengumuman di Cari Jadwal selalu kuning.
 
 Pengumuman bertema: isi `"theme": "bts"` di `pemberitahuan.json` untuk warna ungu konser BTS
 (`--bts-1` `#b37eb5`, `--bts-2` `#a27eac`, `--bts-3` `#9b6c9a`, `--bts-4` `#87588e`, `--bts-5` `#5f2568`). Teks hanya

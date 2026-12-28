@@ -16,6 +16,7 @@
   --ka: #f0692a; /* muka KA di header */
   --ac: #14b4c8;
   --yel: #ffb800; /* posisi KA, favorit, angka baru; teks di atasnya --tx */
+  --yel-m: #ffe38f; /* kuning muda: awal gradasi baris pengumuman */
   --ok: #0b7a4c; /* berhasil, berangkat, tersingkat */
   --warn: #9c4f00; /* penting, KA terakhir, tidak berhenti */
   --bad: #d23434; /* gangguan, salah, hapus */

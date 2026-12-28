@@ -59,8 +59,9 @@ const useful = (a, b) => (t) =>
 const NETS = new Map(); // jaringan pencarian per susunan lin, dibuat saat diperlukan
 function netOf(a, b) {
   const ok = useful(a, b);
-  const key = LK.filter((k) => ok({ line: k })).join('');
-  if (!NETS.has(key)) NETS.set(key, network([...TK, ...TCK].filter(ok)));
+  const av = detour(a, b);
+  const key = LK.filter((k) => ok({ line: k })).join('') + av.size;
+  if (!NETS.has(key)) NETS.set(key, network([...TK, ...TCK].filter(ok), av));
   return NETS.get(key);
 }
 // Dari ujung Lin Merak, Lin Walahar, dan Lin Bandara sebagian stasiun butuh lebih dari 3 KA. Terbanyak 5: ke JIS,
@@ -166,7 +167,7 @@ document
   .forEach(
     (e) =>
       (e.innerHTML =
-        '<p>Jadwal yang berlaku mengikuti GAPEKA 2026. Aplikasi tidak terafiliasi dengan PT Kereta Commuter Indonesia.</p>'),
+        '<p>Jadwal yang berlaku mengikuti Gapeka 2026. Aplikasi tidak berafiliasi dengan PT Kereta Commuter Indonesia.</p>'),
   );
 document
   .querySelectorAll('[data-upd]')

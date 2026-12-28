@@ -12,7 +12,7 @@ LINES = {
     "B": {"name": "Lin Bogor", "short": "Bogor", "icon": "B", "color": "#E21F26",
           "route": "Jakarta Kota – Bogor/Nambo"},
     "K": {"name": "Lin Cikarang", "short": "Cikarang", "icon": "C", "color": "#27AAE1",
-          "route": "Kampung Bandan – Cikarang, lewat Manggarai atau Pasar Senen"},
+          "route": "Kampung Bandan–Cikarang, melalui Manggarai atau Pasar Senen"},
     "R": {"name": "Lin Rangkasbitung", "short": "Rangkasbitung", "icon": "R", "color": "#8CC63F",
           "route": "Tanah Abang – Rangkasbitung"},
     "T": {"name": "Lin Tangerang", "short": "Tangerang", "icon": "T", "color": "#B5651D",
@@ -147,7 +147,7 @@ def main(src, dst, old=None):
     # salah. Pasangannya pasti: 2115 lanjut sebagai 5776 dan 2124 adalah lanjutan 5747.
     for k in ("2113", "2115", "2122", "2124"):
         notes.pop(k, None)
-    notes["2115"] = "Lanjut sebagai KA 5776 (Duri - Manggarai)"
+    notes["2115"] = "Lanjut sebagai KA 5776 (Duri–Manggarai)"
     notes["2124"] = "Sebelumnya dari KA 5747 (Manggarai - Duri)"
     through["2115"] = "5776"
     through["5747"] = "2124"
