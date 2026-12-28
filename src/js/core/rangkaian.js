@@ -39,8 +39,9 @@ export function carCount(line, no) {
 // Seluruh lintasan satu KA dalam koordinat peta tingkat 0, dengan jarak kumulatif.
 // project(titik) -> [x, y]; rail(a, b) -> titik-titik rel; at: letak tiap stasiun di lintasan.
 // lane: stasiun transit tempat lin ini memakai jalur di sebelah lin lain, [letak, urutan jalur].
+// turn: titik (indeks) tempat KA berbalik arah, yaitu KA Bandara di Duri: datang dan pergi lewat rel yang sama.
 export function trainPath(line, codes, stations, rail, project) {
-  const p = { x: [], y: [], d: [], at: [], lane: [] };
+  const p = { x: [], y: [], d: [], at: [], lane: [], turn: [] };
   const add = (pt) => {
     const [x, y] = project(pt);
     const k = p.x.length;
@@ -50,18 +51,29 @@ export function trainPath(line, codes, stations, rail, project) {
     p.y.push(y);
     p.d.push(k ? p.d[k - 1] + step : 0);
   };
+  const ends = [];
   codes.forEach((b, i) => {
     if (!i) add(stations[b]);
     else if (codes[i - 1] != b) rail(codes[i - 1], b).forEach(add);
     p.at.push(p.d[p.d.length - 1]);
+    ends.push(p.d.length - 1);
     const n = (STL[b] || []).indexOf(line);
     if (n > 0) p.lane.push([p.at[i], n]);
   });
+  for (const k of ends) {
+    if (!k || k == p.d.length - 1) continue;
+    const [u, v, f, g] = [
+      p.x[k] - p.x[k - 1],
+      p.y[k] - p.y[k - 1],
+      p.x[k + 1] - p.x[k],
+      p.y[k + 1] - p.y[k],
+    ];
+    if (u * f + v * g < -0.7 * Math.hypot(u, v) * Math.hypot(f, g)) p.turn.push(k);
+  }
   return p;
 }
-function pointAt(p, s) {
-  let lo = 0;
-  let hi = p.d.length - 1;
+// Titik di letak s pada bagian lintasan antara titik ke-lo dan ke-hi; di luar bagian itu diteruskan lurus.
+function pointAt(p, s, lo, hi) {
   while (hi - lo > 1) {
     const m = (lo + hi) >> 1;
     if (p.d[m] <= s) lo = m;
@@ -78,10 +90,18 @@ export function carsAt(path, pos, z) {
   const n = carCount(pos.t.line, pos.t.no);
   const { w, step: px, off } = carSize(z);
   const step = px / k;
-  const total = path.d[path.d.length - 1];
-  const half = Math.min((n * step) / 2, total / 2);
   const s = path.at[pos.i] + (path.at[pos.j] - path.at[pos.i]) * pos.f;
-  const head = Math.min(total - half, Math.max(half, s)) + half;
+  // Bagian lintasan tempat KA berada: di tempat berbalik arah lintasan berakhir, lalu mulai lagi dari
+  // sana dengan ekor menjadi kepala. Rangkaian tidak pernah terlipat di dua bagian.
+  let k0 = 0;
+  let k1 = path.d.length - 1;
+  for (const m of path.turn)
+    if (s > path.d[m] || path.at[pos.i] >= path.d[m]) k0 = m;
+    else k1 = Math.min(k1, m);
+  const [from, to] = [path.d[k0], path.d[k1]];
+  const long = n * step;
+  const half = Math.min(long / 2, (to - from) / 2);
+  const head = Math.min(to - half, Math.max(from + half, s)) + half;
   // Di stasiun transit rangkaian pindah bertahap ke jalur sebelah, lalu kembali ke jalurnya.
   const reach = 6 * step;
   const lane = (q) => {
@@ -95,11 +115,13 @@ export function carsAt(path, pos, z) {
   // Titik sambungan di letak q, digeser ke sisi kanan arah jalan supaya KA berlawanan arah berpapasan,
   // bukan bertumpuk.
   const joint = (q) => {
-    const [x, y] = pointAt(path, q);
-    const [u, v] = pointAt(path, q + step / 2);
-    const [f, g] = pointAt(path, q - step / 2);
+    const [x, y] = pointAt(path, q, k0, k1);
+    const [u, v] = pointAt(path, q + step / 2, k0, k1);
+    const [f, g] = pointAt(path, q - step / 2, k0, k1);
     const r = Math.atan2(v - g, u - f);
-    const o = off + lane(q);
+    // Sesudah berbalik arah KA masih di jalur kedatangannya, lalu menyeberang ke sisi kanan.
+    const e = k0 ? Math.min(1, Math.max(0, (q - from) / long - 1.1)) : 1;
+    const o = (off + lane(q)) * (2 * e * e * (3 - 2 * e) - 1);
     return [x * k - Math.sin(r) * o, y * k + Math.cos(r) * o];
   };
   const out = [];

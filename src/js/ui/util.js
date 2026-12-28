@@ -53,9 +53,28 @@ const nowTrips = () => (VDATE ? forDay(T, dayType(), opDate()) : TK);
 let TK = forDay(T, DAY, evDate());
 let TCK = forDay(TC, DAY, evDate());
 // Lin bertiket khusus (KA Bandara) hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu;
-// selain itu penumpang KRL akan diarahkan ke kereta yang tiketnya berbeda.
+// selain itu penumpang KRL akan diarahkan ke kereta yang tiketnya berbeda. Pengecualiannya di directOf.
 const useful = (a, b) => (t) =>
   !LINES[t.line].only || [a, b].some((c) => STL[c].length == 1 && STL[c][0] == t.line);
+// KA langsung a-b. KA Bandara juga ditawarkan bila hanya itu yang langsung, mis. Sudirman Baru-Bogor.
+function directOf(a, b, t, tc) {
+  const ok = useful(a, b);
+  const z = direct(a, b, t.filter(ok), tc.filter(ok));
+  return z.length ? z : direct(a, b, t, tc);
+}
+// Ada rute dengan pindah KA pada hari itu.
+const SWAPS = new Map();
+function hasSwap(a, b) {
+  const k = a + b;
+  if (!SWAPS.has(k))
+    SWAPS.set(
+      k,
+      journeys(netOf(a, b), a, b, 0, 3000, { keepDominated: true, ...legsFor(a, b) }).some(
+        (j) => j.legs.length > 1,
+      ),
+    );
+  return SWAPS.get(k);
+}
 const NETS = new Map(); // jaringan pencarian per susunan lin, dibuat saat diperlukan
 function netOf(a, b, av = detour(a, b)) {
   const ok = useful(a, b);
@@ -83,6 +102,7 @@ function setDay(d) {
   TCK = forDay(TC, d, evDate());
   NETS.clear();
   LAST.clear();
+  SWAPS.clear();
   DAYCB.forEach((f) => f());
 }
 function setDate(iso) {
