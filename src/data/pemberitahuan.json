@@ -11,15 +11,6 @@
       "lines": ["B", "K", "R", "T"],
       "from": "2026-12-26",
       "until": "2026-12-29"
-    },
-    {
-      "id": "gapeka-26-des",
-      "level": "info",
-      "title": "Penyesuaian Jadwal per 26 Desember 2026",
-      "body": "Jadwal mengikuti berkas terbaru KAI Commuter.\n- Lin Cikarang: jam 12 KA sore dan malam disesuaikan.\n- Lin Bogor: 5 KA tambahan khusus hari kerja, yaitu KA 1045A, 1046A, 1047A, 1461A, dan 1462A.",
-      "lines": ["B", "K"],
-      "from": "2026-12-28",
-      "until": ""
     }
   ]
 }
