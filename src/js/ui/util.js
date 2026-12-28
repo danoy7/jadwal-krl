@@ -57,10 +57,9 @@ let TCK = forDay(TC, DAY, evDate());
 const useful = (a, b) => (t) =>
   !LINES[t.line].only || [a, b].some((c) => STL[c].length == 1 && STL[c][0] == t.line);
 const NETS = new Map(); // jaringan pencarian per susunan lin, dibuat saat diperlukan
-function netOf(a, b) {
+function netOf(a, b, av = detour(a, b)) {
   const ok = useful(a, b);
-  const av = detour(a, b);
-  const key = LK.filter((k) => ok({ line: k })).join('') + av.size;
+  const key = LK.filter((k) => ok({ line: k })).join('') + [...av][0];
   if (!NETS.has(key)) NETS.set(key, network([...TK, ...TCK].filter(ok), av));
   return NETS.get(key);
 }
@@ -68,6 +67,14 @@ function netOf(a, b) {
 // yang hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu.
 const legsFor = (a, b) =>
   [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].extra) ? { legs: 5 } : {};
+// KA sesudah semua pilihan lain habis, untuk rute yang menghindari salah satu cabang.
+const LAST = new Map();
+function lateOf(a, b, Z) {
+  if (!detour(a, b).size) return [];
+  const k = a + b;
+  if (!LAST.has(k)) LAST.set(k, lastResort(netOf(a, b), netOf(a, b, new Set()), a, b, Z));
+  return LAST.get(k);
+}
 const DAYCB = [];
 function setDay(d) {
   DAY = d;
@@ -75,6 +82,7 @@ function setDay(d) {
   TK = forDay(T, d, evDate());
   TCK = forDay(TC, d, evDate());
   NETS.clear();
+  LAST.clear();
   DAYCB.forEach((f) => f());
 }
 function setDate(iso) {

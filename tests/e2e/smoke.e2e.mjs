@@ -1298,6 +1298,50 @@ await check('tidak memutar lewat Pasar Senen; hitung mundur menyebut waktu beran
     }
   }
   await p.context().close();
+  // Kebalikannya: dari cabang Pasar Senen ke arah Bekasi tidak lewat Manggarai. Berganti-ganti rute
+  // di halaman yang sama, supaya jaringan kedua aturan tidak tertukar.
+  const s = await fresh('17:28:00');
+  for (const [r, via] of [
+    ['BKS-THB', 'Pasar Senen'],
+    ['KMO-BKS', 'Manggarai'],
+    ['PSE-CKR', 'Manggarai'],
+    ['CKR-THB', 'Pasar Senen'],
+  ]) {
+    await s.evaluate((x) => (location.hash = '#r=' + x), r);
+    await s.reload();
+    await s.waitForSelector('#o > details.r');
+    const t = (await s.locator('#o > details.r').allTextContents()).join();
+    assert.ok(!t.includes(via), r + ' lewat ' + via);
+    if (r == 'PSE-CKR') assert.match(t, /Kemayoran/);
+  }
+  await s.context().close();
+  // Larut malam, sesudah pilihan lain habis, KA yang memutar ditampilkan beserta keterangannya.
+  const m = await fresh('22:35:00');
+  for (const [r, isi] of [
+    ['KMO-BKS', /22\.48[\s\S]*23\.55[\s\S]*KA Terakhir/],
+    ['KMO-CKR', /22\.48[\s\S]*00\.42[\s\S]*Kampung Bandan/],
+    ['PSE-BKS', /22\.44[\s\S]*23\.55/],
+  ]) {
+    await m.evaluate((x) => (location.hash = '#r=' + x), r);
+    await m.reload();
+    await m.waitForSelector('#o > details.r');
+    assert.equal(await m.locator('#o > details.r').count(), 1, r);
+    const t = await m.textContent('#o > details.r > summary');
+    assert.match(t, isi);
+    assert.match(t, /Memutar lewat Manggarai: pilihan terakhir/);
+  }
+  await m.context().close();
+  const k = await fresh('22:40:00');
+  await k.goto(server.url + '#r=MRI-KPB');
+  await k.reload();
+  await k.waitForSelector('#o > details.r');
+  assert.deepEqual(await k.locator('#o .lsw').allTextContents(), ['Memutar lewat Pasar Senen']);
+  await k.clock.setFixedTime(at('23:10:00', '2026-12-28'));
+  await k.reload();
+  await k.waitForSelector('#o > details.r');
+  const akhir = await k.textContent('#o > details.r > summary');
+  assert.match(akhir, /23\.52[\s\S]*00\.35[\s\S]*Memutar lewat Pasar Senen: pilihan terakhir/);
+  await k.context().close();
   // KA langsung dan rute pindah KA bercampur, urut jam berangkat
   const q = await fresh('13:57:00');
   await q.goto(server.url + '#r=CKR-THB');
