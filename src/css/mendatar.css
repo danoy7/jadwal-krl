@@ -22,9 +22,6 @@
     width: 34px;
     height: 34px;
   }
-  .hi i {
-    display: none;
-  }
   main {
     padding-top: 14px;
     padding-right: max(16px, env(safe-area-inset-right));
