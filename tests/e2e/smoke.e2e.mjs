@@ -123,7 +123,7 @@ await check('rute antarlintas Tangerang - Nambo disusun dengan pindah KA', async
   await j.locator(':scope > summary').click();
   assert.match(await j.textContent(), /Pindah KA di Duri/);
   assert.match(await j.textContent(), /Pindah KA di Manggarai/);
-  assert.match(page.url(), /#r=TNG-NMO$/);
+  assert.doesNotMatch(page.url(), /#/, 'rute tidak muncul di alamat');
 });
 
 await check('tukar asal dan tujuan', async () => {
@@ -550,7 +550,7 @@ await check('masukan berbahaya di alamat & penyimpanan lokal diabaikan dengan am
   await p4.goto(server.url + '#r=%3Cimg%20src=x%20onerror=alert(1)%3E');
   await p4.waitForSelector('main:not(.booting)');
   assert.equal(await p4.getAttribute('#a', 'data-c'), 'BKS'); // rute bawaan
-  assert.equal(await p4.getAttribute('#b', 'data-c'), 'SUD');
+  assert.equal(await p4.getAttribute('#b', 'data-c'), 'MRI');
   assert.equal(await p4.locator('img[src="x"]').count(), 0);
   await p4.close();
 });
@@ -675,12 +675,12 @@ await check('tombol Kembali: antar-menu, pemilih stasiun, dan posisi gulir', asy
   await q.goBack();
   assert.equal(await q.isVisible('#vc'), true);
   assert.equal(await q.evaluate(() => window.scrollY), 300);
-  assert.match(q.url(), /#r=BOO-JAKK$/);
-  // Memilih stasiun membuang entri pemilih, dan alamat mengikuti rute baru.
+  assert.doesNotMatch(q.url(), /#/);
+  // Memilih stasiun membuang entri pemilih, dan rute baru ikut tersimpan.
   await q.click('#fsm');
   await q.click('#b');
   await q.click('#pkl li[data-c="DP"]');
-  await q.waitForFunction(() => !history.state.pk && location.hash === '#r=BOO-DP');
+  await q.waitForFunction(() => !history.state.pk && history.state.r?.join() === 'BOO,DP');
   // Tautan Kembali di halaman Bantuan pulang ke menu asal.
   await q.click('#mn [data-m="vp"]');
   await q.click('#vp [data-go="vh"]');
@@ -703,8 +703,8 @@ await check('rute favorit: simpan, buka dari sekarang, arah pulang, hapus', asyn
   assert.equal(await q.getAttribute('#fav', 'aria-pressed'), 'false');
   await q.click('#fav');
   assert.equal(await q.getAttribute('#fav', 'aria-pressed'), 'true');
+  await q.goto('about:blank'); // kunjungan baru, bukan muat ulang
   await q.goto(server.url);
-  await q.reload();
   await q.waitForSelector('#favs:not([hidden])');
   await jam(q);
   await q.fill('#t1', '12:00');
@@ -887,6 +887,15 @@ await check('tautan rute (#r=) langsung mencari', async () => {
   await p2.goto(server.url + '#r=RK-BKS');
   await p2.waitForSelector('#o details.r');
   assert.equal(await p2.getAttribute('#a', 'data-c'), 'RK');
+  assert.doesNotMatch(p2.url(), /#/, 'alamat dibersihkan');
+  // Muat ulang, juga dari menu lain, tetap menampilkan hasil rute yang sama
+  await p2.click('#mn [data-m="vs"]');
+  await p2.reload();
+  await p2.waitForSelector('main:not(.booting)');
+  assert.equal(await p2.isVisible('#vs'), true);
+  await p2.click('#mn [data-m="vc"]');
+  assert.ok((await p2.locator('#o details.r').count()) > 0);
+  assert.equal(await p2.getAttribute('#b', 'data-c'), 'BKS');
   await p2.close();
 });
 
@@ -1043,7 +1052,7 @@ await check('layar awal ringkas: tombol Lihat Jadwal terlihat tanpa menggulir', 
   assert.notEqual(warna[0], warna[1], 'tulisan tombol utama harus terbaca');
   await p.click('#go');
   await p.waitForSelector('#o > details.r');
-  assert.equal(await p.isVisible('#g'), false, 'Bekasi-Sudirman hanya punya KA langsung');
+  assert.equal(await p.isVisible('#g'), false, 'Bekasi-Manggarai hanya punya KA langsung');
   // Menu Bantuan: bagian dilipat, yang pertama terbuka
   await p.locator('#vc [data-go="vh"]').click();
   assert.equal(await p.locator('.bts').count(), 5);

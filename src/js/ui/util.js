@@ -31,7 +31,7 @@ let VIEW = 'vc'; // menu yang sedang tampil
 let HOK = true; // riwayat bisa dipakai
 function histPush(extra) {
   try {
-    history.pushState({ v: VIEW, ...extra }, '');
+    history.pushState({ v: VIEW, ...(LZ && { r: [ca(), cb()] }), ...extra }, '');
   } catch (e) {
     HOK = false;
   }
