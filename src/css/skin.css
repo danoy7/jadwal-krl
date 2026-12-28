@@ -45,6 +45,11 @@
   font-size: var(--f-md);
   white-space: nowrap;
 }
+@media (max-width: 359px) {
+  #pkf button {
+    padding: 8px 6px;
+  }
+}
 #pkf button .ic {
   flex: none;
 }

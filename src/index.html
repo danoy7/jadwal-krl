@@ -348,7 +348,7 @@
     </main>
 
     <div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-labelledby="pkt">
-      <div class="pkb">
+      <div class="pkb" id="pkb" tabindex="-1">
         <div class="pkh">
           <b id="pkt">Pilih Stasiun</b
           ><button class="pkx" id="pkx" type="button" aria-label="Tutup">✕</button>
@@ -361,8 +361,10 @@
           spellcheck="false"
           aria-label="Cari stasiun"
         />
-        <div class="seg wrap" id="pkf" role="group" aria-label="Saring lin"></div>
-        <ul id="pkl" role="listbox" aria-label="Daftar stasiun"></ul>
+        <div class="pks" id="pks">
+          <div class="seg wrap" id="pkf" role="group" aria-label="Saring lin"></div>
+          <ul id="pkl" role="listbox" aria-label="Daftar stasiun"></ul>
+        </div>
       </div>
     </div>
     <script src="{{JS_URL}}" defer></script>

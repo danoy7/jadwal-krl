@@ -4,6 +4,14 @@
   .seg button {
     overflow-wrap: anywhere;
   }
+  /* ringkasan rute: tombol Ubah turun ke baris berikutnya */
+  .fsm {
+    flex-wrap: wrap;
+  }
+  #fsmt {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+  }
   .fbh b {
     min-width: 0;
     overflow-wrap: anywhere;

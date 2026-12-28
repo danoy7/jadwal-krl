@@ -38,14 +38,30 @@ function pkRender() {
   h += list.map(pkRow).join('');
   if (!list.length) h += `<li class="gh">Stasiun tidak ditemukan</li>`;
   $('pkl').innerHTML = h;
+  $('pks').scrollTop = 0;
 }
 
 // Selama pemilih terbuka, halaman di belakangnya tidak bisa difokus atau dibaca pembaca layar.
 const pkLock = (on) =>
   document.querySelectorAll('.hd, main').forEach((x) => x.toggleAttribute('inert', on));
 
+// Pemilih mengikuti bagian layar yang benar-benar terlihat. Di iPhone, papan ketik dan bilah alamat
+// menutupi halaman tanpa mengubah ukuran `position: fixed`, sehingga judul dan kolom cari terdorong keluar.
+const VV = window.visualViewport;
+function pkFit() {
+  const s = $('pk').style;
+  const on = VV && VV.scale < 1.01; // saat layar diperbesar dengan dua jari, biarkan apa adanya
+  // iOS kadang melaporkan geseran lama setelah papan ketik tertutup; dibatasi oleh sisa layar
+  const room = on ? Math.max(0, document.documentElement.clientHeight - VV.height) : 0;
+  s.top = on ? Math.min(Math.max(0, VV.offsetTop), room) + 'px' : '';
+  s.height = on ? VV.height + 'px' : '';
+}
+if (VV) for (const t of ['resize', 'scroll']) VV.addEventListener(t, () => PK && pkFit());
+// Papan ketik langsung dibuka hanya di komputer; di layar sentuh ia menutupi separuh daftar.
+const KEYS = matchMedia('(hover: hover) and (pointer: fine)');
+
 function openPicker(title, cur, ex, cb) {
-  PK = { cb, ex, cur, back: document.activeElement };
+  PK = { cb, ex, cur, back: document.activeElement, y: window.scrollY };
   $('pkt').textContent = title;
   $('pkq').value = '';
   PKF = '';
@@ -56,15 +72,17 @@ function openPicker(title, cur, ex, cb) {
   PK.h = histPush({ pk: 1 });
   document.body.classList.add('noscroll');
   pkLock(true);
+  pkFit();
   pkRender();
-  setTimeout(() => $('pkq').focus(), 30);
+  setTimeout(() => $(KEYS.matches ? 'pkq' : 'pkb').focus({ preventScroll: true }), 30);
 }
 // byBack: ditutup oleh tombol Kembali, entri riwayatnya sudah hilang.
 function closePicker(byBack) {
   $('pk').hidden = true;
   document.body.classList.remove('noscroll');
   pkLock(false);
-  if (PK && PK.back) PK.back.focus();
+  if (PK && PK.back) PK.back.focus({ preventScroll: true });
+  if (PK) window.scrollTo(0, PK.y); // papan ketik bisa menggeser halaman di belakangnya
   if (PK && PK.h && byBack !== true) history.back();
   PK = null;
 }
@@ -77,6 +95,13 @@ function pickStation(c) {
   cb(c);
 }
 $('pkq').addEventListener('input', pkRender);
+$('pkq').addEventListener('blur', () =>
+  setTimeout(() => {
+    if (!PK) return;
+    window.scrollTo(0, PK.y);
+    pkFit();
+  }, 100),
+);
 $('pkq').addEventListener('keydown', (e) => {
   if (e.key == 'Enter') {
     e.preventDefault(); // cegah Enter ikut "mengklik" tombol yang menerima fokus kembali
