@@ -624,7 +624,7 @@ await check('KA langsung yang kalah ditandai; arah KA beda dari tujuan penumpang
     await card.locator('.hidn').textContent(),
     /Berangkat pukul 16\.51, tiba lebih cepat/,
   );
-  assert.match(await card.locator('.kix').textContent(), /arah .*→ Cikarang/);
+  assert.match(await card.locator('.dh').first().textContent(), /Tujuan KA: .*→ Cikarang/);
   // Jam tiba sejajar di semua kartu.
   const xs = await p8.$$eval('#o .kjt:nth-of-type(2)', (l) =>
     l.map((e) => Math.round(e.getBoundingClientRect().x)),
@@ -633,7 +633,10 @@ await check('KA langsung yang kalah ditandai; arah KA beda dari tujuan penumpang
   // Judul kolom "Tiba" tepat di atas jamnya, dan kartu langsung tetap ringkas.
   const head = await p8.locator('#o .oh span').nth(2).boundingBox();
   assert.ok(Math.abs(head.x - xs[0]) <= 1, `${head.x} vs ${xs[0]}`);
-  assert.ok((await p8.locator('#o details.r:not(.hid)').first().boundingBox()).height <= 100);
+  assert.ok(
+    (await p8.locator('#o details.r:not(.hid):not(:has(.posk))').first().boundingBox()).height <=
+      100,
+  );
   await p8.close();
 });
 
@@ -1047,6 +1050,47 @@ await check('peta: rangkaian bergerak dan bisa diketuk di luar titik tengahnya',
   }
   assert.match(hit, /KA \d{4}/);
   await p.context().close();
+});
+
+await check('peta: Ikuti KA menjaga KA di tengah, dan berhenti saat peta digeser', async () => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const p = await fresh('07:20:00', undefined, { reducedMotion });
+    await p.click('#mn [data-m="vp"]');
+    await p.waitForSelector('.mt[data-l="B"]');
+    await p.locator('.mt[data-l="B"]').first().dispatchEvent('click');
+    const no = await p.getAttribute('.mt.sel', 'data-no');
+    await p.click('#mif');
+    assert.equal(await p.textContent('#mif'), 'Berhenti Mengikuti');
+    // Jarak penanda KA dari tengah ruang di atas kartu rincian
+    const off = async () => {
+      await p.waitForTimeout(400); // animasi CSS memakai waktu nyata
+      return p.evaluate((n) => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const [t, m, c] = [r(`.mt[data-no="${n}"]`), r('#mpbox'), r('#mpi')];
+        const dx = t.x + t.width / 2 - m.x - m.width / 2;
+        const dy = t.y + t.height / 2 - (m.y + c.y) / 2;
+        return Math.hypot(dx, dy);
+      }, no);
+    };
+    for (let i = 0; i < 3; i++) {
+      await p.clock.runFor(20000);
+      const d = await off();
+      assert.ok(d < 25, `${reducedMotion}: KA ${no} ${d} px dari tengah`);
+    }
+    await p.click('#zo'); // perbesaran pilihan pengguna dipertahankan
+    await p.waitForTimeout(400);
+    await p.clock.runFor(8000);
+    assert.ok((await off()) < 25, 'lepas setelah diperkecil');
+    const b = await p.locator('#mpbox').boundingBox();
+    await p.mouse.move(b.x + 40, b.y + 40);
+    await p.mouse.down();
+    await p.mouse.move(b.x + 120, b.y + 100, { steps: 5 });
+    await p.mouse.up();
+    assert.equal(await p.textContent('#mif'), 'Ikuti KA');
+    await p.clock.runFor(5000);
+    assert.ok((await off()) > 40, 'peta kembali sendiri');
+    await p.context().close();
+  }
 });
 
 await check('layar awal ringkas: tombol Lihat Jadwal terlihat tanpa menggulir', async () => {
@@ -2031,6 +2075,378 @@ await check(
     await p.waitForSelector('#bootRetry');
     assert.match(await p.textContent('#boot'), /perbarui browser/);
     await c.close();
+  },
+);
+
+// Cari Bekasi-Bogor pukul 17.00, buka kartu pertama (KA 17.02, pindah di Manggarai).
+const jalan = async (opt) => {
+  const p = await fresh('17:00:00', '2026-12-08', { hash: '#r=BKS-BOO', ...opt });
+  await p.waitForSelector('#o .r');
+  await p.locator('#o .r summary').first().click();
+  return p;
+};
+const maju = async (p, m) => {
+  await p.clock.fastForward(m * 60000);
+  await p.clock.runFor(5000);
+};
+
+await check('Mode Perjalanan: posisi KA langsung tampil saat halamannya dibuka', async () => {
+  const p = await jalan();
+  await maju(p, 5);
+  await p.locator('#o .r .jm').first().click();
+  assert.ok((await p.locator('#jd .trn, #jd .sgm, #jd .fill').count()) > 0);
+  await p.context().close();
+});
+
+await check(
+  'Mode Perjalanan: naik, bersiap turun, pindah, tiba, dan bertahan saat dimuat ulang',
+  async () => {
+    const p = await jalan();
+    assert.match(
+      await p.textContent('p.jt'),
+      /^Jika tertinggal, naik KA \S+ pukul 17\.46, tiba di Bogor pukul \d\d\.\d\d\.$/,
+    );
+    await p.click('.jm');
+    await p.waitForSelector('#vj:not([hidden])');
+    const judul = () => p.textContent('#jt');
+    assert.match(await judul(), /^Naik ke KA \S+ di Bekasi$/);
+    await maju(p, 9);
+    assert.match(await judul(), /^Turun di Manggarai, \d stasiun lagi$/);
+    assert.equal(await p.isVisible('#jw button'), false);
+    await maju(p, 23);
+    assert.equal(await judul(), 'Bersiap turun di Manggarai');
+    assert.match(await p.textContent('#js'), /Lalu pindah ke Lin Bogor/);
+    await p.reload();
+    await p.waitForSelector('#vj:not([hidden])');
+    assert.equal(await judul(), 'Bersiap turun di Manggarai');
+    await maju(p, 3);
+    assert.match(await judul(), /^Pindah ke KA \S+ di Manggarai$/);
+    await maju(p, 63);
+    assert.equal(await judul(), 'Bersiap turun di Bogor');
+    await maju(p, 4);
+    assert.equal(await judul(), 'Anda sudah tiba di Bogor');
+    await p.click('#je');
+    await p.waitForSelector('#vc:not([hidden])');
+    assert.equal(await p.isVisible('#jb'), false);
+    await p.context().close();
+  },
+);
+
+await check(
+  'Mode Perjalanan: KA terlambat, sambungan tidak terkejar, dan KA pengganti dipakai',
+  async () => {
+    const p = await jalan();
+    await p.click('.jm');
+    await p.waitForSelector('#vj:not([hidden])');
+    for (let i = 0; i < 6; i++) await p.click('#jl [data-n="1"]');
+    assert.match(await p.locator('#jd ol').first().textContent(), /^17\.08Bekasi/);
+    assert.match(
+      await p.textContent('#jw'),
+      /Karena terlambat, KA \S+ pukul 17\.38 di Manggarai tidak terkejar/,
+    );
+    await p.click('#jw button');
+    assert.equal(await p.textContent('#jn'), '6 menit', 'keterlambatan KA pertama tetap');
+    assert.doesNotMatch(await p.textContent('#jw'), /terkejar/);
+    assert.match(await p.locator('#jd ol').nth(1).textContent(), /^17\.46Manggarai/);
+    // Baris di Cari Jadwal membuka halamannya kembali
+    await p.click('#jc');
+    await p.click('#jb');
+    assert.equal(await p.isVisible('#vj'), true);
+    await p.context().close();
+  },
+);
+
+await check(
+  'Mode Perjalanan: tidak ada untuk jenis hari lain, dan gagal diunduh tidak merusak kartu',
+  async () => {
+    const p = await fresh('17:00:00', '2026-12-08', { hash: '#r=BKS-BOO' });
+    await p.waitForSelector('#o .r');
+    await openForm(p);
+    await p.click('#dyd summary');
+    await p.click('#day [data-d="L"]');
+    await p.locator('#o .r summary').first().click();
+    await p.waitForSelector('p.jt');
+    assert.equal(await p.locator('.jm').count(), 0);
+    await p.context().close();
+    const q = await fresh('17:00:00', '2026-12-08');
+    await q.route('**/assets/jalan.*', (r) => r.abort());
+    await q.reload();
+    await q.waitForSelector('main:not(.booting)');
+    assert.ok((await q.locator('#aw .r').count()) > 0);
+    await q.click('#go');
+    await q.locator('#o .r summary').first().click();
+    await q.waitForTimeout(200);
+    assert.ok(await q.isVisible('#o .r[open] ol'));
+    assert.equal(await q.locator('.jm').count(), 0);
+    await q.context().close();
+  },
+);
+
+await check('rute favorit: KA berikutnya tampil dan berganti setelah berangkat', async () => {
+  const p = await fresh('17:00:00', '2026-12-08');
+  await p.click('#go');
+  await p.click('#fav');
+  await p.reload();
+  await p.click('#fsm'); // hasil dipulihkan, jadi formulirnya menciut
+  await p.waitForSelector('#favl small');
+  const isi = () => p.textContent('#favl small');
+  const awal = await isi();
+  assert.match(awal, /^17\.\d\d–17\.\d\d · Berangkat (\d+ menit lagi|sekarang)$/);
+  await maju(p, 15);
+  await p.clock.runFor(20000);
+  assert.notEqual((await isi()).slice(0, 5), awal.slice(0, 5));
+  await p.context().close();
+  const q = await fresh('02:00:00', '2026-12-09');
+  await q.evaluate(
+    () => (localStorage.jkrl_rute = '[{"a":"MRI","b":"BKS"},{"a":"BKS","b":"MRI"}]'),
+  );
+  await q.reload();
+  await q.waitForSelector('#favl small');
+  assert.match(
+    await q.locator('#favl small').first().textContent(),
+    /^KA pertama Rabu, 9 Desember: \d\d\.\d\d$/,
+  );
+  // Rute yang sedang dipilih tidak ditulis dua kali
+  assert.equal(await q.locator('#favl small').last().textContent(), 'Lihat KA Berikutnya di bawah');
+  await q.context().close();
+});
+
+await check('jalur: kartu dan papan membedakan via Manggarai dan via Pasar Senen', async () => {
+  const p = await fresh('09:18:00', '2026-12-08', { hash: '#r=BKS-AK' });
+  await p.waitForSelector('#o .r');
+  const n = await p.locator('#o .r').count();
+  assert.equal(await p.locator('#o .r .via').count(), n, 'setiap kartu diberi jalur');
+  const warna = (c) =>
+    p
+      .locator(`#o .via.${c}`)
+      .first()
+      .evaluate((e) => getComputedStyle(e).backgroundColor);
+  assert.notEqual(await warna('MRI'), await warna('PSE'));
+  assert.match(
+    await p.locator('.r', { hasText: 'KA 6025' }).locator('.via').textContent(),
+    /^via Pasar Senen$/,
+  );
+  // Jalur menggantikan tujuan KA di baris yang sama; tujuannya ada di dalam kartu.
+  const k = p.locator('#o .r').first();
+  assert.ok((await k.boundingBox()).height <= ((await k.locator('.posk').count()) ? 140 : 100));
+  assert.match(await k.locator('.kix').textContent(), /^C? ?KA \S+ via Manggarai$/);
+  await k.locator('summary').first().click();
+  assert.match(
+    await k.locator('.dh').first().textContent(),
+    /^Tujuan KA: (Kampung Bandan|Angke) · /,
+  );
+  // Papan stasiun di layar tersempit: tidak menabrak kolom sebelahnya
+  await p.setViewportSize({ width: 320, height: 700 });
+  await p.click('#mn [data-m="vs"]');
+  await p.waitForSelector('#pbd .via.PSE');
+  const tabrak = await p
+    .locator('#pbd .fbr:has(.via)')
+    .evaluateAll(
+      (l) =>
+        l.filter(
+          (e) =>
+            e.querySelector('.via').getBoundingClientRect().right >
+            e.querySelector('.stt').getBoundingClientRect().left,
+        ).length,
+    );
+  assert.equal(tabrak, 0);
+  await p.context().close();
+  // Hanya satu jalur: kartu tetap ringkas
+  const q = await fresh('09:18:00', '2026-12-08', { hash: '#r=BKS-MRI' });
+  await q.waitForSelector('#o .r');
+  assert.equal(await q.locator('.via').count(), 0);
+  await q.context().close();
+});
+
+// Pengguna lama: isi penyimpanan perangkat, lalu buka lagi.
+const buka = async (t, d, isi, opt) => {
+  const p = await fresh(t, d, opt);
+  await p.evaluate((o) => {
+    localStorage.clear();
+    for (const k in o) localStorage.setItem('jkrl_' + k, JSON.stringify(o[k]));
+  }, isi);
+  await p.reload();
+  await p.waitForSelector('main:not(.booting)');
+  return p;
+};
+const rute = async (p) => [await p.textContent('#a b'), await p.textContent('#b b')];
+
+await check('sambutan: hanya untuk pengguna baru, dan hilang setelah ditutup', async () => {
+  const p = await fresh('07:10:00', '2026-12-08', { viewport: { width: 375, height: 667 } });
+  await p.waitForSelector('.sapa');
+  assert.equal(await p.locator('.baru').count(), 0);
+  await p.click('#sp2');
+  await p.click('#pkl li[data-c="TB"]');
+  assert.equal(await p.textContent('.sapa b'), 'Dari Tambun mau ke mana?');
+  await p.click('#sp3');
+  assert.equal(await p.locator('#pkl li[data-c="TB"]').count(), 0);
+  await p.click('#pkl li[data-c="THB"]');
+  assert.deepEqual(await rute(p), ['Tambun', 'Tanah Abang']);
+  assert.equal(await p.locator('.sapa').count(), 0);
+  await p.reload();
+  await p.waitForSelector('main:not(.booting)');
+  await p.waitForSelector('.posk');
+  assert.equal(await p.locator('.sapa, .baru').count(), 0);
+  await p.context().close();
+});
+
+await check('Hal Baru pada Aplikasi: tampil untuk pengguna lama sampai ditutup', async () => {
+  const p = await buka('07:10:00', '2026-12-08', { last: { a: 'BKS', b: 'SUD' } });
+  await p.waitForSelector('.baru');
+  assert.equal(await p.textContent('.baru summary'), 'Hal Baru pada Aplikasi');
+  assert.match(await p.textContent('#vc [data-foot]'), /Versi \d+\.\d+\.\d+$/);
+  assert.equal(await p.locator('.sapa').count(), 0);
+  await p.reload();
+  await p.click('.baru [data-tutup]');
+  assert.equal(await p.locator('.baru').count(), 0);
+  await p.reload();
+  await p.waitForSelector('.posk');
+  assert.equal(await p.locator('.baru').count(), 0);
+  await p.context().close();
+});
+
+await check('arah otomatis: dipelajari dari dua pagi, lalu berbalik pada sore hari', async () => {
+  const isi = { last: { a: 'BKS', b: 'SUD' }, rute: [{ a: 'BKS', b: 'SUD' }] };
+  let p = await buka('17:30:00', '2026-12-08', isi);
+  assert.deepEqual(await rute(p), ['Bekasi', 'Sudirman']); // belum ada kebiasaan
+  await p.context().close();
+  p = await buka('07:10:00', '2026-12-08', isi);
+  await p.waitForSelector('.posk');
+  await p.click('#go');
+  await p.click('#fsm');
+  await p.click('#go'); // pagi yang sama hanya dihitung sekali
+  const arah = () => p.evaluate(() => JSON.parse(localStorage.jkrl_arah)['BKS-SUD']);
+  assert.deepEqual(await arah(), [1, 0]);
+  await p.context().close();
+  p = await buka('17:30:00', '2026-12-09', { ...isi, arah: { 'BKS-SUD': [2, 0] } });
+  assert.deepEqual(await rute(p), ['Sudirman', 'Bekasi']);
+  assert.match(await p.textContent('#favl'), /Sudirman → Bekasi/);
+  // Kebiasaan sore yang berlawanan mengalahkannya
+  await p.context().close();
+  p = await buka('17:30:00', '2026-12-09', { ...isi, arah: { 'BKS-SUD': [2, 2] } });
+  assert.deepEqual(await rute(p), ['Bekasi', 'Sudirman']);
+  await p.context().close();
+});
+
+await check('kartu hidup: keterangan posisi KA berganti, hanya di kartu teratas', async () => {
+  const p = await buka('07:07:30', '2026-12-08', { last: { a: 'BKS', b: 'SUD' }, baru: 'x' });
+  await p.waitForSelector('.posg svg');
+  assert.equal(await p.locator('#aw .r').first().locator('.posk').count(), 1);
+  assert.equal(await p.textContent('.posk'), 'Menuju BekasiPerkiraan');
+  const gerak = () => p.$eval('.posg i', (e) => getComputedStyle(e).animationName);
+  assert.equal(await gerak(), 'laju');
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await gerak(), 'none');
+  await maju(p, 11); // KA itu sudah berangkat: kartu teratas berganti
+  assert.equal(await p.locator('.posk').count(), 1);
+  assert.match(
+    await p.textContent('.posk'),
+    /^(Menuju|Berhenti di|Berangkat dari|KA ini berawal dari) .+Perkiraan$/,
+  );
+  await p.context().close();
+});
+
+await check('hasil pencarian: posisi KA ada di kartu terdekat yang belum berangkat', async () => {
+  const p = await buka('10:19:00', '2026-12-29', { last: { a: 'BUA', b: 'AK' } });
+  await p.waitForSelector('.posk');
+  await p.click('#go');
+  await p.waitForSelector('#o .posk');
+  assert.equal(await p.isVisible('.baru'), false);
+  const kartu = () => p.$eval('.posk', (e) => e.closest('.r').querySelector('.kj').textContent);
+  const awal = await kartu();
+  assert.match(awal, /10\.23/);
+  assert.ok((await p.locator('#o .r:has(.posk)').boundingBox()).height <= 140);
+  await maju(p, 6);
+  assert.equal(await p.locator('.posk').count(), 1);
+  assert.notEqual(await kartu(), awal);
+  // Jadwal hari lain: tidak ada posisi
+  await p.click('#fsm');
+  await p.click('#dyd summary');
+  await p.click('#dts [data-t="b"]');
+  await p.waitForSelector('.posk', { state: 'detached' });
+  await p.context().close();
+});
+
+await check('petunjuk sekali tampil, dan Lihat di Peta langsung mengikuti KA', async () => {
+  const p = await buka('07:10:00', '2026-12-08', { last: { a: 'BKS', b: 'SUD' }, baru: 'x' });
+  await p.waitForSelector('.posk');
+  await p.click('#go');
+  const kartu = p.locator('#o .r > summary');
+  await kartu.first().click();
+  await p.waitForSelector('.tip[data-tip="kartu"]');
+  await p.click('.tip [data-tutup]');
+  assert.equal(await p.locator('.tip').count(), 0);
+  const no = await p.locator('#o .r').first().getAttribute('data-no');
+  await p.click('.jpt');
+  await p.waitForSelector('#mif');
+  assert.equal(await p.textContent('#mif'), 'Berhenti Mengikuti');
+  assert.equal(await p.textContent('#mpi .mih b'), 'KA ' + no);
+  assert.equal(await p.locator('.tip').count(), 0); // tidak menimpa rincian KA
+  await p.click('#mn [data-m="vc"]');
+  await kartu.nth(1).click();
+  await p.waitForSelector('#o .r:nth-of-type(2) .jm, #o .r[open] ~ .r[open] .jm');
+  assert.equal(await p.locator('.tip').count(), 0);
+  await p.context().close();
+});
+
+await check('catatan perjalanan: bertambah sekali saat tiba, dan bisa dihapus', async () => {
+  const p = await jalan();
+  await p.click('.jm');
+  await p.waitForSelector('#vj:not([hidden])');
+  assert.equal(await p.locator('.ctt').count(), 0);
+  for (let k = 0; k < 40 && !/sudah tiba/.test(await p.textContent('#jt')); k++) await maju(p, 5);
+  await maju(p, 5);
+  await p.click('#jc');
+  assert.match(
+    await p.textContent('.ctt summary'),
+    /^Catatan PerjalananBulan ini 1 perjalanan, 1 jam( \d+ menit)? di kereta$/,
+  );
+  await p.reload();
+  await p.waitForSelector('.ctt');
+  assert.equal(await p.evaluate(() => JSON.parse(localStorage.jkrl_catat).length), 1);
+  await p.evaluate(() => (document.querySelector('.ctt').open = true));
+  await p.click('#chp');
+  await p.click('#chp');
+  assert.equal(await p.locator('.ctt').count(), 0);
+  await p.context().close();
+});
+
+await check(
+  'catatan perjalanan: angka, grafik per hari, ganti bulan, dan rute tersering',
+  async () => {
+    const catat = [
+      ['2026-11-18', 'BKS', 'MRI', 28],
+      ['2026-12-07', 'BKS', 'SUD', 34],
+      ['2026-12-07', 'SUD', 'BKS', 36],
+      ['2026-12-08', 'BKS', 'BOO', 100],
+      ['rusak', 'BKS', 'BOO', 100],
+      ['2026-12-08', 'XXX', 'BOO', 100],
+    ];
+    const p = await buka('10:00:00', '2026-12-08', {
+      catat,
+      last: { a: 'BKS', b: 'MRI' },
+      baru: 'x',
+    });
+    await p.click('.ctt summary');
+    assert.deepEqual(await p.locator('.ca b').allTextContents(), ['3', '2 jam 50 menit', '2']);
+    const baca = () => p.textContent('.ck b');
+    assert.equal(await baca(), 'Selasa, 8 Desember: 1 jam 40 menit');
+    assert.equal(await p.locator('.cg i').count(), 31);
+    await p.focus('.cg');
+    await p.keyboard.press('ArrowLeft');
+    assert.equal(await baca(), 'Senin, 7 Desember: 1 jam 10 menit');
+    assert.equal(await p.locator('.ck span').count(), 2);
+    await p.locator('.cg i').first().click();
+    assert.equal(await baca(), 'Selasa, 1 Desember: tidak ada perjalanan');
+    assert.equal(await p.locator('.cr button').first().locator('small').textContent(), '2 kali');
+    await p.click('.cb [aria-label="Bulan sebelumnya"]');
+    assert.equal(await p.textContent('.cb h3'), 'November 2026');
+    assert.equal(await p.locator('.cg i').count(), 30);
+    assert.ok(await p.locator('.cb [aria-label="Bulan sebelumnya"]').isDisabled());
+    await p.click('.cr button');
+    await p.waitForSelector('#o .r');
+    assert.match(await p.textContent('#fsmt'), /^Bekasi → Manggarai/);
+    await p.context().close();
   },
 );
 

@@ -1,0 +1,110 @@
+/* Isi peta: gaya untuk apa yang digambar di dalam bingkai Leaflet. Diunduh bersama Leaflet saat peta dibuka. */
+#mpbox .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color: var(--mu);
+  font-size: var(--f-2xs);
+}
+#mpbox .leaflet-control-attribution a {
+  color: var(--hl);
+}
+
+/* Ubin dipudarkan sedikit agar jalur dan KA menonjol */
+#mpbox .leaflet-tile-pane {
+  filter: saturate(0.55) opacity(0.85);
+}
+
+/* Stasiun: area sentuh 30 px, titik terlihat lebih kecil */
+.ms > i {
+  position: absolute;
+  inset: 8px;
+  border: 3.5px solid var(--lc);
+  border-radius: 50%;
+  background: var(--card);
+}
+.ms.tr2 > i {
+  inset: 5px;
+  border-color: var(--tx);
+}
+.ms.fd {
+  opacity: var(--o-redup);
+}
+
+/* Urutan tetap: titik stasiun, KA, nama stasiun. Leaflet sendiri mengurutkan menurut lintang. */
+.ms {
+  z-index: var(--z-stasiun) !important;
+}
+.mt {
+  z-index: var(--z-ka) !important;
+}
+.ml {
+  z-index: var(--z-nama) !important;
+}
+.ml > span {
+  position: absolute;
+  left: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  border-radius: var(--r-s);
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  color: var(--tx);
+  font-size: var(--f-xs);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.ml.lf > span {
+  right: 11px;
+  left: auto;
+}
+.ml.dn > span {
+  top: 18px;
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+.ml.bd > span {
+  font-weight: 700;
+}
+.ml.fd {
+  opacity: var(--o-redup);
+}
+.z1 .ms > i {
+  inset: 10px;
+  border-width: 2.5px;
+}
+.z1 .ms.tr2 > i {
+  inset: 8px;
+}
+.z1 .ml:not(.bd, .show) > span,
+.z0 .ml:not(.mj, .show) > span,
+.z0 .ml .ic {
+  display: none;
+}
+.ms:hover,
+.ms:focus {
+  z-index: var(--z-sorot) !important;
+}
+.ms:focus-visible,
+.mt:focus-visible {
+  outline: 3px solid var(--fokus);
+  border-radius: 50%;
+}
+
+/* KA: rangkaian tampak atas digambar di kanvas (ui/rangkaian.js); .mt hanya sasaran ketuk */
+.mtc {
+  position: absolute;
+  z-index: var(--z-ka) !important;
+  pointer-events: none;
+}
+.mt {
+  border-radius: 50%;
+}
+.mt.sel {
+  z-index: var(--z-pilih) !important;
+}
+/* Posisi dihitung tiap detik; transisi membuat KA melaju mulus di antaranya */
+.run .mt {
+  transition: transform 1s linear;
+}

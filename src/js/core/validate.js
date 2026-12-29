@@ -49,7 +49,8 @@ export function validateJadwal(d) {
     if (s.length < 2 || new Set(s).size != s.length) fail('urutan pola ' + k);
     s.forEach((c) => known(c, 'pola ' + k));
   }
-  arr(d.distance, 'distance').forEach((e) => {
+  // Tabel jarak hanya ada di berkas sumber; build tidak mengirimnya ke pengguna.
+  arr(d.distance || [], 'distance').forEach((e) => {
     arr(e, 'ruas jarak');
     known(e[0], 'jarak');
     known(e[1], 'jarak');

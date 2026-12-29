@@ -140,7 +140,7 @@ function brd() {
                       return trainRow(
                         r.no,
                         'fbr',
-                        `<span class="fr1"><b class="ti">${r.k}</b><span class="dn">${dstHtml(r.dst, r.thr)}<small>KA ${esc(r.no)} · tiba ${r.ar}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span class="stt ${r.st[0]}">${r.st[1].replace(' jam ', ' jam <br>')}</span></span>`,
+                        `<span class="fr1"><b class="ti">${r.k}</b><span class="dn">${dstHtml(r.dst, r.thr)}<small>KA ${esc(r.no)} · tiba ${r.ar}${viaTag(r.via)}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span class="stt ${r.st[0]}">${r.st[1].replace(' jam ', ' jam <br>')}</span></span>`,
                       );
                     })
                     .join('')
@@ -217,7 +217,7 @@ function daylist() {
       return trainRow(
         x.t.no,
         `tr${past ? ' gone' : ''}${isn ? ' nxt' : ''}${k == g.list.length - 1 ? ' lst' : ''}${odd ? ' odd' : ''}`,
-        `<b>${fm(x.m)}</b><span class="dn">${dstHtml(N[x.e], x.thr)} <small>KA ${esc(x.t.no)}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span>${fm(x.ar)}</span>`,
+        `<b>${fm(x.m)}</b><span class="dn">${dstHtml(N[x.e], x.thr)} <small>KA ${esc(x.t.no)}${viaTag(x.via)}</small>${chips ? `<span class="tbt">${chips}</span>` : ''}</span><span>${fm(x.ar)}</span>`,
         first ? ` data-h="${h}"` : '',
       );
     })

@@ -58,6 +58,23 @@
 .kb.lo {
   background: var(--warn);
 }
+/* Jalur Lin Cikarang: Manggarai tulisan biasa, Pasar Senen disorot */
+.via {
+  white-space: nowrap;
+}
+.via.PSE {
+  padding: 2px 8px;
+  border-radius: var(--r-p);
+  background: var(--pilih);
+  color: var(--tx);
+  font-weight: 600;
+}
+/* Papan stasiun: kolomnya sempit, cukup tulisan tebal */
+.dn .via {
+  padding: 0;
+  background: none;
+  white-space: normal;
+}
 .kb.am {
   background: var(--ungu);
 }

@@ -2,6 +2,7 @@
 // Build tanpa dependensi. Hasil (dist/):
 //   index.html                 kerangka kecil, selalu divalidasi ulang (no-cache)
 //   assets/app.<hash>.js|css   kode dan gaya, di-cache lama (nama berhash)
+//   assets/jalan               Mode Perjalanan, diunduh sesudah pencarian pertama
 //   assets/leaflet, geo        pustaka peta dan jalur rel, diunduh hanya saat menu Peta dibuka
 //   data/version.json          penunjuk versi data, ~100 byte, tidak di-cache
 //   data/jadwal.<hash>.json    Gapeka (dimini-fikasi), di-cache lama, diunduh ulang hanya jika berubah
@@ -38,6 +39,7 @@ export const MODULES = [
   'js/core/jarak.js',
   'js/ui/util.js',
   'js/ui/picker.js',
+  'js/ui/jalan.js',
   'js/ui/cari.js',
   'js/ui/trainpos.js',
   'js/ui/stasiun.js',
@@ -48,6 +50,13 @@ export const MODULES = [
   'js/ui/notice.js',
   'js/ui/nav.js',
 ];
+// Mode Perjalanan: satu berkas sendiri, dimuat oleh ui/jalan.js.
+export const TRIP_MODULES = ['js/core/perjalanan.js', 'js/ui/hidup.js', 'js/ui/perjalanan.js'];
+// Nama dari aplikasi yang dipakai berkas itu (dijaga tests/perjalanan.test.js).
+export const TRIP_NAMES =
+  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort'.split(
+    ' ',
+  );
 export const STYLES = [
   'base.css',
   'components.css',
@@ -79,6 +88,9 @@ function transform(m) {
   return `/* ${m} */\n${code}`;
 }
 
+export const bundleTrip = () =>
+  `window.modePerjalanan = (${TRIP_NAMES}) => {\n${TRIP_MODULES.map(transform).join('\n')}\nreturn lengkapi;\n};\n`;
+
 export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
   const prelude = `/* pemuat */\n`;
@@ -91,7 +103,7 @@ export function bundleJs(modules = MODULES) {
     body.slice(0, first) +
     loader +
     body.slice(first) +
-    '\nawait Promise.race([noticeReady, new Promise((ok) => setTimeout(ok, 400))]);\nbootDone();\n})();\n'
+    '\nawait Promise.race([Promise.all([noticeReady, (LS.get("last") && LS.get("baru") == BARU) || sapaReady]), new Promise((ok) => setTimeout(ok, 400))]);\nbootDone();\n})();\n'
   );
 }
 
@@ -154,17 +166,30 @@ export function build() {
       'js',
       read('vendor/leaflet.js').replace(/\/\/# sourceMappingURL=.*/, ''),
     ],
-    LEAFLET_CSS: ['leaflet', 'css', minify(read('vendor/leaflet.css'), 'css')],
+    LEAFLET_CSS: [
+      'leaflet',
+      'css',
+      minify(read('vendor/leaflet.css') + read('css', 'peta-isi.css'), 'css'),
+    ],
+    JALAN_JS: ['jalan', 'js', minify(bundleTrip(), 'js')],
+    JALAN_CSS: ['jalan', 'css', minify(read('css', 'perjalanan.css'), 'css')],
     GEO_URL: ['geo', 'json', JSON.stringify(JSON.parse(read('data/geo.json')))],
   };
-  let app = bundleJs();
+  let app = bundleJs().replace('...PINJAMAN', TRIP_NAMES.join());
   for (const [k, [n, ext, body]] of Object.entries(map)) {
     const f = `assets/${n}.${hash(body)}.${ext}`;
     writeFileSync(join(out, f), body);
     app = app.replace(`{{${k}}}`, f);
   }
-  const js = minify(app, 'js');
-  const jadwal = JSON.stringify(JSON.parse(read('data/jadwal.json')));
+  // Nomor versi di footer berasal dari package.json.
+  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const js = minify(app.replace('{{VERSI}}', version), 'js');
+  const isi = JSON.parse(read('data/jadwal.json'));
+  // Tidak dipakai aplikasi: hanya untuk memeriksa data sumber.
+  delete isi.distance;
+  delete isi._info;
+  isi.fullRacket = [];
+  const jadwal = JSON.stringify(isi);
   const sha256 = createHash('sha256').update(jadwal).digest('hex');
 
   const name = {
@@ -189,6 +214,8 @@ export function build() {
 
   const html = read('index.html')
     .replace(/\n\s+/g, '\n') // indentasi hanya untuk sumbernya; tidak ikut dikirim
+    .replace(/\s+\/>/g, '/>')
+    .replace(/(<[\w-]+|")\n(?=[\w-]+=")/g, '$1 ')
     .replace('{{CSS_URL}}', name.css)
     .replace('{{JS_URL}}', name.js)
     .replaceAll('{{SITE}}', siteUrl())

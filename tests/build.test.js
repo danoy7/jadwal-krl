@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { build, bundleJs, siteUrl } from '../scripts/build.js';
+import { build, bundleJs, bundleTrip, siteUrl } from '../scripts/build.js';
 
 const dist = (p) => new URL('../dist/' + p, import.meta.url);
 const r = build();
@@ -34,11 +34,11 @@ test('index.html: kerangka kecil, tanpa penanda tersisa, merujuk aset berhash ya
   }
 });
 
-test('peta: Leaflet dan geo.json terpisah, dirujuk dari kode, tidak dimuat di halaman awal', () => {
+test('peta dan Mode Perjalanan: berkasnya terpisah, dirujuk dari kode, tidak dimuat di halaman awal', () => {
   const js = readFileSync(dist(r.name.js), 'utf8');
   assert.ok(!js.includes('{{'));
-  const files = js.match(/assets\/(leaflet|geo)\.[0-9a-f]{8}\.(json|js|css)/g);
-  assert.equal(new Set(files).size, 3);
+  const files = js.match(/assets\/(leaflet|geo|jalan)\.[0-9a-f]{8}\.(json|js|css)/g);
+  assert.equal(new Set(files).size, 5);
   for (const f of files) {
     assert.ok(existsSync(dist(f)), f);
     assert.ok(!html.includes(f), f);
@@ -144,7 +144,7 @@ test('warna dan skala: kode warna hanya di daftar token, dan semua token terdefi
     f,
     readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[^]*?\*\//g, ''),
   ]);
-  const js = bundleJs();
+  const js = bundleJs() + bundleTrip();
   const all = files.map(([, c]) => c).join('\n');
   const root = /:root \{([^}]*)\}/.exec(files.find(([f]) => f == 'base.css')[1])[1];
   for (const [f, css] of files) {

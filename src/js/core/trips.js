@@ -64,6 +64,13 @@ export const TC = buildCombined(T);
 export const forDay = (trips, day, date = '') =>
   trips.filter((t) => (day != 'L' || !t.wd) && (!t.ev || t.ev.dates.includes(date)));
 
+// Lin Cikarang bercabang di Jatinegara: KA ke Kampung Bandan/Angke bisa lewat Manggarai atau Pasar Senen.
+// Hasil: 'MRI' atau 'PSE' bila dilewati (walau tidak berhenti) di antara perhentian i dan j.
+export const lewat = (t, i, j) =>
+  t.st.slice(i + 1, j).find(([c]) => c == 'MRI' || c == 'PSE')?.[0] || '';
+// Kedua jalur ada di daftar kode jalur ini, jadi perlu dibedakan.
+export const duaJalur = (codes) => codes.includes('MRI') && codes.includes('PSE');
+
 export const last = (t) => t.st[t.st.length - 1];
 export const dst = (t) => N[last(t)[0]];
 
