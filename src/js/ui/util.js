@@ -199,6 +199,16 @@ const scode = (c) => {
   );
 };
 const trainDst = (t) => (t.legs ? N[t.legs[1].st[t.legs[1].st.length - 1][0]] : dst(t));
+// Penanda jalur Lin Cikarang; kosong bila tidak ada yang perlu dibedakan.
+const viaTag = (c) => (c ? ` <span class="via ${c}">via ${N[c]}</span>` : '');
+const JLR = new Map();
+// Jalur KA dari perhentian i ke j, hanya bila rute itu dilayani lewat kedua jalur.
+function viaOf(t, i, j) {
+  const [a, b] = [t.st[i][0], t.st[j][0]];
+  const id = [a, b, DAY, viewDate()].join();
+  if (!JLR.has(id)) JLR.set(id, duaJalur(directOf(a, b, TK, TCK).map((z) => lewat(z.t, z.i, z.j))));
+  return JLR.get(id) ? viaTag(lewat(t, i, j)) : '';
+}
 const legLines = (t) => (t.legs ? [...new Set(t.legs.map((x) => x.line))] : [t.line]);
 const tags = (t) => {
   const c = [];

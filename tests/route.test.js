@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { T, TC, forDay } from '../src/js/core/trips.js';
+import { T, TC, forDay, lewat, duaJalur } from '../src/js/core/trips.js';
 import {
   direct,
   markSlower,
@@ -204,4 +204,21 @@ test('lastJourney: sama dengan perjalanan paling akhir dari daftar seharian', ()
     assert.equal(j.dep, journeys(n, a, b, 0, 1620).at(-1).dep, a + b);
   }
   assert.equal(lastJourney(net, 'BKS', 'XXX'), null);
+});
+
+test('jalur: Bekasi-Angke lewat Manggarai atau Pasar Senen, sesuai daftar stasiunnya', () => {
+  const jalur = (a, b) => direct(a, b, K, KC).map((z) => lewat(z.t, z.i, z.j));
+  for (const [a, b] of [
+    ['BKS', 'AK'],
+    ['AK', 'BKS'],
+    ['JNG', 'KPB'],
+  ])
+    assert.ok(duaJalur(jalur(a, b)), `${a}-${b}`);
+  for (const z of direct('BKS', 'AK', K, KC)) {
+    const st = z.t.st.slice(z.i, z.j + 1).map((s) => s[0]);
+    assert.equal(lewat(z.t, z.i, z.j), st.includes('KMO') ? 'PSE' : 'MRI', z.t.no);
+  }
+  // Hanya satu jalur: tidak perlu penanda
+  assert.equal(duaJalur(jalur('BKS', 'MRI')), false);
+  assert.equal(duaJalur(jalur('BOO', 'JAKK')), false);
 });

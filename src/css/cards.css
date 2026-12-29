@@ -64,7 +64,6 @@
   align-items: center;
 }
 #vc.fold #form,
-#vc.fold #tour,
 #vc.fold #favs {
   display: none;
 }
@@ -366,6 +365,15 @@
   font-weight: 600;
   text-align: left;
   cursor: pointer;
+}
+.favs li small {
+  display: block;
+  color: var(--mu);
+  font-size: var(--f-xs);
+  font-weight: 400;
+}
+.favs li small:empty {
+  display: none;
 }
 .favs li .fvr {
   flex: 0 0 48px;

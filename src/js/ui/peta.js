@@ -2,6 +2,8 @@
 // Leaflet dan geo.json (koordinat stasiun, jalur rel) baru diunduh saat menu Peta pertama dibuka.
 let MPF = new Set(LK); // lintas yang ditampilkan
 let MSEL = null; // nomor KA yang dipilih
+let MFOL = null; // nomor KA yang diikuti; berlaku selama KA itu juga yang dipilih
+let MZ = false; // sedang diperbesar atau diperkecil
 let MAP = null; // peta Leaflet setelah siap
 let MGEO = null; // { stations: { kode: [lintang, bujur] }, tracks: { 'A-B': [[lintang, bujur], ...] } }
 let MWAIT = null; // janji pemuatan peta, dipakai bersama
@@ -248,8 +250,17 @@ function drawMap() {
     $('zi').disabled = z >= MAP.getMaxZoom();
     $('zo').disabled = z <= MAP.getMinZoom();
   };
-  MAP.on('zoomstart', () => $('mpbox').classList.remove('run'));
-  MAP.on('zoomend', lod);
+  MAP.on('zoomstart', () => {
+    MZ = true;
+    $('mpbox').classList.remove('run');
+  });
+  MAP.on('zoomend', () => {
+    MZ = false;
+    lod();
+  });
+  // Peta digeser sendiri (jari, tetikus, atau tombol panah): berhenti mengikuti KA.
+  MAP.on('dragstart', () => follow(null));
+  $('mpbox').addEventListener('keydown', (e) => ARROW[e.key] && follow(null));
   lod();
 }
 $('mpbox').setAttribute(
@@ -305,6 +316,38 @@ $('mlg').innerHTML =
     .replace(/,( \w+)$/, ', dan$1')}</span>`;
 
 $('mpn').onclick = () => showNames($('mpn'), $('mpf'));
+
+// Ikuti KA: peta bergeser bersama KA yang dipilih, juga sesudah diperbesar atau diperkecil.
+function follow(no) {
+  if (MFOL == no) return;
+  MFOL = no;
+  if (no && MAP.getZoom() < 15) {
+    MZ = true; // sampai zoomend
+    MAP.setView(MTRN.get(no).getLatLng(), 15, { animate: !CALM.matches });
+  }
+  mapUpd();
+}
+
+// Dari kartu jadwal: buka peta dan langsung ikuti KA itu.
+async function trackKa(no) {
+  if (!WIDE.matches) showV('vp');
+  pickLine('');
+  await mapUpd();
+  if (!MTRN.has(no)) return;
+  MSEL = no;
+  follow(no);
+}
+
+// Menggeser peta agar titik [x, y] (piksel di layar peta) menuju tengah ruang di atas kartu rincian.
+function followPan(x, y, part) {
+  const z = MAP.getZoom();
+  const half = MAP.getSize().divideBy(2);
+  const to = MAP.containerPointToLatLng([x, y + half.y - $('mpi').offsetTop / 2]);
+  // Dibatasi tepi peta, supaya tidak berebut dengan batas geser Leaflet.
+  const at = MAP._limitCenter(to, z, MAP.options.maxBounds);
+  const d = MAP.latLngToContainerPoint(at).subtract(half).multiplyBy(part).round();
+  if (d.x || d.y) MAP.panBy(d, { animate: false });
+}
 
 async function mapUpd() {
   if ($('vp').hidden) return;
@@ -408,12 +451,15 @@ function mapInfo(no, P) {
         : `Dari <b>${esc(N[p.a])}</b> menuju ${go}`) +
       (nx[0] == end[0] ? '' : ` · tujuan akhir <b>${fm(end[1])}</b>`);
     h = `<div class="mic" style="--lc:${lc(t.line)}"><div class="mih">${ico(t.line, 'sm')}<b>KA ${esc(t.no)}</b><span>${esc(N[s[0][0]])} → ${esc(dst(t))}</span>${close}</div>
-<div class="mib">${way}</div>${tags(t)}</div>`;
-  }
+<div class="mib"><span>${way}</span><button id="mif" type="button">${MFOL == no ? 'Berhenti Mengikuti' : 'Ikuti KA'}</button></div>${tags(t)}</div>`;
+  } else follow(null);
   if (h == MINF) return;
+  const id = document.activeElement.id;
   e.innerHTML = MINF = h;
+  if (/^mi/.test(id)) $(id)?.focus({ preventScroll: true });
+  if (p) $('mif').onclick = () => follow(MFOL == no ? null : no);
   $('mix').onclick = () => {
-    MSEL = null;
+    MSEL = MFOL = null;
     e.innerHTML = MINF = '';
     mapUpd();
   };

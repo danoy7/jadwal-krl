@@ -116,13 +116,4 @@
     bottom: 16px;
     left: 16px;
   }
-  /* Segitiga berdenyut pada KA yang sedang melaju */
-  .mt:not(.at) .ar {
-    animation: ar 1.6s ease-in-out infinite;
-  }
-}
-@keyframes ar {
-  50% {
-    opacity: var(--o-mati);
-  }
 }

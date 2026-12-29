@@ -1,0 +1,297 @@
+/* ===== Mode Perjalanan (dimuat terpisah oleh ui/jalan.js) ===== */
+.jm {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 10px 0 4px;
+}
+p.jt {
+  margin: 8px 2px 14px;
+  color: var(--mu);
+  font-size: var(--f-md);
+}
+#jb {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--pri);
+  color: var(--on);
+  font-size: var(--f-md);
+  text-align: left;
+  cursor: pointer;
+}
+#jb[hidden] {
+  display: none;
+}
+.jp {
+  margin: 10px 0;
+  padding: 16px;
+  border-radius: var(--r-l);
+  background: var(--pri);
+  color: var(--on);
+}
+.jp > b {
+  font-size: var(--f-xl);
+  line-height: 1.25;
+}
+.jp p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 8px 0 0;
+}
+.jp p > span:not(.ic) {
+  flex: 1;
+}
+.jp p > span:not(.ic):last-child {
+  flex: 1 1 100%;
+}
+.jp .ic {
+  background: var(--card);
+}
+.jp.siap,
+.jp.naik {
+  background: var(--yel);
+  color: var(--tx);
+}
+.jp.lepas {
+  background: var(--bad);
+}
+.jp.tiba {
+  background: var(--ok);
+}
+.jg {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  border-radius: var(--r-m);
+  background: var(--card);
+  font-size: var(--f-md);
+  line-height: 1.5;
+}
+.jg.warn {
+  background: var(--card) linear-gradient(var(--warnbg), var(--warnbg));
+}
+.jg button,
+.ja button {
+  min-height: 44px;
+}
+.jl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px 8px 6px 16px;
+  border-radius: var(--r-m);
+  background: var(--card);
+  font-size: var(--f-md);
+}
+.jl[hidden] {
+  display: none;
+}
+.jl > span {
+  flex: 1 0 100px;
+}
+@media (max-width: 359px) {
+  .jl > span {
+    flex-basis: 100%;
+  }
+}
+.jl output {
+  min-width: 84px;
+  font-weight: 600;
+  text-align: center;
+}
+.jl button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--r-m);
+  background: var(--soft);
+  color: var(--tx);
+  font-size: var(--f-2xl);
+}
+.jl button:disabled {
+  opacity: var(--o-mati);
+}
+.jr {
+  padding: 14px;
+}
+.ja {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ja button {
+  flex: 1 1 160px;
+}
+.ja .on {
+  background: var(--pilih);
+}
+
+/* Tombol di dalam kartu */
+.jmr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.jmr button {
+  flex: 1 1 8rem;
+  width: auto;
+  margin: 0;
+  min-height: 44px;
+}
+
+/* Petunjuk, sambutan, dan Yang Baru */
+.tip,
+.sapa,
+.baru {
+  position: relative;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  padding-right: calc(44px); /* tempat tombol tutup */
+  border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--ac) 8%, var(--card));
+  color: var(--tx);
+  font-size: var(--f-md);
+}
+.tip[data-tip='peta'] {
+  position: absolute;
+  z-index: var(--z-info);
+  right: 8px;
+  bottom: 26px;
+  left: 8px;
+  max-width: 460px;
+  margin: 0;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+[data-tutup] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mu);
+  font-size: var(--f-lg);
+  cursor: pointer;
+}
+.sapa {
+  padding-block: 6px 8px;
+}
+.sapa div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px -32px 0 0;
+}
+.sapa div button {
+  flex: 1 1 8rem;
+  padding-inline: 4px;
+  min-height: 44px;
+}
+.baru {
+  padding-block: 0;
+}
+.baru summary {
+  padding: 10px 0;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.baru ul {
+  margin: 0;
+  padding: 0 0 10px 16px;
+}
+.baru li + li {
+  margin-top: 6px;
+}
+
+/* Posisi KA pada kartu teratas */
+.posg {
+  position: relative;
+  display: block;
+  height: 14px;
+  overflow: hidden;
+  margin-top: 6px;
+  padding-right: 28px; /* kereta di ujung garis tetap di dalam kartu */
+  background: radial-gradient(circle at 2px 50%, var(--lc) 2px, transparent 2.5px) 0 0 /
+    calc(100% / var(--r)) 100% content-box;
+}
+.posg::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 28px;
+  left: 0;
+  height: 2px;
+  background: color-mix(in srgb, var(--lc) 40%, transparent);
+}
+.posg i {
+  position: absolute;
+  inset: 0 28px 0 0;
+  transform: translateX(var(--x));
+  transition: transform 5s linear;
+}
+.posg svg {
+  display: block;
+  width: 26px;
+  height: 14px;
+  fill: var(--lc);
+}
+.posg svg path {
+  fill: var(--card);
+}
+.posk {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+  margin-top: 4px;
+  color: var(--mu);
+  font-size: var(--f-xs);
+  text-align: left;
+}
+@media (prefers-reduced-motion: reduce) {
+  .posg i {
+    transition: none;
+  }
+}
+
+/* Catatan perjalanan */
+.ctt {
+  margin: 14px 0;
+  padding: 0 12px;
+  border: 1px solid var(--bd);
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+.ctt summary {
+  padding: 10px 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.ctt summary small {
+  display: block;
+  color: var(--mu);
+  font-size: var(--f-xs);
+}
+.ctt p {
+  margin: 0 0 8px;
+}
+.ctt button {
+  min-height: 44px;
+  margin-bottom: 12px;
+}

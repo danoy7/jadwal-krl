@@ -1,7 +1,7 @@
 // Logika papan keberangkatan per stasiun (tanpa DOM, sehingga bisa diuji).
 import { N, LK, THR } from './data.js';
 import { fm, dm } from './time.js';
-import { serves } from './trips.js';
+import { serves, lewat, duaJalur } from './trips.js';
 
 // Semua KA yang berangkat (bukan berakhir) dari stasiun o, urut jam.
 export function departures(o, trips) {
@@ -35,6 +35,16 @@ export function groups(o, trips) {
     const k = d.t.line + '|' + d.t.dir;
     if (!g.has(k)) g.set(k, { line: d.t.line, dir: d.t.dir, list: [] });
     g.get(k).list.push(d);
+  }
+  for (const { list } of g.values()) {
+    const v = list.map(({ t }) =>
+      lewat(
+        t,
+        t.st.findIndex((s) => s[0] == o),
+        t.st.length - 1,
+      ),
+    );
+    if (duaJalur(v)) list.forEach((d, k) => (d.via = v[k]));
   }
   // Label arah dari tujuan KA yang benar-benar ada di kelompok ini (paling sering lebih dulu),
   // agar judul seperti "ke Kampung Bandan/Angke" sesuai isi papannya.
@@ -78,7 +88,7 @@ export function boardRows(o, n, nf, trips, max = 4) {
         no: x.t.no,
         dst: N[x.e],
         thr: x.thr,
-        f: x.t.fr,
+        via: x.via,
         ev: x.t.ev,
         la: x === la,
         st: rowStatus(x.m, nf),

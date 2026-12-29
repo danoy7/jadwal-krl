@@ -124,6 +124,15 @@ function drawCar(g, l, w, color, end, no, loco, hauled) {
   }
 }
 
+// Satu langkah mengikuti KA: sebagian jarak tiap gambar, supaya geraknya halus.
+function followStep(part) {
+  if (!MFOL || MFOL != MSEL || MZ) return;
+  const c = TDRAWN.find((x) => x[0] == MFOL)?.[1];
+  if (!c) return;
+  const [x, y] = c[c.length >> 1];
+  followPan(x, y, part);
+}
+
 function drawTrains() {
   if (!MAP || !TCV) return;
   const L = window.L;
@@ -148,7 +157,11 @@ function drawTrains() {
   P.sort((a, b) => (a.t.no == MSEL) - (b.t.no == MSEL)); // yang dipilih paling atas
   for (const p of P) {
     const cars = trainCars(p, z).map(([x, y, r]) => [x - tl.x, y - tl.y, r]);
-    if (!cars.some(([x, y]) => x > -l && y > -l && x < size.x + l && y < size.y + l)) continue;
+    if (
+      p.t.no != MFOL &&
+      !cars.some(([x, y]) => x > -l && y > -l && x < size.x + l && y < size.y + l)
+    )
+      continue;
     TDRAWN.push([p.t.no, cars]);
     // Alas: garis tepi gelap tipis (kuning bila dipilih) agar lepas dari garis lin
     const sel = p.t.no == MSEL;
@@ -208,6 +221,7 @@ function trainLoop(now) {
   if (now - TLAST >= (MAP.getZoom() >= 15 ? 32 : 80)) {
     TLAST = now;
     drawTrains();
+    followStep(0.15);
   }
   TRAF = requestAnimationFrame(trainLoop);
 }
@@ -242,5 +256,6 @@ function trainsSet(trips, n) {
   TRIPS = trips;
   TBASE = [n, Date.now()];
   drawTrains();
+  if (CALM.matches) followStep(1);
   if (!TRAF) TRAF = requestAnimationFrame(trainLoop);
 }

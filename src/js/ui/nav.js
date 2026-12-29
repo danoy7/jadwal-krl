@@ -20,17 +20,17 @@ function slide(a, b, box) {
     e.classList.add(cls);
   }
 }
-VW.forEach((v) =>
+const viewEnd = (v) =>
   $(v).addEventListener('animationend', (e) => {
     if (e.target != $(v)) return;
     $(v).classList.remove('masuk', 'keluar');
     for (const k of ['top', 'left', 'width']) $(v).style.removeProperty(k);
-  }),
-);
+  });
+VW.forEach(viewEnd);
 
 // Bantuan dan Pemberitahuan dibuka dari sebuah tombol: fokusnya pindah ke judul halaman, lalu kembali ke
 // tombol itu saat ditutup, sehingga pengguna papan ketik dan pembaca layar tidak kehilangan tempat.
-const isSub = (v) => v == 'vn' || v == 'vh';
+const isSub = (v) => v == 'vn' || v == 'vh' || v == 'vj';
 let OPENER = null;
 document.querySelectorAll('#vn .vt, #vh .vt').forEach((x) => (x.tabIndex = -1));
 function moveFocus(m, from, byBack) {
@@ -244,13 +244,14 @@ const RT0 = hashRoute() || okRoute(...[].concat(history.state?.r));
 // Rute awal: tautan atau muat ulang, pencarian terakhir, atau bawaan.
 {
   const l = LS.get('last', null);
-  const r = RT0 || okRoute(l?.a, l?.b) || { a: 'BKS', b: 'MRI' };
+  const r = RT0 || arah(okRoute(l?.a, l?.b) || { a: 'BKS', b: 'MRI' });
   setRoute(r.a, r.b);
   const s = LS.get('st', null);
   setStp(PS, isSt(s) ? s : r.a);
   stInfo();
 }
 syncNow();
+favUi();
 if (RT0) {
   go();
   foldForm(!!$('o').querySelector('.r'));
@@ -283,6 +284,8 @@ window.addEventListener('popstate', (e) => {
 });
 
 if (V0 != 'vc') showV(V0, true, true);
+// Pengguna baru dan pembaruan: tunggu sebentar supaya sambutannya tidak menggeser halaman.
+const sapaReady = jalan();
 
 // Jendela dilebarkan, disempitkan, atau tablet diputar: susun ulang tanpa mengubah menu yang dibuka.
 WIDE.addEventListener('change', () => showV(VIEW, true));
