@@ -164,38 +164,33 @@ function hidup() {
   const st = t.st.slice(0, i + 1).filter((s) => s[1] != null);
   const [naik, awal] = [N[t.st[i][0]], N[st[0][0]]];
   const p = st.length > 1 && positions([{ ...t, st }], n, DWELL)[0];
-  let teks, x;
-  if (st.length < 2) teks = `KA ini berawal dari ${naik}`;
-  else if (!p) teks = `Berangkat dari ${awal} pukul ${fm(st[0][1])}`;
-  else {
-    const sisa = st.length - 1 - p.i;
-    teks =
-      sisa == 1 && p.at != p.a
-        ? `Menuju ${naik}, stasiun berikutnya`
-        : `${p.at == p.a ? 'Berhenti di' : 'Menuju'} ${N[p.at == p.a ? p.a : p.b]}, ${sisa} stasiun lagi`;
-    // Garis memuat paling banyak empat ruas terakhir
-    const dari = Math.max(0, st.length - 5);
-    const ruas = st.length - 1 - dari;
-    x = [(Math.max(0, p.i + p.f - dari) / ruas) * 100, ruas];
-  }
+  const henti = p && p.at == p.a;
+  const teks =
+    st.length < 2
+      ? `KA ini berawal dari ${naik}`
+      : p
+        ? `${henti ? 'Berhenti di' : 'Menuju'} ${N[henti ? p.a : p.b]}`
+        : `Berangkat dari ${awal} pukul ${fm(st[0][1])}`;
   let e = box.querySelector('.posk');
   if (!e) {
     box.insertAdjacentHTML(
       'beforeend',
-      '<span class="posk"><span></span><small>perkiraan</small></span>',
+      '<span class="posk"><span></span><small>Perkiraan</small></span>',
     );
     e = box.querySelector('.posk');
   }
   if (e.firstChild.textContent != teks) e.firstChild.textContent = teks;
-  const g = box.querySelector('.posg');
-  if (!x) return g?.remove();
-  const kini = x[0].toFixed(1) + '%';
-  if (g) g.style.setProperty('--x', kini);
-  else
+  // Kereta melaju berulang selama KA berjalan, dan diam di tengah selama berhenti di stasiun.
+  let g = box.querySelector('.posg');
+  if (!p) return g?.remove();
+  if (!g) {
     e.insertAdjacentHTML(
       'beforebegin',
-      `<span class="posg" style="--lc:${lc(t.line)};--r:${x[1]};--x:${kini}" aria-hidden="true"><i>${KRL}</i></span>`,
+      `<span class="posg" style="--lc:${lc(t.line)}" aria-hidden="true"><i>${KRL}</i></span>`,
     );
+    g = e.previousElementSibling;
+  }
+  g.classList.toggle('laju', !henti);
 }
 for (const id of ['aw', 'o']) new MutationObserver(hidup).observe($(id), { childList: true });
 setInterval(hidup, 5000);

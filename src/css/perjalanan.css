@@ -229,11 +229,8 @@ p.jt {
   height: 16px;
   overflow: hidden;
   margin-top: 6px;
-  padding: 0 calc(30px); /* setengah panjang kereta, supaya di ujung garis pun tetap utuh */
-  background: radial-gradient(circle at 2px 50%, var(--lc) 2px, transparent 2.5px) 0 0 /
-    calc(100% / var(--r)) 100% content-box;
 }
-/* Rel, dan titik stasiun tempat naik di ujungnya */
+/* Rel */
 .posg::before {
   content: '';
   position: absolute;
@@ -243,30 +240,26 @@ p.jt {
   height: 2px;
   background: color-mix(in srgb, var(--lc) 40%, transparent);
 }
-.posg::after {
-  content: '';
-  position: absolute;
-  top: 4px;
-  right: 26px;
-  box-sizing: border-box;
-  width: 8px;
-  height: 8px;
-  border: 2px solid var(--lc);
-  border-radius: 50%;
-  background: var(--card);
-}
 .posg i {
   position: absolute;
-  z-index: 1;
-  inset: 0 30px;
-  transform: translateX(var(--x));
-  transition: transform 5s linear;
+  inset: 0;
+  transform: translateX(calc(50% - 30px));
+}
+.posg.laju i {
+  animation: laju 7s linear infinite;
+}
+@keyframes laju {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 .posg svg {
   display: block;
   width: 60px;
   height: 16px;
-  margin-left: -30px;
 }
 .posg .tp {
   stroke: var(--tx);
@@ -309,8 +302,8 @@ p.jt {
   text-align: left;
 }
 @media (prefers-reduced-motion: reduce) {
-  .posg i {
-    transition: none;
+  .posg.laju i {
+    animation: none;
   }
 }
 

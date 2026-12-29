@@ -2326,20 +2326,21 @@ await check('arah otomatis: dipelajari dari dua pagi, lalu berbalik pada sore ha
   await p.context().close();
 });
 
-await check('kartu hidup: posisi KA berganti menurut jadwal, hanya di kartu teratas', async () => {
+await check('kartu hidup: keterangan posisi KA berganti, hanya di kartu teratas', async () => {
   const p = await buka('07:07:30', '2026-12-08', { last: { a: 'BKS', b: 'SUD' }, baru: 'x' });
   await p.waitForSelector('.posg svg');
-  assert.equal(await p.locator('.posk').count(), 1);
   assert.equal(await p.locator('#aw .r').first().locator('.posk').count(), 1);
-  assert.match(await p.textContent('.posk'), /perkiraan$/);
-  const ka = () => p.textContent('#aw .r .kn, #aw .r b');
-  const x = () => p.$eval('.posg', (e) => parseFloat(e.style.getPropertyValue('--x')));
-  const [ka0, x0] = [await ka(), await x()];
-  await maju(p, 3);
-  assert.equal(await ka(), ka0);
-  assert.ok((await x()) > x0);
-  await maju(p, 8); // KA itu sudah berangkat: kartu teratas berganti
+  assert.equal(await p.textContent('.posk'), 'Menuju BekasiPerkiraan');
+  const gerak = () => p.$eval('.posg i', (e) => getComputedStyle(e).animationName);
+  assert.equal(await gerak(), 'laju');
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await gerak(), 'none');
+  await maju(p, 11); // KA itu sudah berangkat: kartu teratas berganti
   assert.equal(await p.locator('.posk').count(), 1);
+  assert.match(
+    await p.textContent('.posk'),
+    /^(Menuju|Berhenti di|Berangkat dari|KA ini berawal dari) .+Perkiraan$/,
+  );
   await p.context().close();
 });
 
