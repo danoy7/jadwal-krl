@@ -280,7 +280,10 @@ await check('layar lebar: menu di kiri, peta tetap di kanan dengan KA bergerak',
 await check('daftar lin: headway, grafik per jam, dan stasiun membuka papan', async () => {
   await page.click('#mn [data-m="vl"]');
   assert.equal((await page.textContent('#mn [data-m="vl"]')).trim(), 'Daftar Lin');
+  await page.waitForSelector('#lns .lnc');
+  assert.equal(await page.title(), 'Daftar Lin · Jadwal Commuter Line');
   assert.equal(await page.locator('#lns .lnc').count(), 8);
+  assert.match(await page.textContent('#lns .hw4'), /Rata-rata \d+ menit/);
   assert.equal(await page.locator('#lns .ov').count(), 0);
   assert.equal(await page.locator('#lns .hw4').count(), 8); // Priok dan Bandara satu kalimat, Merak dan Walahar daftar jam
   assert.match(
@@ -529,7 +532,15 @@ await check(
     assert.doesNotMatch(await p6.textContent('#pbd'), /Tetap di kereta(?! · menjadi KA)/);
     await p6.click('#pm [data-pm="L"]');
     await p6.waitForSelector('#pp .tb');
-    assert.equal(await p6.locator('#pg .pgl').count(), 3, 'pilihan arah per lin');
+    assert.equal(await p6.locator('#pg [aria-label="Pilih lin"] button').count(), 3);
+    assert.equal(await p6.locator('#pg [aria-label="Pilih arah"] button').count(), 2);
+    await p6.click('#pg [aria-label="Pilih lin"] button:nth-child(2)');
+    assert.equal(await p6.locator('#pg .on').count(), 2, 'satu lin dan satu arah terpilih');
+    await p6.click('#pg [aria-label="Pilih lin"] button:first-child');
+    assert.ok(
+      (await p6.locator('#pp .tr').first().boundingBox()).y < 760,
+      'jadwal langsung terlihat',
+    );
     assert.equal(await p6.locator('#pp .tr.gone').count(), 0, 'KA yang sudah lewat disembunyikan');
     await p6.click('#pxb');
     assert.ok((await p6.locator('#pp .tr.gone').count()) > 100);
@@ -2339,10 +2350,10 @@ await check('kartu hidup: keterangan posisi KA berganti, hanya di kartu teratas'
   assert.equal(await gerak(), 'none');
   await maju(p, 11); // KA itu sudah berangkat: kartu teratas berganti
   assert.equal(await p.locator('.posk').count(), 1);
-  assert.match(
-    await p.textContent('.posk'),
-    /^(Menuju|Berhenti di|Berangkat dari|KA ini berawal dari) .+Perkiraan$/,
-  );
+  // "Perkiraan" hanya untuk posisi KA; stasiun awal dan waktu berangkat adalah jadwal.
+  const teks = await p.innerText('.posk');
+  assert.match(teks, /^(Menuju|Berhenti di|Berangkat dari|KA ini berawal dari) /);
+  assert.equal(/Perkiraan/.test(teks), /^(Menuju|Berhenti)/.test(teks));
   await p.context().close();
 });
 

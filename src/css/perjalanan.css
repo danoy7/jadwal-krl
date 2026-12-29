@@ -316,9 +316,28 @@ p.jt {
   background: var(--card);
 }
 .ctt summary {
-  padding: 10px 0;
+  position: relative;
+  padding: 10px 24px 10px 0;
+  list-style: none;
   min-height: 44px;
   cursor: pointer;
+}
+.ctt summary::-webkit-details-marker {
+  display: none;
+}
+.ctt summary::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 6px);
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--hl);
+  border-bottom: 2px solid var(--hl);
+  transform: rotate(45deg);
+}
+.ctt[open] summary::after {
+  transform: rotate(-135deg);
 }
 .ctt summary small {
   display: block;

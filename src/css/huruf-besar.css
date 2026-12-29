@@ -36,18 +36,4 @@
   .tr > summary > *:nth-child(3) {
     grid-area: 1 / 2;
   }
-  .hsel,
-  .hw4 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .hw4 > div + div {
-    border-left: 0;
-  }
-  .rel li {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .rel .rn {
-    grid-column: 1 / -1;
-    white-space: normal;
-  }
 }

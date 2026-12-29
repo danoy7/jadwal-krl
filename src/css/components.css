@@ -154,14 +154,6 @@ details.pre > summary {
 details.pre > summary::-webkit-details-marker {
   display: none;
 }
-details.pre > summary::before {
-  content: '▶';
-  font-size: var(--f-2xs);
-  display: none;
-}
-details.pre[open] > summary::before {
-  content: '▼';
-}
 details.pre .d {
   margin-top: 4px;
 }
@@ -595,8 +587,10 @@ details.pre > summary small {
   color: var(--mu);
 }
 
-/* Penanda buka/tutup dipindah ke kanan (chevron) agar ▼ di judul hanya berarti posisi KA */
-details.pre > summary::after {
+/* Satu tanda buka/tutup untuk semua: panah di kanan. ▼ hanya berarti posisi KA. */
+details.pre > summary::after,
+.bts > summary::after,
+.ard > summary::after {
   content: '';
   flex: none;
   width: 7px;
@@ -606,7 +600,9 @@ details.pre > summary::after {
   border-bottom: 2px solid currentColor;
   transform: rotate(45deg) translateY(-2px);
 }
-details.pre[open] > summary::after {
+details.pre[open] > summary::after,
+.bts[open] > summary::after,
+.ard[open] > summary::after {
   transform: rotate(-135deg) translateY(-2px);
 }
 details.pre > summary .pt {

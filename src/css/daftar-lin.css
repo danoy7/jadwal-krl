@@ -276,6 +276,10 @@ details.lnc[open] > summary .chev {
 .lnb .lsd {
   margin: 10px 0;
 }
+.lnb > .lsd:first-child {
+  margin-top: 0;
+  border-top: 0; /* kepala kartunya sudah bergaris */
+}
 .ldir {
   display: grid;
   grid-auto-flow: column;
@@ -326,5 +330,117 @@ details.lnc[open] > summary .chev {
 @container (max-width: 32.5rem) {
   .hw4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Panah buka/tutup, sama dengan di components.css */
+.rel details > summary::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+}
+.rel details[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+.rel details > summary {
+  list-style: none;
+}
+.rel details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Daftar stasiun satu lin */
+.lsw2 {
+  margin-top: 6px;
+}
+.bh {
+  margin: 12px 0 2px;
+  font-size: var(--f-xs);
+  font-weight: 700;
+  color: var(--mu);
+}
+.lst {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lst li button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 8px 0 8px 28px;
+  position: relative;
+  font-size: var(--f-md);
+  cursor: pointer;
+}
+.lst li button::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--lc);
+}
+.lst li:first-child button::before {
+  top: 50%;
+}
+.lst li:last-child button::before {
+  bottom: 50%;
+}
+.lst li button::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: calc(50% - 6.5px);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 3px solid var(--lc);
+  box-sizing: border-box;
+}
+.lst li.jn button {
+  color: var(--mu);
+  font-size: var(--f-xs);
+}
+.lst .nm {
+  flex: 1;
+}
+.lst .cd2 {
+  order: 3;
+  font-size: var(--f-xs);
+  color: var(--mu);
+  min-width: 34px;
+  text-align: right;
+}
+.lst button:hover .nm {
+  color: var(--pri);
+}
+
+/* Huruf browser yang besar; lihat huruf-besar.css */
+@media (max-width: 19rem), (min-width: 1000px) and (max-width: 55rem) {
+  .hsel,
+  .hw4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hw4 > div + div {
+    border-left: 0;
+  }
+  .rel li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rel .rn {
+    grid-column: 1 / -1;
+    white-space: normal;
   }
 }

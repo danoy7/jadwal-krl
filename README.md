@@ -162,6 +162,8 @@ Isi divalidasi ketat (`src/js/core/notice.js`) dan selalu ditampilkan sebagai te
 
 ## Daftar Lin dan headway
 
+Kode dan gayanya (`ui/lintas.js`, `core/headway.js`, `css/daftar-lin.css`) berada di berkas kedua bersama Mode Perjalanan, diunduh sesudah aplikasi tampil.
+
 Daftar Lin menghitung headway (selang antar-KA) dari Gapeka, per lin dan arah
 (`src/js/core/headway.js`): rata-rata dan selang terlama untuk sibuk pagi 06.00–09.00, siang
 10.00–15.00, sibuk sore 16.00–19.00, dan malam 20.00–24.00, ditambah grafik jumlah KA per jam.
