@@ -479,7 +479,8 @@ function upcoming(a, b, n, max = 3) {
   return R.slice(0, max);
 }
 let AWR = null; // KA teratas di KA Berikutnya
-const awTop = () => AWR;
+// Rute pada kartu hasil nomor k, atau pada kartu teratas KA Berikutnya
+const awTop = (k) => (k ? SHOWN[k] : AWR && (AWR.jn?.legs || [AWR]));
 let SEPI = {}; // isi layar awal saat tidak ada KA dalam 1 jam
 function awUi() {
   const [a, b] = [ca(), cb()];

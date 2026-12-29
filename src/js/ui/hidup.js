@@ -77,7 +77,7 @@ if (LS.get('baru', '') != BARU) {
       'afterend',
       `<div class="baru"><details><summary>Yang Baru di Aplikasi Ini</summary><ul>
 <li><b>Mode Perjalanan</b>: buka kartu jadwal, lalu tekan Mulai Perjalanan.</li>
-<li><b>Posisi KA</b> yang akan datang tampil di kartu teratas.</li>
+<li><b>Posisi KA</b> yang akan datang tampil di kartu jadwal terdekat.</li>
 <li><b>Arah pulang otomatis</b>: rute yang biasa Anda cari berbalik sendiri pagi dan sore.</li>
 <li><b>Jika tertinggal</b>: KA penggantinya ada di setiap tempat pindah.</li>
 </ul></details><button type="button" data-tutup aria-label="Tutup Yang Baru">✕</button></div>`,
@@ -130,17 +130,38 @@ if (
   $('go').addEventListener('click', selesai, { once: true });
 }
 
-// ---- Kartu hidup: posisi KA yang akan datang, pada kartu teratas KA Berikutnya ----
+// ---- Kartu hidup: posisi KA yang akan datang, pada kartu KA terdekat yang belum berangkat ----
+// Dua kereta tampak atas, sama gayanya dengan di peta (drawCar di ui/rangkaian.js): ekor di kiri, kepala di kanan.
 const KRL =
-  '<svg viewBox="0 0 26 14" aria-hidden="true"><rect x="1" y="1" width="24" height="10" rx="3"/><path d="M5 4h4v3H5zM11 4h4v3h-4zM17 4h5v3h-5z"/><circle cx="7" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+  '<svg viewBox="0 0 60 16" aria-hidden="true">' +
+  '<path class="tp" d="M6 2.5h48a5 5.5 0 0 1 0 11H6a5 5.5 0 0 1 0-11z"/>' + // tepi
+  '<path class="bd" d="M6 2.5h22.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a5 5.5 0 0 1 0-11zM31.5 2.5H54a5 5.5 0 0 1 0 11H31.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/>' +
+  '<path class="at" d="M9 4.2h20v7.6H9zM31 4.2h20v7.6H31z"/>' + // atap
+  '<path class="tg" d="M9 7h20v2H9zM31 7h20v2H31z"/>' +
+  '<path class="ac" d="M11 5.7h4v4.6h-4zM23 5.7h4v4.6h-4zM33.5 5.7h4v4.6h-4zM44 5.7h4v4.6h-4z"/>' + // pendingin udara
+  '<path class="pt" d="M17 8l2-2.5L21 8l-2 2.5zM19 4.8v6.4"/>' + // pantograf
+  '<path class="kc" d="M4.6 4.6h2.2v6.8H4.6zM53.2 4.6h2.2v6.8h-2.2z"/>' + // kaca kabin
+  '<path class="ek" d="M2 4.8h1.6v1.8H2zM2 9.4h1.6v1.8H2z"/><path class="lp" d="M56.4 4.8H58v1.8h-1.6zM56.4 9.4H58v1.8h-1.6z"/></svg>';
 function hidup() {
-  const box = $('aw').querySelector('.r');
-  const z = awTop();
-  if (!box || !z || $('vc').hidden || document.hidden) return;
-  const { t, i } = z.t ? z : z.jn.legs[0];
+  if ($('vc').hidden || document.hidden) return;
+  const n = tpNow();
+  let box = $('aw').querySelector('.r');
+  let legs = box && awTop();
+  if (!box && isToday()) {
+    // Hasil pencarian: KA yang berangkat paling dekat
+    let dekat = Infinity;
+    for (const e of $('o').querySelectorAll('.r[data-k]:not(.hid)')) {
+      const l = awTop(e.dataset.k);
+      const m = l[0].t.st[l[0].i][1];
+      if (m >= n && m < dekat) [dekat, box, legs] = [m, e.querySelector('summary'), l];
+    }
+  }
+  // KA yang tadi terdekat sudah berangkat
+  document.querySelectorAll('.posk, .posg').forEach((e) => e.parentNode != box && e.remove());
+  if (!box || !legs) return;
+  const { t, i } = legs[0];
   // Perhentian dari awal sampai stasiun naik
   const st = t.st.slice(0, i + 1).filter((s) => s[1] != null);
-  const n = tpNow();
   const [naik, awal] = [N[t.st[i][0]], N[st[0][0]]];
   const p = st.length > 1 && positions([{ ...t, st }], n, DWELL)[0];
   let teks, x;
@@ -176,7 +197,7 @@ function hidup() {
       `<span class="posg" style="--lc:${lc(t.line)};--r:${x[1]};--x:${kini}" aria-hidden="true"><i>${KRL}</i></span>`,
     );
 }
-new MutationObserver(hidup).observe($('aw'), { childList: true });
+for (const id of ['aw', 'o']) new MutationObserver(hidup).observe($(id), { childList: true });
 setInterval(hidup, 5000);
 document.addEventListener('visibilitychange', hidup);
 hidup();

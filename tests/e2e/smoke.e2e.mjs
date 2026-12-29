@@ -633,7 +633,10 @@ await check('KA langsung yang kalah ditandai; arah KA beda dari tujuan penumpang
   // Judul kolom "Tiba" tepat di atas jamnya, dan kartu langsung tetap ringkas.
   const head = await p8.locator('#o .oh span').nth(2).boundingBox();
   assert.ok(Math.abs(head.x - xs[0]) <= 1, `${head.x} vs ${xs[0]}`);
-  assert.ok((await p8.locator('#o details.r:not(.hid)').first().boundingBox()).height <= 100);
+  assert.ok(
+    (await p8.locator('#o details.r:not(.hid):not(:has(.posk))').first().boundingBox()).height <=
+      100,
+  );
   await p8.close();
 });
 
@@ -2225,7 +2228,7 @@ await check('jalur: kartu dan papan membedakan via Manggarai dan via Pasar Senen
   );
   // Jalur menggantikan tujuan KA di baris yang sama; tujuannya ada di dalam kartu.
   const k = p.locator('#o .r').first();
-  assert.ok((await k.boundingBox()).height <= 100);
+  assert.ok((await k.boundingBox()).height <= ((await k.locator('.posk').count()) ? 140 : 100));
   assert.match(await k.locator('.kix').textContent(), /^C? ?KA \S+ via Manggarai$/);
   await k.locator('summary').first().click();
   assert.match(
@@ -2337,6 +2340,27 @@ await check('kartu hidup: posisi KA berganti menurut jadwal, hanya di kartu tera
   assert.ok((await x()) > x0);
   await maju(p, 8); // KA itu sudah berangkat: kartu teratas berganti
   assert.equal(await p.locator('.posk').count(), 1);
+  await p.context().close();
+});
+
+await check('hasil pencarian: posisi KA ada di kartu terdekat yang belum berangkat', async () => {
+  const p = await buka('10:19:00', '2026-12-29', { last: { a: 'BUA', b: 'AK' } });
+  await p.waitForSelector('.posk');
+  await p.click('#go');
+  await p.waitForSelector('#o .posk');
+  assert.equal(await p.isVisible('.baru'), false);
+  const kartu = () => p.$eval('.posk', (e) => e.closest('.r').querySelector('.kj').textContent);
+  const awal = await kartu();
+  assert.match(awal, /10\.23/);
+  assert.ok((await p.locator('#o .r:has(.posk)').boundingBox()).height <= 140);
+  await maju(p, 6);
+  assert.equal(await p.locator('.posk').count(), 1);
+  assert.notEqual(await kartu(), awal);
+  // Jadwal hari lain: tidak ada posisi
+  await p.click('#fsm');
+  await p.click('#dyd summary');
+  await p.click('#dts [data-t="b"]');
+  await p.waitForSelector('.posk', { state: 'detached' });
   await p.context().close();
 });
 
