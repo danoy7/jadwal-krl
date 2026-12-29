@@ -229,7 +229,7 @@ document
   .forEach(
     (e) =>
       (e.innerHTML =
-        '<p>Jadwal yang berlaku mengikuti Gapeka 2026. Aplikasi tidak berafiliasi dengan PT Kereta Commuter Indonesia.</p>'),
+        '<p>Jadwal yang berlaku mengikuti Gapeka 2026. Aplikasi tidak berafiliasi dengan PT Kereta Commuter Indonesia.</p><p>Versi {{VERSI}}</p>'),
   );
 document
   .querySelectorAll('[data-upd]')

@@ -54,7 +54,7 @@ export const MODULES = [
 export const TRIP_MODULES = ['js/core/perjalanan.js', 'js/ui/hidup.js', 'js/ui/perjalanan.js'];
 // Nama dari aplikasi yang dipakai berkas itu (dijaga tests/perjalanan.test.js).
 export const TRIP_NAMES =
-  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half'.split(
+  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort'.split(
     ' ',
   );
 export const STYLES = [
@@ -181,7 +181,9 @@ export function build() {
     writeFileSync(join(out, f), body);
     app = app.replace(`{{${k}}}`, f);
   }
-  const js = minify(app, 'js');
+  // Nomor versi di footer berasal dari package.json.
+  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  const js = minify(app.replace('{{VERSI}}', version), 'js');
   const isi = JSON.parse(read('data/jadwal.json'));
   // Tidak dipakai aplikasi: hanya untuk memeriksa data sumber.
   delete isi.distance;

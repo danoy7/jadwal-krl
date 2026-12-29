@@ -1,5 +1,5 @@
 // ===== Halaman pertama yang hidup (berkas terpisah, satu paket dengan ui/perjalanan.js) =====
-// Sambutan untuk pengguna baru, Yang Baru untuk pengguna lama, petunjuk sekali tampil, posisi KA di kartu
+// Sambutan untuk pengguna baru, Hal Baru untuk pengguna lama, petunjuk sekali tampil, posisi KA di kartu
 // teratas, dan catatan perjalanan. Semuanya hanya tersimpan di perangkat.
 const daftar = (k) => {
   const v = LS.get(k, []);
@@ -69,18 +69,18 @@ $('go').addEventListener('click', ingatArah);
 $('favl').addEventListener('click', ingatArah);
 $('aw').addEventListener('click', ingatArah);
 
-// ---- Sambutan (pengguna baru) atau Yang Baru (pengguna lama, sekali per pembaruan) ----
+// ---- Sambutan (pengguna baru) atau Hal Baru (pengguna lama, sekali per pembaruan) ----
 if (LS.get('baru', '') != BARU) {
   const lama = LS.get('last', null) || daftar('rute').length;
   if (lama)
     $('nban').insertAdjacentHTML(
       'afterend',
-      `<div class="baru"><details><summary>Yang Baru di Aplikasi Ini</summary><ul>
+      `<div class="baru"><details><summary>Hal Baru pada Aplikasi</summary><ul>
 <li><b>Mode Perjalanan</b>: buka kartu jadwal, lalu tekan Mulai Perjalanan.</li>
 <li><b>Posisi KA</b> yang akan datang tampil di kartu jadwal terdekat.</li>
 <li><b>Arah pulang otomatis</b>: rute yang biasa Anda cari berbalik sendiri pagi dan sore.</li>
 <li><b>Jika tertinggal</b>: KA penggantinya ada di setiap tempat pindah.</li>
-</ul></details><button type="button" data-tutup aria-label="Tutup Yang Baru">✕</button></div>`,
+</ul></details><button type="button" data-tutup aria-label="Tutup Hal Baru pada Aplikasi">✕</button></div>`,
     );
   // Tampil sampai ditutup atau dibaca; pengguna baru tidak perlu melihatnya.
   const sudah = () => LS.set('baru', BARU);
@@ -203,28 +203,111 @@ function catat(d, a, b, m) {
   LS.set('catat', [...daftar('catat'), [d, a, b, m]].slice(-500));
   catatUi();
 }
+const jumlah = (l) => l.reduce((s, x) => s + x[3], 0);
+const ringkas = (l) => `${l.length} perjalanan, ${dm(jumlah(l))} di kereta`;
+let bulan = ''; // bulan yang ditampilkan, '2026-12'
 function catatUi() {
+  const buka = document.querySelector('.ctt')?.open;
   document.querySelector('.ctt')?.remove();
-  const ok = daftar('catat').filter(
-    (x) => Array.isArray(x) && isSt(x[1]) && isSt(x[2]) && x[3] > 0,
+  const semua = daftar('catat').filter(
+    (x) =>
+      Array.isArray(x) && /^\d{4}-\d\d-\d\d$/.test(x[0]) && isSt(x[1]) && isSt(x[2]) && x[3] > 0,
   );
-  if (!ok.length) return;
-  const ini = ok.filter((x) => x[0].slice(0, 7) == opDate().slice(0, 7));
-  const jml = (l) => `${l.length} perjalanan, ${dm(l.reduce((s, x) => s + x[3], 0))} di kereta`;
-  const per = {};
-  for (const [, a, b] of ok) {
-    const k = [N[a], N[b]].sort().join('–');
-    per[k] = (per[k] || 0) + 1;
+  if (!semua.length) return;
+  const dari = (b) => semua.filter((x) => x[0].slice(0, 7) == b);
+  const kini = dari(opDate().slice(0, 7));
+  const ada = [...new Set(semua.map((x) => x[0].slice(0, 7)))].sort();
+  if (!ada.includes(bulan)) bulan = ada[ada.length - 1];
+  const ini = dari(bulan);
+
+  // Menit di kereta tiap tanggal
+  const [y, m] = bulan.split('-').map(Number);
+  const hari = Array.from({ length: new Date(Date.UTC(y, m, 0)).getUTCDate() }, (_, k) => {
+    const iso = `${bulan}-${String(k + 1).padStart(2, '0')}`;
+    const l = ini.filter((x) => x[0] == iso);
+    return { iso, l, m: jumlah(l) };
+  });
+  const top = Math.max(...hari.map((h) => h.m));
+  // Rute dihitung untuk dua arah sekaligus; arah yang ditulis adalah perjalanan terakhirnya.
+  const per = new Map();
+  for (const [, a, b] of ini) {
+    const k = [a, b].sort().join();
+    per.set(k, { a, b, n: (per.get(k)?.n || 0) + 1 });
   }
-  const [top] = Object.entries(per).sort((p, q) => q[1] - p[1]);
+  const rute = [...per.values()].sort((p, q) => q.n - p.n).slice(0, 3);
+  const angka = (n, teks) => `<div><b>${n}</b><small>${teks}</small></div>`;
+  const pindah = (d, tanda, teks) => {
+    const b = ada[ada.indexOf(bulan) + d];
+    return `<button type="button" data-b="${b || ''}" aria-label="${teks}"${b ? '' : ' disabled'}>${tanda}</button>`;
+  };
   $('o').insertAdjacentHTML(
     'afterend',
-    `<details class="ctt"><summary><b>Catatan Perjalanan</b><small>Bulan ini ${ini.length ? jml(ini) : 'belum ada'}</small></summary>
-<p>Sejak ${fdate(ok[0][0])}: ${jml(ok)}.<br>Rute tersering: ${esc(top[0])}, ${top[1]} kali.</p>
-<p>Dihitung dari Mode Perjalanan dan hanya tersimpan di perangkat ini.</p>
-<button type="button" class="ghost">Hapus Catatan</button></details>`,
+    `<details class="ctt"${buka ? ' open' : ''}><summary><b>Catatan Perjalanan</b><small>Bulan ini ${kini.length ? ringkas(kini) : 'belum ada'}</small></summary>
+<div class="cb">${pindah(-1, '‹', 'Bulan sebelumnya')}<h3>${fdate(bulan + '-01').slice(2)}</h3>${pindah(1, '›', 'Bulan berikutnya')}</div>
+<div class="ca">${angka(ini.length, 'perjalanan')}${angka(dm(jumlah(ini)).replace(' jam', '<i> jam</i>').replace(' menit', '<i> menit</i>'), 'di kereta')}${angka(hari.filter((h) => h.m).length, 'hari')}</div>
+<h4>Lama di Kereta per Hari <small>Terlama ${dm(top)}</small></h4>
+<div class="cg" tabindex="0" role="slider" aria-label="Lama di kereta per hari" aria-valuemin="1" aria-valuemax="${hari.length}">${hari.map((h) => `<i${h.m ? ` style="--t:${((h.m / top) * 100).toFixed(1)}%"` : ''}></i>`).join('')}</div>
+<div class="cx" aria-hidden="true">${hari.map((h, k) => `<span>${k % 7 ? '' : k + 1}</span>`).join('')}</div>
+<p class="ck"></p>
+<h4>Rute Tersering</h4>
+<ul class="cr">${rute.map((r) => `<li><button type="button" data-a="${r.a}" data-z="${r.b}"><span>${esc(N[r.a])} ⇄ ${esc(N[r.b])}</span><small>${r.n} kali</small><i style="--t:${((r.n / rute[0].n) * 100).toFixed(1)}%"></i></button></li>`).join('')}</ul>
+<p class="cn">Sejak ${fdate(semua[0][0])}: ${ringkas(semua)}. Dihitung dari Mode Perjalanan dan hanya tersimpan di perangkat ini.</p>
+<button type="button" class="ghost" id="chp">Hapus Catatan</button></details>`,
   );
-  document.querySelector('.ctt button').onclick = (e) => {
+  const box = document.querySelector('.ctt');
+
+  // Grafik: ketuk, geser, atau tombol panah untuk memilih tanggal
+  const g = box.querySelector('.cg');
+  let pilih = 0;
+  const sorot = (k) => {
+    pilih = Math.min(hari.length - 1, Math.max(0, k));
+    const h = hari[pilih];
+    [...g.children].forEach((e, n) => e.classList.toggle('on', n == pilih));
+    const judul = `${dateShort(h.iso)}: ${h.l.length ? dm(h.m) : 'tidak ada perjalanan'}`;
+    g.setAttribute('aria-valuenow', pilih + 1);
+    g.setAttribute('aria-valuetext', judul);
+    box.querySelector('.ck').innerHTML =
+      `<b>${judul}</b>` +
+      h.l.map((x) => `<span>${esc(N[x[1]])} → ${esc(N[x[2]])}, ${dm(x[3])}</span>`).join('');
+  };
+  sorot(hari.findLastIndex((h) => h.m));
+  const ke = (e) => {
+    const r = g.getBoundingClientRect();
+    sorot(Math.floor(((e.clientX - r.left) / r.width) * hari.length));
+  };
+  g.onpointerdown = ke;
+  g.onpointermove = (e) => (e.pointerType == 'mouse' || e.buttons) && ke(e);
+  g.onkeydown = (e) => {
+    const k = {
+      ArrowLeft: pilih - 1,
+      ArrowDown: pilih - 1,
+      ArrowRight: pilih + 1,
+      ArrowUp: pilih + 1,
+      Home: 0,
+      End: hari.length - 1,
+    }[e.key];
+    if (k == null) return;
+    e.preventDefault();
+    sorot(k);
+  };
+  box.querySelector('.cb').onclick = (e) => {
+    const x = e.target.closest('button');
+    if (!x) return;
+    bulan = x.dataset.b;
+    const teks = x.getAttribute('aria-label');
+    catatUi();
+    const f = document.querySelector(`.cb [aria-label="${teks}"]`);
+    (f.disabled ? document.querySelector('.cb button:enabled') : f)?.focus({ preventScroll: true });
+  };
+  box.querySelector('.cr').onclick = (e) => {
+    const x = e.target.closest('button');
+    if (!x) return;
+    const r = arah({ a: x.dataset.a, b: x.dataset.z });
+    setRoute(r.a, r.b);
+    searchNow();
+    $('fsm').scrollIntoView({ block: 'center' });
+  };
+  $('chp').onclick = (e) => {
     const x = e.target;
     if (x.dataset.y) {
       LS.set('catat', []);

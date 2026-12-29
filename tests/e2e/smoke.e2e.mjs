@@ -2290,9 +2290,11 @@ await check('sambutan: hanya untuk pengguna baru, dan hilang setelah ditutup', a
   await p.context().close();
 });
 
-await check('Yang Baru: tampil untuk pengguna lama sampai ditutup', async () => {
+await check('Hal Baru pada Aplikasi: tampil untuk pengguna lama sampai ditutup', async () => {
   const p = await buka('07:10:00', '2026-12-08', { last: { a: 'BKS', b: 'SUD' } });
   await p.waitForSelector('.baru');
+  assert.equal(await p.textContent('.baru summary'), 'Hal Baru pada Aplikasi');
+  assert.match(await p.textContent('#vc [data-foot]'), /Versi \d+\.\d+\.\d+$/);
   assert.equal(await p.locator('.sapa').count(), 0);
   await p.reload();
   await p.click('.baru [data-tutup]');
@@ -2403,11 +2405,50 @@ await check('catatan perjalanan: bertambah sekali saat tiba, dan bisa dihapus', 
   await p.waitForSelector('.ctt');
   assert.equal(await p.evaluate(() => JSON.parse(localStorage.jkrl_catat).length), 1);
   await p.evaluate(() => (document.querySelector('.ctt').open = true));
-  await p.click('.ctt button');
-  await p.click('.ctt button');
+  await p.click('#chp');
+  await p.click('#chp');
   assert.equal(await p.locator('.ctt').count(), 0);
   await p.context().close();
 });
+
+await check(
+  'catatan perjalanan: angka, grafik per hari, ganti bulan, dan rute tersering',
+  async () => {
+    const catat = [
+      ['2026-11-18', 'BKS', 'MRI', 28],
+      ['2026-12-07', 'BKS', 'SUD', 34],
+      ['2026-12-07', 'SUD', 'BKS', 36],
+      ['2026-12-08', 'BKS', 'BOO', 100],
+      ['rusak', 'BKS', 'BOO', 100],
+      ['2026-12-08', 'XXX', 'BOO', 100],
+    ];
+    const p = await buka('10:00:00', '2026-12-08', {
+      catat,
+      last: { a: 'BKS', b: 'MRI' },
+      baru: 'x',
+    });
+    await p.click('.ctt summary');
+    assert.deepEqual(await p.locator('.ca b').allTextContents(), ['3', '2 jam 50 menit', '2']);
+    const baca = () => p.textContent('.ck b');
+    assert.equal(await baca(), 'Selasa, 8 Desember: 1 jam 40 menit');
+    assert.equal(await p.locator('.cg i').count(), 31);
+    await p.focus('.cg');
+    await p.keyboard.press('ArrowLeft');
+    assert.equal(await baca(), 'Senin, 7 Desember: 1 jam 10 menit');
+    assert.equal(await p.locator('.ck span').count(), 2);
+    await p.locator('.cg i').first().click();
+    assert.equal(await baca(), 'Selasa, 1 Desember: tidak ada perjalanan');
+    assert.equal(await p.locator('.cr button').first().locator('small').textContent(), '2 kali');
+    await p.click('.cb [aria-label="Bulan sebelumnya"]');
+    assert.equal(await p.textContent('.cb h3'), 'November 2026');
+    assert.equal(await p.locator('.cg i').count(), 30);
+    assert.ok(await p.locator('.cb [aria-label="Bulan sebelumnya"]').isDisabled());
+    await p.click('.cr button');
+    await p.waitForSelector('#o .r');
+    assert.match(await p.textContent('#fsmt'), /^Bekasi → Manggarai/);
+    await p.context().close();
+  },
+);
 
 await check('tidak ada error konsol atau pelanggaran CSP', async () => {
   assert.deepEqual(errors, []);

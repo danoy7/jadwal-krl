@@ -27,8 +27,8 @@ Fitur:
 - **Halaman pertama yang hidup** (`ui/hidup.js`; semuanya hanya tersimpan di perangkat):
   - **Arah pagi dan sore**: arah yang dicari dicatat per paruh hari (`jkrl_arah`, paling banyak sekali per paruh hari). Sesudah dua kali, rute terakhir dan favorit berbalik sendiri pada paruh hari lainnya (`arah` di `ui/cari.js`).
   - **Posisi KA** pada kartu KA terdekat yang belum berangkat, di KA Berikutnya dan di hasil pencarian: perkiraan menurut jadwal, bukan GPS.
-  - **Sambutan** untuk pengguna baru (`jkrl_sapa`) dan **Yang Baru** untuk pengguna lama. Untuk mengumumkan pembaruan, ganti isinya di `ui/hidup.js` dan tanggal `BARU` di `ui/jalan.js`.
-  - **Petunjuk** yang masing-masing tampil sekali (`jkrl_tips`), **Lihat di Peta** di dalam kartu, dan **Catatan Perjalanan** (`jkrl_catat`), yang bertambah setiap kali Mode Perjalanan sampai di tujuan.
+  - **Sambutan** untuk pengguna baru (`jkrl_sapa`) dan **Hal Baru pada Aplikasi** untuk pengguna lama. Untuk mengumumkan pembaruan, ganti isinya di `ui/hidup.js` dan tanggal `BARU` di `ui/jalan.js`. Nomor versi di footer diambil dari `version` di `package.json`.
+  - **Petunjuk** yang masing-masing tampil sekali (`jkrl_tips`), **Lihat di Peta** di dalam kartu, dan **Catatan Perjalanan** (`jkrl_catat`), yang bertambah setiap kali Mode Perjalanan sampai di tujuan: jumlah perjalanan, lama di kereta, grafik per hari, dan rute tersering tiap bulan.
 - **Jika tertinggal**: di bawah tiap titik pindah pada kartu, KA berikutnya dan pukul tibanya (`backup` di `core/perjalanan.js`).
 - **Penanda jalur**: bila suatu rute dilayani lewat Manggarai dan juga Pasar Senen (mis. Bekasi–Angke), kartu menulis "via Manggarai" atau "via Pasar Senen" sebagai pengganti tujuan KA (tujuannya ada di dalam kartu), dan papan Per Stasiun menulisnya di baris nomor KA (`lewat` di `core/trips.js`).
 - **Ikuti KA**: tombol di kartu rincian KA pada Peta. Peta bergeser bersama KA itu (`follow` di `peta.js`) sampai peta digeser sendiri, KA lain dipilih, atau KA tiba. Posisinya tetap perkiraan menurut jadwal.

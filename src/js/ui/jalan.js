@@ -1,7 +1,7 @@
 // ===== Pemuat berkas kedua: Mode Perjalanan dan halaman pertama yang hidup =====
 // Kode dan gayanya (ui/perjalanan.js, ui/hidup.js, css/perjalanan.css) berkas terpisah, diunduh sesudah aplikasi
 // tersusun, supaya kunjungan pertama tetap ringan.
-const BARU = '2026-12-30'; // ganti saat isi Yang Baru di ui/hidup.js diperbarui
+const BARU = '2026-12-30'; // ganti saat isi Hal Baru di ui/hidup.js diperbarui
 let SHOWN = []; // rute tiap kartu hasil (data-k)
 let JLN = null;
 function jalan() {
