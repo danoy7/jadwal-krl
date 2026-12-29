@@ -180,6 +180,7 @@ function hidup() {
     e = box.querySelector('.posk');
   }
   if (e.firstChild.textContent != teks) e.firstChild.textContent = teks;
+  e.lastChild.hidden = !p; // stasiun awal dan waktu berangkat adalah jadwal, bukan perkiraan
   // Kereta melaju berulang selama KA berjalan, dan diam di tengah selama berhenti di stasiun.
   let g = box.querySelector('.posg');
   if (!p) return g?.remove();

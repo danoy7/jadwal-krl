@@ -1,5 +1,6 @@
 // ===== Navigasi, jenis hari, tema, dan inisialisasi =====
 const VW = ['vc', 'vs', 'vp', 'vl', 'vn', 'vh'];
+const JUDUL = document.title;
 const SCR = {}; // posisi gulir terakhir tiap menu, dipulihkan saat Kembali
 
 // Perpindahan halus dari menu a ke b. Isi lama sudah disembunyikan (hidden) tetapi masih digambar
@@ -57,6 +58,8 @@ function showV(m, byBack, still) {
     .forEach((y) => y.classList.toggle('on', y.dataset.m == m));
   const at = ['vc', 'vs', 'vp', 'vl'].indexOf(m);
   if (at >= 0) $('mn').style.setProperty('--i', at);
+  document.title =
+    m == 'vc' ? JUDUL : `${$(m).querySelector('h2').textContent} · Jadwal Commuter Line`;
   VW.forEach((v) => ($(v).hidden = v != m && !(v == 'vp' && WIDE.matches)));
   if (m == 'vs') {
     // Selama belum pernah memilih stasiun, papannya mengikuti stasiun asal pencarian.

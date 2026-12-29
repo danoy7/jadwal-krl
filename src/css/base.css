@@ -539,6 +539,11 @@ input::-webkit-date-and-time-value {
   min-height: 44px;
   margin: 4px 2px;
 }
+/* Tautan di dalam kalimat: bidang sentuh 44 px tanpa menggeser barisnya */
+.bt a {
+  margin: 0 -4px;
+  padding: 14px 4px;
+}
 .bt {
   font-size: var(--f-md);
   line-height: 1.5;

@@ -53,8 +53,34 @@
   #go {
     position: static;
   }
+  /* Peta memakai seluruh lebar dan sisa tinggi layar; jam dan tombol perbesar melayang di atasnya */
+  main:has(#vp:not([hidden])) {
+    max-width: none;
+    margin-left: var(--rel);
+  }
+  .mpw {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mpbar,
+  .mpx {
+    grid-area: 2 / 1;
+  }
+  .mpbar {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    justify-self: end;
+    margin: 8px;
+    gap: 12px;
+    padding: 4px 4px 4px 12px;
+    border: 0;
+    border-radius: var(--r-m);
+    background: var(--card);
+    box-shadow: var(--lift);
+  }
   #mpbox {
-    height: clamp(180px, calc(100vh - 150px), 640px);
-    height: clamp(180px, calc(100dvh - 150px), 640px);
+    height: clamp(180px, calc(100vh - 134px), 640px);
+    height: clamp(180px, calc(100dvh - 134px), 640px);
   }
 }

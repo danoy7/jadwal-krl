@@ -394,7 +394,8 @@
 .pxb,
 .hsel select,
 .lst li button,
-li.more button {
+li.more button,
+.pk0 button {
   min-height: 44px;
 }
 .ard > summary,

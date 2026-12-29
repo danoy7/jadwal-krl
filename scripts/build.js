@@ -33,7 +33,6 @@ export const MODULES = [
   'js/core/board.js',
   'js/core/position.js',
   'js/core/rangkaian.js',
-  'js/core/headway.js',
   'js/core/notice.js',
   'js/core/cocok.js',
   'js/core/jarak.js',
@@ -45,16 +44,21 @@ export const MODULES = [
   'js/ui/stasiun.js',
   'js/ui/rangkaian.js',
   'js/ui/peta.js',
-  'js/ui/lintas.js',
   'js/ui/noticecard.js',
   'js/ui/notice.js',
   'js/ui/nav.js',
 ];
-// Mode Perjalanan: satu berkas sendiri, dimuat oleh ui/jalan.js.
-export const TRIP_MODULES = ['js/core/perjalanan.js', 'js/ui/hidup.js', 'js/ui/perjalanan.js'];
+// Mode Perjalanan dan Daftar Lin: satu berkas sendiri, dimuat oleh ui/jalan.js.
+export const TRIP_MODULES = [
+  'js/core/perjalanan.js',
+  'js/ui/hidup.js',
+  'js/ui/perjalanan.js',
+  'js/core/headway.js',
+  'js/ui/lintas.js',
+];
 // Nama dari aplikasi yang dipakai berkas itu (dijaga tests/perjalanan.test.js).
 export const TRIP_NAMES =
-  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort'.split(
+  '$ LS VW viewEnd showV isToday netOf useful detour network bestJourney forDay T TC dayType opDate tpNow N LINES esc fm dm ico signDst stopList tpOne unfold IC lc STL isSt ca cb setStp openPicker refresh awTop trainAt trackKa positions DWELL nowMin fdate BARU HAB half arah setRoute searchNow dateShort LK MCODE lab otherLines modes dawnDay viewDate typeOf showStation lineSections'.split(
     ' ',
   );
 export const STYLES = [
@@ -64,7 +68,6 @@ export const STYLES = [
   'map.css',
   'skin.css',
   'pemberitahuan.css',
-  'daftar-lin.css',
   'cards.css',
   'wide.css',
   'mendatar.css',
@@ -89,7 +92,7 @@ function transform(m) {
 }
 
 export const bundleTrip = () =>
-  `window.modePerjalanan = (${TRIP_NAMES}) => {\n${TRIP_MODULES.map(transform).join('\n')}\nreturn lengkapi;\n};\n`;
+  `window.modePerjalanan = (${TRIP_NAMES}) => {\n${TRIP_MODULES.map(transform).join('\n')}\nreturn Object.assign(lengkapi, { lintas });\n};\n`;
 
 export function bundleJs(modules = MODULES) {
   const body = modules.map(transform).join('\n');
@@ -172,7 +175,11 @@ export function build() {
       minify(read('vendor/leaflet.css') + read('css', 'peta-isi.css'), 'css'),
     ],
     JALAN_JS: ['jalan', 'js', minify(bundleTrip(), 'js')],
-    JALAN_CSS: ['jalan', 'css', minify(read('css', 'perjalanan.css'), 'css')],
+    JALAN_CSS: [
+      'jalan',
+      'css',
+      minify(read('css', 'daftar-lin.css') + read('css', 'perjalanan.css'), 'css'),
+    ],
     GEO_URL: ['geo', 'json', JSON.stringify(JSON.parse(read('data/geo.json')))],
   };
   let app = bundleJs().replace('...PINJAMAN', TRIP_NAMES.join());

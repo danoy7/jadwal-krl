@@ -168,25 +168,31 @@ function daylist() {
     return;
   }
   if (!G.some((g) => g.line + '|' + g.dir == PG)) PG = G[0].line + '|' + G[0].dir;
-  // Pilihan arah dikelompokkan per lin.
+  // Pilih lin, lalu arahnya. Stasiun yang dilayani satu lin langsung menampilkan arahnya.
   const byLine = [];
   G.forEach((g) => {
     let r = byLine.find((x) => x.line == g.line);
     if (!r) byLine.push((r = { line: g.line, gs: [] }));
     r.gs.push(g);
   });
-  $('pg').innerHTML = byLine
-    .map(
-      (r) =>
-        `<div class="pgl"><span class="pgn">${ico(r.line, 'xs')}Lin ${esc(LINES[r.line].short)}</span><div class="seg sm">${r.gs
-          .map(
-            (g) =>
-              `<button class="${g.line + '|' + g.dir == PG ? 'on' : ''}" type="button" data-g="${esc(g.line + '|' + g.dir)}">ke ${lab(g.lab)}</button>`,
-          )
-          .join('')}</div></div>`,
-    )
-    .join('');
   const g = G.find((x) => x.line + '|' + x.dir == PG);
+  const seg = (nama, l) =>
+    `<div class="seg sm" role="group" aria-label="${nama}">${l.join('')}</div>`;
+  const opsi = (on, x, isi) =>
+    `<button class="${on ? 'on' : ''}" aria-pressed="${on}" type="button" data-g="${esc(x.line + '|' + x.dir)}">${isi}</button>`;
+  $('pg').innerHTML =
+    (byLine.length > 1
+      ? seg(
+          'Pilih lin',
+          byLine.map((r) =>
+            opsi(r.line == g.line, r.gs[0], ico(r.line, 'xs') + esc(LINES[r.line].short)),
+          ),
+        )
+      : '') +
+    seg(
+      'Pilih arah',
+      byLine.find((r) => r.line == g.line).gs.map((x) => opsi(x == g, x, 'ke ' + lab(x.lab))),
+    );
   const n = VDATE || pagi ? 0 : opMin(nowMin()); // tanggal lain: tidak ada yang sudah lewat
   const nx = g.list.find((x) => x.m >= n);
   const nPast = nx ? g.list.indexOf(nx) : g.list.length;
@@ -256,6 +262,7 @@ $('pg').addEventListener('click', (e) => {
   PG = b.dataset.g;
   PX = false;
   daylist();
+  $('pg').querySelector(`[data-g="${PG}"]`)?.focus({ preventScroll: true });
 });
 document.querySelectorAll('#pm button').forEach(
   (b) =>

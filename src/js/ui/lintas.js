@@ -2,7 +2,7 @@
 const H0 = 4,
   H1 = 24; // jam yang digambar: 04.00 sampai 24.59
 const hw = (p) => (p.hw ? p.hw.avg : null);
-let LV = { day: DAY, trips: TK }; // jenis hari dan KA yang sedang diringkas
+let LV = {}; // jenis hari dan KA yang sedang diringkas
 let LPICK = null; // { d, key }: jenis hari yang dipilih di sini; pencarian, papan, dan peta tidak ikut berubah
 
 // Grafik batang KA per jam untuk satu arah. Skala y dipakai bersama oleh kedua arah satu lin.
@@ -105,7 +105,7 @@ function dirBlock(k, d, ymax, n) {
   const cells = d.periods
     .map(
       (p) =>
-        `<div title="${p.hw ? `Rata-rata ${p.hw.avg} menit, paling lama ${p.hw.max} menit, ${p.hw.n} KA (${p.txt})` : p.n ? p.n + ' KA' : 'Tidak ada KA'}"><small>${esc(pLabel(p))}</small><small class="pr">${p.txt}</small><b>${p.hw ? p.hw.avg : '–'}<i>${p.hw ? ' menit' : ''}</i></b><small class="mx">${p.hw ? `paling lama ${p.hw.max} menit` : p.n ? p.n + ' KA' : 'tidak ada KA'}</small></div>`,
+        `<div title="${p.hw ? `Rata-rata ${p.hw.avg} menit, paling lama ${p.hw.max} menit, ${p.hw.n} KA (${p.txt})` : p.n ? p.n + ' KA' : 'Tidak ada KA'}"><small>${esc(pLabel(p))}</small><small class="pr">${p.txt}</small><b>${p.hw ? `<i>Rata-rata </i>${p.hw.avg}<i> menit</i>` : '–'}</b><small class="mx">${p.hw ? `paling lama ${p.hw.max} menit` : p.n ? p.n + ' KA' : 'tidak ada KA'}</small></div>`,
     )
     .join('');
   const want = HWAT[k];
@@ -177,13 +177,14 @@ function lineCard(k) {
     )}</div><label class="hsel"><span>Lihat di Stasiun</span><select data-l="${k}" aria-label="Stasiun untuk menghitung selang antar-KA ${esc(L.name)}">${hwOptions(k)}</select></label>${ds.map((d, n) => dirBlock(k, d, ymax, n != dsel)).join('')}</div></details>`;
 }
 
-function lintas() {
+// hari: jenis hari yang aktif di aplikasi ('K' atau 'L').
+function lintas(hari) {
   const pagi = dawnDay();
   const iso = pagi || viewDate();
-  const key = DAY + iso; // pilihan di sini berlaku sampai hari atau jenis harinya berganti
+  const key = hari + iso; // pilihan di sini berlaku sampai hari atau jenis harinya berganti
   if (LPICK?.key != key) LPICK = null;
-  const day = LPICK ? LPICK.d : pagi ? typeOf(iso) : DAY;
-  LV = { day, key, trips: forDay(T, day, day == typeOf(iso) ? iso : '') };
+  const day = LPICK ? LPICK.d : pagi ? typeOf(iso) : hari;
+  LV = { day, key, hari, trips: forDay(T, day, day == typeOf(iso) ? iso : '') };
   document
     .querySelectorAll('#lday button')
     .forEach((b) => b.classList.toggle('on', b.dataset.d == day));
@@ -203,7 +204,7 @@ $('lday').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-d]');
   if (!b || b.dataset.d == LV.day) return;
   LPICK = { d: b.dataset.d, key: LV.key };
-  lintas();
+  lintas(LV.hari);
 });
 $('lns').addEventListener(
   'toggle',
