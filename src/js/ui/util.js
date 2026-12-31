@@ -53,35 +53,18 @@ const evDate = () => (DAY == autoDay() ? viewDate() : '');
 const nowTrips = () => (isToday() ? TK : forDay(T, dayType(), opDate()));
 let TK = forDay(T, DAY, evDate());
 let TCK = forDay(TC, DAY, evDate());
-// Lin bertiket khusus (KA Bandara) hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu;
-// selain itu penumpang KRL akan diarahkan ke kereta yang tiketnya berbeda. Pengecualiannya di directOf.
-const useful = (a, b) => (t) =>
-  !LINES[t.line].only || [a, b].some((c) => STL[c].length == 1 && STL[c][0] == t.line);
-// KA langsung a-b. KA Bandara juga ditawarkan bila hanya itu yang langsung, mis. Sudirman Baru-Bogor.
-function directOf(a, b, t, tc) {
-  const ok = useful(a, b);
-  const z = direct(a, b, t.filter(ok), tc.filter(ok));
-  return z.length ? z : direct(a, b, t, tc);
-}
-const NETS = new Map(); // jaringan pencarian per susunan lin, dibuat saat diperlukan
+const NETS = new Map(); // jaringan pencarian per cabang yang dihindari, dibuat saat diperlukan
 function netOf(a, b, av = detour(a, b)) {
-  const ok = useful(a, b);
-  const key = LK.filter((k) => ok({ line: k })).join('') + [...av][0];
-  if (!NETS.has(key)) NETS.set(key, network([...TK, ...TCK].filter(ok), av));
+  const key = [...av][0];
+  if (!NETS.has(key)) NETS.set(key, network([...TK, ...TCK], av));
   return NETS.get(key);
 }
-// Dari ujung Lin Merak, Lin Walahar, dan Lin Bandara sebagian stasiun butuh lebih dari 3 KA. Terbanyak 5: ke JIS,
-// yang hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu. Ke sana dari Lin Tangerang
-// dan Lin Rangkasbitung pun perlu 4 KA, jadi batasnya juga dinaikkan bila dengan 3 KA tidak ada rute.
+// JIS hanya disinggahi KA arah Jakarta Kota sehingga harus lewat Tanjung Priok dulu. Ke sana dari Lin Tangerang dan
+// Lin Rangkasbitung perlu 4 KA, jadi batasnya dinaikkan bila dengan 3 KA tidak ada rute.
 const FARS = new Map();
 function legsFor(a, b) {
   const k = a + b;
-  if (!FARS.has(k))
-    FARS.set(
-      k,
-      [a, b].some((c) => STL[c].length == 1 && LINES[STL[c][0]].extra) ||
-        !lastJourney(netOf(a, b), a, b),
-    );
+  if (!FARS.has(k)) FARS.set(k, !lastJourney(netOf(a, b), a, b));
   return FARS.get(k) ? { legs: 5 } : {};
 }
 // KA sesudah semua pilihan lain habis, untuk rute yang menghindari salah satu cabang.
@@ -190,7 +173,7 @@ const xferChips = (c, own) => {
 // Kode stasiun peta resmi, mis. "B9 · C13".
 const scode = (c) => {
   const m = MCODE[c] || {};
-  // Stasiun tanpa nomor di peta resmi memakai kode stasiunnya, mis. BST dan MER.
+  // Stasiun tanpa nomor di peta resmi memakai kode stasiunnya.
   return (
     stl(c)
       .map((k) => m[k])
@@ -206,7 +189,7 @@ const JLR = new Map();
 function viaOf(t, i, j) {
   const [a, b] = [t.st[i][0], t.st[j][0]];
   const id = [a, b, DAY, viewDate()].join();
-  if (!JLR.has(id)) JLR.set(id, duaJalur(directOf(a, b, TK, TCK).map((z) => lewat(z.t, z.i, z.j))));
+  if (!JLR.has(id)) JLR.set(id, duaJalur(direct(a, b, TK, TCK).map((z) => lewat(z.t, z.i, z.j))));
   return JLR.get(id) ? viaTag(lewat(t, i, j)) : '';
 }
 const legLines = (t) => (t.legs ? [...new Set(t.legs.map((x) => x.line))] : [t.line]);

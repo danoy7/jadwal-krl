@@ -3,11 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { T, TC, ALFA, forDay } from '../src/js/core/trips.js';
-import { LINES } from '../src/js/core/data.js';
 import { network, detour, earliest, journeys, MIN_TRANSFER } from '../src/js/core/route.js';
 
 const DAY = '2026-12-30';
-const trips = [...forDay(T, 'K', DAY), ...forDay(TC, 'K', DAY)].filter((t) => !LINES[t.line].only);
+const trips = [...forDay(T, 'K', DAY), ...forDay(TC, 'K', DAY)];
 const nets = new Map();
 const netOf = (av) => {
   const k = [...av].join();
@@ -50,7 +49,7 @@ test('waktu tiba tercepat sama dengan penghitung pembanding di 600 pasangan stas
 
 test('setiap stasiun bisa mencapai JIS, paling banyak dengan 5 KA', () => {
   for (const a of ALFA) {
-    if (a == 'JIS' || a == 'BST') continue; // BST: KA Bandara tidak ikut di jaringan ini
+    if (a == 'JIS') continue;
     assert.ok(earliest(netOf(detour(a, 'JIS')), a, 'JIS', 300, { legs: 5 }), a);
   }
 });

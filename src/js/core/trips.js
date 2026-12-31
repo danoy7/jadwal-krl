@@ -51,6 +51,7 @@ export function buildCombined(trips) {
       dir: A.dir,
       wd: A.wd || B.wd,
       fr: A.fr || B.fr,
+      ev: A.ev || B.ev, // gabungan KA tambahan juga hanya ada pada tanggalnya
       st: [...A.st, [...B.st[0], 'dep'], ...B.st.slice(1)],
     });
   }
@@ -84,8 +85,8 @@ export const STL = (() => {
   return o;
 })();
 
-// Lin ini memang melayani stasiun c. KA Bandara melintasi banyak stasiun KRL tanpa pernah berhenti;
-// yang seperti itu tidak perlu disebut "tidak berhenti".
+// Lin ini memang melayani stasiun c. Stasiun yang selalu dilintasi (Gambir) tidak perlu
+// disebut "tidak berhenti".
 export const serves = (k, c) => !!STL[c] && STL[c].includes(k);
 
 // Semua stasiun yang dilayani, urut A-Z (Gambir tidak termasuk karena selalu Ls).

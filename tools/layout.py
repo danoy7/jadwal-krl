@@ -8,7 +8,6 @@ codes   : kode -> {lintas: "B9"} nomor stasiun seperti di peta resmi
 tracks  : jalur per lintas; node = kode stasiun (pakai pin lintas itu) atau titik [x, y]
 ghosts  : stasiun yang tidak dilayani jadwal ini (digambar pudar)
 terms   : ikon lintas di ujung jalur
-air     : posisi ikon KA Bandara (A) di stasiun transit, disambung garis putus-putus ke pin
 Lintas: B Bogor, K Lingkar Cikarang (ikon C), R Rangkasbitung, T Tangerang, P Tanjung Priok (ikon TP),
 """
 import json
@@ -117,17 +116,6 @@ terms = [
     {"line": "K", "xy": [1365, 1388]},
 ]
 
-# Stasiun transit ke KA Bandara Soekarno-Hatta: ikon A di sebelah pin, disambung garis putus-putus.
-air = {
-    "MRI": [900, 688],
-    "SUDB": [693, 792],
-    "DU": [567, 603],
-    "RW": [477, 390],
-    "BPR": [477, 265],
-    "DPB": [808, 1230],
-    "BOO": [860, 1517],
-}
-
 extra = []
 
 data = {
@@ -139,7 +127,6 @@ data = {
     "tracks": tracks,
     "ghosts": ghosts,
     "terms": terms,
-    "air": air,
     "extra": extra,
 }
 json.dump(data, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)

@@ -35,9 +35,6 @@ test('jumlah kereta mengikuti lin, tetap untuk tiap nomor KA, dan semua variasin
     R: [10],
     T: [8, 10],
     P: [8],
-    A: [6],
-    L: [8],
-    W: [8],
   });
   assert.equal(carCount('B', '1207F'), carCount('B', '1207F'));
   const t = K.find((x) => x.line == 'P');
@@ -82,30 +79,4 @@ test('rangkaian jarang bertumpuk di semua tingkat perbesaran', () => {
     r.every((v, i) => v <= max[i]),
     'persen per zoom 9..18: ' + r.join(' '),
   );
-});
-
-test('KA Bandara berbalik arah di Duri tanpa terlipat, dan berangkat dari tempat ia berhenti', () => {
-  const A = K.filter((t) => t.line == 'A');
-  const turn = new Set(K.filter((t) => pathOf(t).turn.length).map((t) => t.line));
-  assert.deepEqual([...turn], ['A']);
-  const bend = (r, s) => Math.abs(Math.atan2(Math.sin(r - s), Math.cos(r - s)));
-  for (const z of [12, 14, 16, 18])
-    for (const t of [A.find((x) => x.no == '899/900'), A.find((x) => x.no == '801/802')]) {
-      const du = t.st.findIndex((s) => s[0] == 'DU');
-      const at = t.st[du][1];
-      const cars = (n) => carsAt(pathOf(t), positions([t], n, DWELL)[0], z);
-      for (let n = at - 6; n < at + 6; n += 0.05) {
-        const c = cars(n);
-        for (let i = 1; i < c.length; i++) {
-          assert.ok(bend(c[i][2], c[i - 1][2]) < 1, `${t.no} zoom ${z} menit ${n - at}`);
-          const d = Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]);
-          assert.ok(d < carSize(z).step * 1.4 + 2, `putus ${d}: ${t.no} zoom ${z} menit ${n - at}`);
-        }
-      }
-      // Ekor menjadi kepala, letaknya tetap. Dari jauh gambar KA lebih panjang daripada rel bersama di Duri.
-      if (z < 16) continue;
-      const [p, q] = [cars(at - 0.01), cars(at + 0.001).reverse()];
-      const far = Math.max(...p.map((c, i) => Math.hypot(c[0] - q[i][0], c[1] - q[i][1])));
-      assert.ok(far < carSize(z).w, `${t.no} zoom ${z} bergeser ${far.toFixed(1)}`);
-    }
 });

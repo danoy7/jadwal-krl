@@ -1,9 +1,9 @@
 {
   "name": "jadwal-cl-jabodetabek",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
-  "description": "Jadwal Commuter Line semua lin Jabodetabek (Gapeka 2026): cari rute dengan pindah KA, papan per stasiun, peta posisi KA. Hemat kuota, perlu internet",
+  "description": "Jadwal Commuter Line lima lin KRL Jabodetabek (Gapeka 2026): cari rute dengan pindah KA, papan per stasiun, peta posisi KA. Hemat kuota, perlu internet",
   "scripts": {
     "build": "node scripts/build.js",
     "test": "node --test --test-concurrency=1",

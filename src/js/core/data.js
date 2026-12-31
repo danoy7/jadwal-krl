@@ -5,7 +5,7 @@ import kode from '../../data/kode.json' with { type: 'json' };
 
 export const INFO = jadwal.updated; // tanggal versi berkas jadwal
 export const EFF = jadwal.effective || ''; // tanggal Gapeka mulai berlaku
-export const LINES = jadwal.lines; // kode lintas -> { name, short, color, route, extra?, only? }
+export const LINES = jadwal.lines; // kode lintas -> { name, short, icon, color, route }
 export const LK = Object.keys(jadwal.lines); // urutan lintas
 export const N = jadwal.stations; // kode stasiun -> nama
 export const PAT = jadwal.patterns; // pola lintasan: urutan stasiun per lintas dan arah

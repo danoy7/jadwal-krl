@@ -118,7 +118,7 @@ function start(legs) {
 const mine = () => {
   if (!nets) {
     const [a, b] = [code(trip.legs[0], trip.legs[0].i), goal()];
-    const ts = today().filter(useful(a, b));
+    const ts = today();
     nets = [network(ts, detour(a, b)), network(ts)];
   }
   return nets;

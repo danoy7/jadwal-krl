@@ -1,5 +1,5 @@
 // ===== Halaman pertama yang hidup (berkas terpisah, satu paket dengan ui/perjalanan.js) =====
-// Sambutan untuk pengguna baru, Hal Baru untuk pengguna lama, petunjuk sekali tampil, posisi KA di kartu
+// Sambutan untuk pengguna baru, petunjuk sekali tampil, posisi KA di kartu
 // teratas, dan catatan perjalanan. Semuanya hanya tersimpan di perangkat.
 const daftar = (k) => {
   const v = LS.get(k, []);
@@ -15,7 +15,7 @@ function petunjuk(id, teks) {
 }
 document.addEventListener('click', (e) => {
   const x = e.target.closest('[data-tutup]');
-  if (x) x.closest('.tip, .sapa, .baru').remove();
+  if (x) x.closest('.tip, .sapa').remove();
 });
 // Rute yang sama dicari lagi pada kesempatan lain: tawarkan bintang.
 new MutationObserver(() => {
@@ -69,27 +69,7 @@ $('go').addEventListener('click', ingatArah);
 $('favl').addEventListener('click', ingatArah);
 $('aw').addEventListener('click', ingatArah);
 
-// ---- Sambutan (pengguna baru) atau Hal Baru (pengguna lama, sekali per pembaruan) ----
-if (LS.get('baru', '') != BARU) {
-  const lama = LS.get('last', null) || daftar('rute').length;
-  if (lama)
-    $('nban').insertAdjacentHTML(
-      'afterend',
-      `<div class="baru"><details><summary>Hal Baru pada Aplikasi</summary><ul>
-<li><b>Mode Perjalanan</b>: buka kartu jadwal, lalu tekan Mulai Perjalanan.</li>
-<li><b>Posisi KA</b> yang akan datang tampil di kartu jadwal terdekat.</li>
-<li><b>Arah pulang otomatis</b>: rute yang biasa Anda cari berbalik sendiri pagi dan sore.</li>
-<li><b>Jika tertinggal</b>: KA penggantinya ada di setiap tempat pindah.</li>
-</ul></details><button type="button" data-tutup aria-label="Tutup Hal Baru pada Aplikasi">✕</button></div>`,
-    );
-  // Tampil sampai ditutup atau dibaca; pengguna baru tidak perlu melihatnya.
-  const sudah = () => LS.set('baru', BARU);
-  if (lama) {
-    const e = document.querySelector('.baru');
-    e.querySelector('[data-tutup]').addEventListener('click', sudah);
-    e.querySelector('details').addEventListener('toggle', sudah);
-  } else sudah();
-}
+// ---- Sambutan untuk pengguna baru ----
 if (
   !LS.get('last', null) &&
   !daftar('rute').length &&

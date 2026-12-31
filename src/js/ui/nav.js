@@ -287,7 +287,7 @@ window.addEventListener('popstate', (e) => {
 });
 
 if (V0 != 'vc') showV(V0, true, true);
-// Pengguna baru dan pembaruan: tunggu sebentar supaya sambutannya tidak menggeser halaman.
+// Pengguna baru: tunggu sebentar supaya sambutannya tidak menggeser halaman.
 const sapaReady = jalan();
 
 // Jendela dilebarkan, disempitkan, atau tablet diputar: susun ulang tanpa mengubah menu yang dibuka.

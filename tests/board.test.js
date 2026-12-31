@@ -13,8 +13,6 @@ test('groups: Manggarai punya kelompok per lintas dan arah', () => {
     'B Jakarta Kota',
     'K Bekasi/Cikarang',
     'K Kampung Bandan/Jakarta Kota',
-    'A Bandara Soekarno-Hatta',
-    'A Manggarai/Bogor',
   ]);
 });
 

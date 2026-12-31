@@ -33,7 +33,7 @@ await shot(
   .og .ha{width:2700px;height:252px;bottom:0;mask-image:linear-gradient(90deg,transparent 56%,#000 80%)}</style>
   <div class="og"><div style="font-size:88px;font-weight:800;line-height:1.08;letter-spacing:-.02em">Jadwal Commuter Line</div>
   <div style="font-size:38px;line-height:1.35;margin-top:22px">Cari KRL berikutnya, lengkap dengan tempat pindahnya.</div>
-  <div style="font-size:28px;margin-top:20px;opacity:.92">8 lin · Gapeka 2026 · Aplikasi tidak resmi</div>${ka}</div>`,
+  <div style="font-size:28px;margin-top:20px;opacity:.92">5 lin · Gapeka 2026 · Aplikasi tidak resmi</div>${ka}</div>`,
   'public/og.jpg',
 );
 await b.close();

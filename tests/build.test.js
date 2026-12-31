@@ -51,7 +51,7 @@ test('data jadwal dipisah: tidak tertanam di JavaScript, dirujuk lewat version.j
   const ver = JSON.parse(readFileSync(dist('data/version.json'), 'utf8'));
   assert.match(ver.file, /^jadwal\.[0-9a-f]{8}\.json$/);
   const data = JSON.parse(readFileSync(dist('data/' + ver.file), 'utf8'));
-  assert.equal(data.rows.length, 1284);
+  assert.equal(data.rows.length, 1219);
   assert.ok(readFileSync(dist('data/version.json')).length < 130);
 });
 

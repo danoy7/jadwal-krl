@@ -51,7 +51,6 @@ export function prefixDist(q, s) {
 
 // Sebutan lain yang umum dipakai penumpang.
 const ALIAS = {
-  'Bandara Soekarno-Hatta': ['soetta', 'cgk', 'cengkareng', 'airport', 'basoetta'],
   'Sudirman Baru': ['bnicity'],
 };
 
