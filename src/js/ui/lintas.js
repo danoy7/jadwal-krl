@@ -110,7 +110,7 @@ function dirBlock(k, d, ymax, n) {
     .join('');
   const want = HWAT[k];
   const verb = d.arrive ? 'tiba di' : 'berangkat dari';
-  // KA sedikit (mis. Lin Merak dan Lin Walahar): daftar jamnya lebih jelas daripada rata-rata selang.
+  // KA sedikit di stasiun yang dipilih: daftar jamnya lebih jelas daripada rata-rata selang.
   if (d.counted <= SPARSE)
     return `<div class="hd2" data-l="${k}"${n ? ' hidden' : ''}><p class="hflat">Sebanyak ${d.counted} dari ${d.trips} KA arah ini ${verb} <b>Stasiun ${esc(N[d.ref])}</b>, pukul <b>${d.times.map(fm).join(', ')}</b>.${
       want && d.auto ? ` Tidak ada KA arah ini di Stasiun ${esc(N[want])}.` : ''

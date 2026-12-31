@@ -407,10 +407,7 @@ function legBody(t, i, j, withPre, next) {
 }
 
 // KA yang memutar tetapi menjadi satu-satunya pilihan pada larut malam (lihat lastResort).
-const altNote = (z) =>
-  z.alt || z.air
-    ? `<span class="lsw">${z.air ? 'Memakai tiket KA Bandara' : 'Memutar lewat ' + z.alt}</span>`
-    : '';
+const altNote = (z) => (z.alt ? `<span class="lsw">Memutar lewat ${z.alt}</span>` : '');
 
 // Bila jalurnya perlu dibedakan, "via ..." menggantikan tujuan KA; tujuannya pindah ke dalam kartu.
 function directInfo({ t, i, j }) {
@@ -456,17 +453,14 @@ function journeyInfo(j) {
 // Sebelum tombol Lihat Jadwal ditekan, beberapa KA berikutnya untuk rute yang tertera sudah tampil.
 $('form').insertAdjacentHTML('beforeend', '<div id="aw" hidden></div>');
 function upcoming(a, b, n, max = 3) {
-  const all = markSlower(directOf(a, b, TK, TCK));
+  const all = markSlower(direct(a, b, TK, TCK));
   const net = netOf(a, b);
-  const air = all.some((z) => !useful(a, b)(z.t));
   // Pilihan terakhir (lateOf) hanya ada larut malam; pada jam lain tidak perlu dihitung.
   const late = n < 21 * 60 ? [] : lateOf(a, b, all);
   const inn = (m) => m >= n && m <= n + SPAN;
-  const R = all.filter((z) => inn(z.x) && !z.dom).map((z) => ({ ...z, air }));
+  const R = all.filter((z) => inn(z.x) && !z.dom).map((z) => ({ ...z }));
   const js = [
-    ...(!R.length || air || detour(a, b).size
-      ? journeys(net, a, b, n, n + SPAN, legsFor(a, b))
-      : []),
+    ...(!R.length || detour(a, b).size ? journeys(net, a, b, n, n + SPAN, legsFor(a, b)) : []),
     ...late.filter((j) => inn(j.dep)),
   ];
   for (const j of js)
@@ -498,7 +492,7 @@ function awUi() {
     // awUi dipanggil tiap 20 detik, sedangkan jawabannya tetap sama selama jam ini.
     const key = [a, b, DAY, viewDate(), Math.floor(n / 60)].join();
     if (key != SEPI.key) {
-      const late = n < 21 * 60 ? [] : lateOf(a, b, directOf(a, b, TK, TCK));
+      const late = n < 21 * 60 ? [] : lateOf(a, b, direct(a, b, TK, TCK));
       const { text, act } = nextInfo(a, b, late, n + SPAN);
       SEPI = {
         key,
@@ -571,9 +565,7 @@ function go() {
   favUi();
   const net = netOf(a, b);
   const far = legsFor(a, b);
-  const all = markSlower(directOf(a, b, TK, TCK));
-  // Satu-satunya KA langsung adalah KA Bandara yang tiketnya berbeda: rute KRL tetap ikut ditampilkan.
-  const air = all.some((z) => !useful(a, b)(z.t));
+  const all = markSlower(direct(a, b, TK, TCK));
   // Pilihan terakhir larut malam; dicari di siang hari, KA ini tidak disebut.
   const alt = detour(a, b).has('MRI') ? N.MRI : N.PSE;
   const akhir = AR ? '' : lastRow(a, b, all, hi);
@@ -599,7 +591,7 @@ function go() {
   if (AR) R.sort((p, q) => q.y - p.y);
   // KA yang memutar lewat cabang lain (lihat detour) tidak ditawarkan; gantinya rute pindah KA yang tiba lebih cepat
   // daripada menunggu KA langsung berikutnya (mis. dari Cikarang, pindah di Bekasi).
-  if (GV == '' && R.length && (air || detour(a, b).size)) {
+  if (GV == '' && R.length && detour(a, b).size) {
     const X = jr(AR ? T3 - 240 : lo, AR ? T3 : hi, far)
       .filter((j) => j.legs.length > 1 && (!AR || (j.arr <= T3 && j.arr >= T3 - SPAN)))
       .map((j) => ({ x: j.dep, y: j.arr, jn: j }));
@@ -625,11 +617,10 @@ function go() {
       (r) => r.x,
       (r) => r.y,
     );
-    if (air) R.forEach((r) => (r.air = !r.jn));
     const f = all[0],
       l = all[all.length - 1];
     R.forEach((r) => {
-      if (r.badge || (air && !GV)) return;
+      if (r.badge) return;
       if (r === f) r.badge = ['', 'KA Pertama'];
       if (r === l && !LT.some((j) => j.dep > l.x))
         r.badge = ['lo', endOf(a, b, all).x > l.x ? 'Langsung Terakhir' : 'KA Terakhir'];
@@ -694,7 +685,7 @@ const departuresOf = (a, b, net) => journeys(net, a, b, 0, 1440 + DAY_CUT, legsF
 function nextFirst(a, b) {
   const date = DAY == autoDay() ? addDays(viewDate(), 1) : '';
   const d = date ? typeOf(date) : DAY;
-  const ts = [...forDay(T, d, date), ...forDay(TC, d, date)].filter(useful(a, b));
+  const ts = [...forDay(T, d, date), ...forDay(TC, d, date)];
   const [x] = departuresOf(a, b, network(ts, detour(a, b)));
   return x ? { dep: x.dep, date, day: date ? dateShort(date) : 'pada jenis hari ini' } : null;
 }

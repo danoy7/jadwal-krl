@@ -90,14 +90,7 @@ test('journeys: tidak ada pilihan yang kalah telak (berangkat lebih awal sekalig
 });
 
 test('journeys: tidak bolak-balik melewati stasiun yang sama', () => {
-  // Bekasi ke Purwakarta: langsung ke arah Cikarang, tidak ke Klender Baru dulu lalu kembali
-  const P = journeys(net, 'BKS', 'PWK', h('12:58'), h('14:58'), { legs: 5 });
-  assert.ok(P.length);
-  for (const j of P) {
-    assert.equal(j.legs.length, 2);
-    assert.equal(j.legs[0].t.st[j.legs[0].j][0], 'CKR');
-  }
-  const S = ['PWK', 'MER', 'BKS', 'CUK', 'BOO', 'NMO', 'TNG', 'TPK', 'PSE', 'BST', 'JIS', 'SRP'];
+  const S = ['CKR', 'RK', 'BKS', 'CUK', 'BOO', 'NMO', 'TNG', 'TPK', 'PSE', 'JIS', 'SRP'];
   for (const a of S)
     for (const b of S)
       if (a != b)
@@ -111,11 +104,11 @@ test('journeys: tidak bolak-balik melewati stasiun yang sama', () => {
 });
 
 test('latest: berangkat paling lambat yang tibanya sama', () => {
-  const [j] = journeys(net, 'BKS', 'PWK', h('12:59'), h('13:59'), { legs: 5 });
-  assert.equal(j.arr, h('20:17'));
-  const o = latest(net, 'BKS', 'PWK', j, { legs: 5 });
-  assert.deepEqual([o.dep, o.arr], [h('18:20'), h('20:17')]);
-  assert.equal(latest(net, 'BKS', 'PWK', o, { legs: 5 }), null);
+  const j = journeys(net, 'BKS', 'NMO', h('12:59'), h('13:59')).at(-1);
+  assert.deepEqual([j.dep, j.arr], [h('13:57'), h('16:30')]);
+  const o = latest(net, 'BKS', 'NMO', j);
+  assert.deepEqual([o.dep, o.arr], [h('14:49'), h('16:30')]);
+  assert.equal(latest(net, 'BKS', 'NMO', o), null);
 });
 
 test('hari libur: KA berakhiran F tidak dipakai', () => {

@@ -9,31 +9,16 @@ let MGEO = null; // { stations: { kode: [lintang, bujur] }, tracks: { 'A-B': [[l
 let MWAIT = null; // janji pemuatan peta, dipakai bersama
 const MLN = []; // garis rel: { line, el }
 const MTRN = new Map(); // nomor KA -> penanda KA
-const MOWN = LK.filter((k) => LINES[k].extra); // lin di luar KRL: tempat transitnya diberi ikon
 const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 // Stasiun yang namanya tetap tampil saat peta diperkecil.
 const BOLD = new Set(
   ['TNG', 'DU', 'THB', 'KPB', 'JAKK', 'TPK', 'MRI', 'JNG', 'BKS', 'CKR'].concat(
-    ['CTA', 'DP', 'BOO', 'NMO', 'SRP', 'RK', 'BST', 'SG', 'CLG', 'MER', 'KW', 'CKP', 'PWK'], // ujung lin dan stasiun besar di luar pusat kota
+    ['CTA', 'DP', 'BOO', 'NMO', 'SRP', 'RK'], // ujung lin dan stasiun besar di luar pusat kota
   ),
 );
 
-const FARL = new Set([
-  'TNG',
-  'TPK',
-  'THB',
-  'BKS',
-  'CKR',
-  'DP',
-  'BOO',
-  'RK',
-  'BST',
-  'SG',
-  'MER',
-  'KW',
-  'PWK',
-]); // tampil juga dari jauh
+const FARL = new Set(['TNG', 'TPK', 'THB', 'BKS', 'CKR', 'DP', 'BOO', 'RK']); // tampil juga dari jauh
 // Letak nama: kiri atau bawah titik bila di kanan akan menimpa tetangganya.
 const LBL = {
   JAKK: 'lf',
@@ -43,7 +28,6 @@ const LBL = {
   MRI: 'lf',
   AK: 'lf',
   TNG: 'lf',
-  PWK: 'lf',
   MTR: 'dn',
 };
 
@@ -169,8 +153,8 @@ function drawMap() {
     minZoom: 9,
     maxZoom: 18,
     maxBounds: [
-      [-6.95, 105.75],
-      [-5.75, 107.85],
+      [-6.95, 105.9],
+      [-5.75, 107.5],
     ],
     maxBoundsViscosity: 0.8,
   }).setView([-6.2, 106.835], tight ? 12 : 13);
@@ -186,7 +170,6 @@ function drawMap() {
   tiles.on('tileerror', () => ($('mpe').hidden = false));
 
   // Petak yang dipakai dua lin digambar berlapis: lin pertama lebih tebal, berikutnya di atasnya.
-  // Garis Lin Bandara dibuat tipis di sana agar warna lin KRL tetap dominan.
   const seg = {};
   for (const p of Object.values(PAT))
     p.st.slice(1).forEach((b, i) => {
@@ -198,7 +181,7 @@ function drawMap() {
     [...ls].forEach((line, i) => {
       const el = L.polyline(pts, {
         color: lc(line),
-        weight: ls.size < 2 ? 5 : i ? (line == 'A' ? 2 : 4) : 9,
+        weight: ls.size < 2 ? 5 : i ? 4 : 9,
         opacity: 0.9,
         interactive: false,
       }).addTo(MAP);
@@ -207,7 +190,6 @@ function drawMap() {
   }
   for (const [c, at] of Object.entries(MGEO.stations)) {
     const on = STL[c] || [];
-    const own = on.length > 1 ? on.filter((k) => MOWN.includes(k)).map((k) => ico(k, 'xs')) : [];
     const open = on.length
       ? () => {
           showStation(c);
@@ -226,7 +208,7 @@ function drawMap() {
     const name = L.marker(at, {
       icon: L.divIcon({
         className: `ml${BOLD.has(c) ? ' bd' : ''}${FARL.has(c) ? ' mj' : ''} ${LBL[c] || ''}${on.length ? '' : ' fd'}`,
-        html: `<span>${esc(N[c])}${own.join('')}</span>`,
+        html: `<span>${esc(N[c])}</span>`,
         iconSize: [0, 0],
       }),
       keyboard: false,
@@ -301,7 +283,7 @@ function pickLine(k) {
       x.setAttribute('aria-pressed', on);
     });
   for (const { line, el } of MLN) el.setStyle({ opacity: MPF.has(line) ? 0.9 : 0.15 });
-  // Lin yang dipilih di luar layar (mis. Lin Merak dan Lin Walahar): peta digeser agar seluruh jalurnya terlihat.
+  // Lin yang dipilih di luar layar: peta digeser agar seluruh jalurnya terlihat.
   const el = MLN.filter((x) => MPF.has(x.line)).map((x) => x.el);
   if (el.length && !el.some((x) => MAP.getBounds().intersects(x.getBounds())))
     MAP.fitBounds(window.L.featureGroup(el).getBounds(), { padding: [24, 24] });
@@ -310,10 +292,7 @@ function pickLine(k) {
 $('mlg').innerHTML =
   `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st"/></svg>Stasiun</span>` +
   `<span class="k-tr">${krlSvg}KA berjalan (ukuran ilustrasi)</span>` +
-  `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st fd"/></svg>Pudar: tidak dilayani</span>${nameBtn('mpn')}` +
-  `<span>${MOWN.map((k) => ico(k, 'xs')).join('')}Transit Lin ${MOWN.map((k) => LINES[k].short)
-    .join(', ')
-    .replace(/,( \w+)$/, ', dan$1')}</span>`;
+  `<span><svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="11" class="k-st fd"/></svg>Pudar: tidak dilayani</span>${nameBtn('mpn')}`;
 
 $('mpn').onclick = () => showNames($('mpn'), $('mpf'));
 

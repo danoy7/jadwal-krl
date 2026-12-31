@@ -2,11 +2,11 @@
 
 > Aplikasi tidak resmi, tidak berafiliasi dengan KAI Commuter.
 
-Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **semua lin** berdasarkan Gapeka 2026 (versi berkas 26 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, Tanjung Priok, Bandara, Merak, dan Walahar. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota, sengaja tidak offline).
+Aplikasi web satu halaman (bahasa Indonesia) berisi jadwal KRL **lima lin** berdasarkan Gapeka 2026 (versi berkas 26 Desember 2026): Lin Bogor, Cikarang, Rangkasbitung, Tangerang, dan Tanjung Priok. Penerus aplikasi Jadwal Commuter Line Bekasi dengan arsitektur yang sama (core murni + UI, data terpisah berhash, CSP ketat, hemat kuota, sengaja tidak offline).
 
 Fitur:
 
-- **Cari Jadwal** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, atau 4 kali dari ujung Lin Bandara, Merak, dan Walahar serta untuk pasangan yang tidak terjangkau dengan 2 kali pindah, mis. Lin Tangerang ke JIS; minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan rute awal Bekasi–Manggarai (atau pencarian terakhir). Rute tidak ditulis di alamat; tautan lama (`#r=BKS-THB`) tetap bisa dibuka, lalu alamatnya dibersihkan. KA Bandara (tiketnya berbeda) hanya ditawarkan untuk rute bandara atau bila menjadi satu-satunya KA langsung, mis. Sudirman Baru–Bogor. Saringan "Semua Rute / Langsung / Pindah KA" hanya muncul bila rute itu punya keduanya.
+- **Cari Jadwal** antarstasiun di lin mana pun. Bila tidak ada KA langsung, aplikasi menyusun rute dengan **pindah KA** (maksimal 2 kali, atau 4 kali untuk pasangan yang tidak terjangkau dengan 2 kali pindah, mis. Lin Tangerang ke JIS; minimal 4 menit untuk pindah peron), lengkap dengan stasiun transit dan waktu tunggu. Mode "harus tiba paling lambat" dan rute awal Bekasi–Manggarai (atau pencarian terakhir). Rute tidak ditulis di alamat; tautan lama (`#r=BKS-THB`) tetap bisa dibuka, lalu alamatnya dibersihkan. Saringan "Semua Rute / Langsung / Pindah KA" hanya muncul bila rute itu punya keduanya.
 - **KA berikutnya di layar awal**: sebelum mencari, tiga KA berikutnya untuk rute yang tertera sudah tampil; ketuk untuk melihat semua jadwal.
 - **Stasiun terdekat**: di pemilih stasiun, jarak lurus dari lokasi pengguna (`core/jarak.js`, koordinat dari `geo.json`).
 - **Rute favorit**: bintang di atas hasil menyimpan rute di perangkat (localStorage `jkrl_rute`, tanpa server); tiap rute menampilkan KA berikutnya (atau KA pertama besok bila sudah habis); satu ketukan mencari KA dari sekarang, dengan tombol arah pulang.
@@ -22,12 +22,12 @@ Fitur:
 - **Layar lebar** (mulai 1000 px, `src/css/wide.css`): menu di kiri, isi menu di sebelahnya, dan peta selalu tampil di kanan. Di ponsel peta tetap menu tersendiri.
 - **Per Stasiun**: "Berangkat terdekat" (papan keberangkatan langsung per lin dan arah) dan "Jadwal seharian" (dibuka dari KA berikutnya, dengan lompatan per jam).
 - **Peta**: jalur rel dan stasiun di atas OpenStreetMap, dengan rangkaian KRL tampak atas (8 sampai 12 kereta menurut lin, diatur di `src/js/core/rangkaian.js`) yang bergerak menurut jadwal (bukan GPS) dan saringan per lin.
-- **Tampilan**: selalu terang, biru sebagai warna aplikasi, warna lin untuk informasi. Aturannya ada di `docs/panduan-merek.md`. Ikon layanan bercincin: B, C, R, T, TP, A, LM, LW, M, S, BK, CB.
+- **Tampilan**: selalu terang, biru sebagai warna aplikasi, warna lin untuk informasi. Aturannya ada di `docs/panduan-merek.md`. Ikon layanan bercincin: B, C, R, T, TP, M, S, BK, CB.
 - **Mode Perjalanan**: tombol **Mulai Perjalanan** di dalam kartu (hanya untuk jadwal hari ini). Menuntun naik, sisa stasiun, bersiap turun, pindah, dan KA pengganti; keterlambatan dapat diisi sendiri. Logikanya di `core/perjalanan.js`, tampilannya di `ui/perjalanan.js` dan `css/perjalanan.css`, dibangun bersama `ui/hidup.js` menjadi `assets/jalan.*` yang diunduh `ui/jalan.js` sesudah aplikasi tersusun. Nama fungsi aplikasi yang dipakainya didaftar di `TRIP_NAMES` (`scripts/build.js`). Perjalanan disimpan di perangkat (`jkrl_jalan`) sampai diakhiri atau 60 menit sesudah tiba. Aplikasi web tidak bisa memberi peringatan saat ditutup.
 - **Halaman pertama yang hidup** (`ui/hidup.js`; semuanya hanya tersimpan di perangkat):
   - **Arah pagi dan sore**: arah yang dicari dicatat per paruh hari (`jkrl_arah`, paling banyak sekali per paruh hari). Sesudah dua kali, rute terakhir dan favorit berbalik sendiri pada paruh hari lainnya (`arah` di `ui/cari.js`).
   - **Posisi KA** pada kartu KA terdekat yang belum berangkat, di KA Berikutnya dan di hasil pencarian: perkiraan menurut jadwal, bukan GPS.
-  - **Sambutan** untuk pengguna baru (`jkrl_sapa`) dan **Hal Baru pada Aplikasi** untuk pengguna lama. Untuk mengumumkan pembaruan, ganti isinya di `ui/hidup.js` dan tanggal `BARU` di `ui/jalan.js`. Nomor versi di footer diambil dari `version` di `package.json`.
+  - **Sambutan** untuk pengguna baru (`jkrl_sapa`). Nomor versi di footer diambil dari `version` di `package.json`.
   - **Petunjuk** yang masing-masing tampil sekali (`jkrl_tips`), **Lihat di Peta** di dalam kartu, dan **Catatan Perjalanan** (`jkrl_catat`), yang bertambah setiap kali Mode Perjalanan sampai di tujuan: jumlah perjalanan, lama di kereta, grafik per hari, dan rute tersering tiap bulan.
 - **Jika tertinggal**: di bawah tiap titik pindah pada kartu, KA berikutnya dan pukul tibanya (`backup` di `core/perjalanan.js`).
 - **Penanda jalur**: bila suatu rute dilayani lewat Manggarai dan juga Pasar Senen (mis. Bekasi–Angke), kartu menulis "via Manggarai" atau "via Pasar Senen" sebagai pengganti tujuan KA (tujuannya ada di dalam kartu), dan papan Per Stasiun menulisnya di baris nomor KA (`lewat` di `core/trips.js`).
@@ -56,7 +56,7 @@ src/
     data.js  time.js  trips.js  route.js  board.js  position.js  validate.js  escape.js
   js/ui/                lapisan tampilan: util, picker, cari, stasiun, peta, lintas, nav
   css/                  base (token), components, board, map, skin, pemberitahuan, daftar-lin, cards, wide, mendatar, huruf-besar
-tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), lin-tambahan.py (Lin Bandara, Merak, dan Walahar), geo.py (jalur rel dari OSM), layout.py (peta skematik lama), merek.mjs (ikon dan gambar pratinjau)
+tools/                  extract.py (PDF -> tabel), convert.py (tabel -> jadwal.json), geo.py (jalur rel dari OSM), layout.py (peta skematik lama), merek.mjs (ikon dan gambar pratinjau)
 docs/                   panduan-merek.md
 public/                 manifest, ikon, og.jpg (pratinjau tautan), 404.html, robots.txt, sw.js (kill-switch)
 scripts/                build.js, headers.js, serve.js
@@ -95,11 +95,8 @@ Server lokal melepas `upgrade-insecure-requests` dari CSP karena Safari memaksa 
 python3 -I tools/extract.py Jadwal.pdf /tmp/raw.json     # butuh pdfplumber
 cp src/data/jadwal.json /tmp/lama.json
 python3 -I tools/convert.py /tmp/raw.json src/data/jadwal.json /tmp/lama.json
-python3 -I tools/lin-tambahan.py Basoetta.pdf Merak.pdf Wilayah_2.pdf src/data/jadwal.json   # Lin Bandara, Merak, dan Walahar
 npm test && npm run build
 ```
-
-Lin Bandara (`A`), Lin Merak (`L`), dan Lin Walahar (`W`, PDF "Wilayah 2") punya PDF dan tata letak sendiri. `convert.py` tidak membawanya, jadi `lin-tambahan.py` selalu dijalankan sesudahnya. Stasiun KRL yang dilintasi KA Bandara dicatat `Ls` agar jalurnya di peta mengikuti rel; aplikasi tidak menyebutnya sebagai stasiun yang dilewati (`serves` di `trips.js`). Di `lines`, `extra` berarti lin di luar jaringan KRL (dari ujungnya perjalanan boleh lebih dari 3 KA), dan `only` berarti lin itu hanya ditawarkan bila asal atau tujuan cuma dilayani lin itu.
 
 `extract.py` membaca posisi setiap jam di halaman dan memetakannya ke kolom stasiun terdekat, sehingga sel kosong (stasiun yang tidak dilalui) tidak menggeser data. `convert.py` memeriksa jam tidak mundur, relasi cocok dengan stasiun awal/akhir, dan setiap ruas punya jarak. Bila jumlah KA berubah, sesuaikan angka di `tests/data.test.js`, `tests/build.test.js`, dan `tests/boot.test.js`.
 
@@ -153,7 +150,7 @@ Contoh satu butir di dalam `items`:
 
 - `id`: huruf kecil, angka, dan tanda hubung; harus unik. Pakai `id` baru agar tampil lagi sebagai "Baru".
 - `level`: `info`, `penting`, atau `gangguan`. `title` paling panjang 90 huruf, `body` 600 huruf (`\n` = baris baru).
-- `lines`: `B` Bogor, `K` Cikarang, `R` Rangkasbitung, `T` Tangerang, `P` Tanjung Priok, `A` Bandara, `L` Merak, `W` Walahar; `[]` bila umum.
+- `lines`: `B` Bogor, `K` Cikarang, `R` Rangkasbitung, `T` Tangerang, `P` Tanjung Priok; `[]` bila umum.
 - `from` dan `until`: `YYYY-MM-DD`, boleh `""`. Tanggal mengikuti hari operasi, yang berganti pukul 03.00.
   `until` boleh memakai jam WIB, mis. `2026-12-30T04:00`: pengumuman hilang tepat pada jam itu.
 - `updated`: tanggal berkas terakhir diubah.

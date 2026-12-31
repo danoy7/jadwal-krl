@@ -108,6 +108,15 @@
     pointer-events: none;
   }
 }
+/* Safari iPhone memotong lapisan ini di atas bilah alamatnya yang melayang, padahal isi halaman masih tampak
+   di bawahnya. Di sana pemudaran hanya dipakai bila aplikasi dibuka dari Layar Utama. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: browser) {
+    body::after {
+      content: none;
+    }
+  }
+}
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
   #mn {
     background: color-mix(in srgb, var(--card) 84%, transparent);
@@ -597,14 +606,7 @@ li.more .si {
   font-weight: 600;
   cursor: pointer;
 }
-/* Layar sangat sempit: dua baris, supaya tiap tombol tetap selebar 44 px */
-@media (max-width: 350px) {
-  #mpf button,
-  #pkf button {
-    flex-basis: 22%;
-  }
-}
-/* Ponsel: lebar baris dipakai kedelapan lin; mengetuk lagi lin yang dipilih menampilkan semua. */
+/* Ponsel: lebar baris dipakai kelima lin; mengetuk lagi lin yang dipilih menampilkan semua. */
 #mpf button:first-child {
   display: none;
 }

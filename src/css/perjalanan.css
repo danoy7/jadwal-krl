@@ -151,10 +151,9 @@ p.jt {
   min-height: 44px;
 }
 
-/* Petunjuk, sambutan, dan Hal Baru */
+/* Petunjuk dan sambutan */
 .tip,
-.sapa,
-.baru {
+.sapa {
   position: relative;
   margin: 0 0 10px;
   padding: 10px 12px;
@@ -202,26 +201,6 @@ p.jt {
   padding-inline: 4px;
   min-height: 44px;
 }
-.baru {
-  padding-block: 0;
-}
-#vc.fold .baru {
-  display: none; /* memberi tempat untuk hasil pencarian */
-}
-.baru summary {
-  padding: 10px 0;
-  min-height: 44px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.baru ul {
-  margin: 0;
-  padding: 0 0 10px 16px;
-}
-.baru li + li {
-  margin-top: 6px;
-}
-
 /* Posisi KA pada kartu teratas */
 .posg {
   position: relative;

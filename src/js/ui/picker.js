@@ -105,7 +105,7 @@ function pkRender() {
   }
   h += list.map((c) => pkRow(c)).join('');
   if (!list.length)
-    h += `<li class="gh">Stasiun tidak ditemukan</li><li class="pk0"><p>Periksa ejaannya. Aplikasi ini hanya memuat stasiun Commuter Line, bukan stasiun MRT, LRT, atau KA jarak jauh.</p><button class="ghost" type="button">Hapus Pencarian</button></li>`;
+    h += `<li class="gh">Stasiun tidak ditemukan</li><li class="pk0"><p>Periksa ejaannya. Aplikasi ini hanya memuat stasiun KRL, bukan stasiun MRT, LRT, KA Bandara, atau KA jarak jauh.</p><button class="ghost" type="button">Hapus Pencarian</button></li>`;
   $('pkl').innerHTML = h;
   $('pks').scrollTop = 0;
 }

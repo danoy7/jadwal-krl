@@ -1,8 +1,7 @@
 """Ubah hasil ekstraksi PDF (raw.json) menjadi src/data/jadwal.json aplikasi.
 
 Pemakaian: python3 -I convert.py raw.json jadwal.json [jadwal-lama.json]
-Lin yang tabelnya tidak ada di PDF diambil dari jadwal-lama.json. Lin Bandara dan Lin Merak
-ditambahkan sesudahnya dengan tools/lin-tambahan.py.
+Lin yang tabelnya tidak ada di PDF diambil dari jadwal-lama.json.
 """
 import json
 import re

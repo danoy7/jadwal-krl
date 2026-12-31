@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2026-12-31",
   "items": [
     {
       "id": "klb-bts-des-2026",
@@ -12,6 +12,19 @@
       "lines": ["B", "K", "R", "T"],
       "from": "2026-12-26",
       "until": "2026-12-30T04:00"
+    },
+    {
+      "id": "ka-tambahan-tahun-baru-2027",
+      "level": "penting",
+      "title": "Jadwal Tambahan Malam Tahun Baru",
+      "short": "KA Tambahan",
+      "body": "Sebanyak 33 KA tambahan beroperasi di kelima lin mulai malam 31 Desember 2026 hingga dini hari 1 Januari 2027.\nKA tambahan juga tampil di hasil pencarian, Per Stasiun, dan Peta.\nKA pertama pada pagi 1 Januari 2027 mengikuti jadwal hari libur.\nSumber: KAI Commuter.",
+      "event": "KA Tambahan",
+      "dates": ["2026-12-31", "2027-01-01"],
+      "theme": "tahunbaru",
+      "lines": ["B", "K", "R", "T", "P"],
+      "from": "2026-12-31",
+      "until": "2027-01-01T04:00"
     },
     {
       "id": "tarif-rp1-tahun-baru-2027",
